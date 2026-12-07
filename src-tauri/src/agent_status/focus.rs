@@ -174,6 +174,9 @@ pub(super) fn focus_session(
     if provider == "workbuddy" {
         return super::workbuddy_sessions::focus_desktop(session_id);
     }
+    if provider == "dumate" {
+        return super::dumate_sessions::focus_desktop();
+    }
     if provider == "cursor" {
         return super::cursor_sessions::focus(cwd);
     }

@@ -20,8 +20,9 @@ export const AGENT_PROVIDERS: HookAgentProvider[] = ["codex", "claudeCode"];
 export const AGENT_PROVIDER_LABELS: Record<AgentProvider, string> = {
   codex: "Codex",
   claudeCode: "Claude Code",
-  dsh: "DeepSeek Harness",
+dsh: "DeepSeek Harness",
   workbuddy: "WorkBuddy",
+  dumate: "DuMate",
   plugin: "Plugin",
   cursor: "Cursor",
   kimiCode: "Kimi Code",

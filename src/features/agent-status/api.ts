@@ -3,11 +3,11 @@ import { emit, listen } from "@tauri-apps/api/event";
 import type { AgentEffortLabels } from "./effortLabels";
 
 // 与 src-tauri/src/agent_status/snapshot.rs 中的 AgentTaskStatus、AgentStatusSnapshot，以及 agent_status/mod.rs 中的 AgentHooksInstallResult 对应。
-export type AgentProvider = "codex" | "claudeCode" | "dsh" | "workbuddy" | "plugin" | NativeAgentProvider;
+export type AgentProvider = "codex" | "claudeCode" | "dsh" | "workbuddy" | "dumate" | "plugin" | NativeAgentProvider;
 /** Agents installed from the plugin market; Z Code has quota rings but no sessions yet. */
 export type NativeAgentProvider = "cursor" | "kimiCode" | "codebuddy" | "antigravity" | "hermes" | "zcode" | "relay";
 /** Only these providers install lifecycle hooks and write agent-status.json. */
-export type HookAgentProvider = Exclude<AgentProvider, "dsh" | "workbuddy" | "plugin" | NativeAgentProvider>;
+export type HookAgentProvider = Exclude<AgentProvider, "dsh" | "workbuddy" | "dumate" | "plugin" | NativeAgentProvider>;
 /** `waiting` (asked the user mid-turn) only comes from the session list, for Claude Code. */
 export type AgentTaskPhase = "idle" | "running" | "waiting" | "completed" | "failed" | "stale";
 
