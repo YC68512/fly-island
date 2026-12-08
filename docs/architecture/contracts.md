@@ -81,7 +81,7 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 | `fly-island-tray-visible`（`"true"` / `"false"`；只有 `"false"` 隐藏托盘图标，缺失或其他值按显示） | `windows/settings/storage.ts` |
 | `fly-island-last-page`（`todo` / `music` / `shelf` / `qq` / `agents` / `translation` 之一，岛上最后打开的页面；收起的岛点文字时回到它。`clipboard` 与 `settings` 不记录；缺失或非法回退 `todo`。2026-11-14 起） | `windows/island/lastPage.ts` |
 | `fly-island-media-diagnostics-dismissed`（字符串数组，每项为小写 sourceAppId + `\u001f` + 非 ok 的 status；损坏或旧格式回退空数组） | `features/media/storage.ts` |
-| `fly-island-settings-focus`（主窗口 → 设置窗口的跳转请求） | `windows/settings/storage.ts` |
+| `fly-island-settings-focus`（主窗口 → 设置窗口的跳转请求；沿用 `{section, requestedAt}`，section 额外支持 `plugin:<id>` 定位插件独立栏目，旧取值不变，无需迁移） | `windows/settings/storage.ts` |
 | `fly-island-detached-settings`（`"true"` / `"false"`：设置在独立窗口打开；2026-11-10 起没有或无效时默认独立窗口，已保存的 `"false"` 仍为岛上内嵌，不进外观预设） | `windows/settings/storage.ts` |
 | `fly-island-settings-legacy-ui`（`"true"` / `"false"`：设置侧栏改用旧版单色线条图标；只有 `"true"` 开启，缺失或其他值默认关闭、使用彩色分类图标，不进外观预设，随 `fly-island-` 前缀参与配置备份迁移） | `windows/settings/legacyUi.ts` |
 | `fly-island-position-reset`（设置窗口 → 主窗口：让岛回到主屏顶部居中，`{ requestedAt }`，超过 5 秒的请求忽略） | `windows/settings/storage.ts` |
@@ -99,8 +99,9 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 | `fly-island-screenshot-settings`（`{ shortcut, shortcutEnabled, showMagnifier, windowSnapping, showHints, shortcutIssue, saveFolder }`，默认 `Alt+A` 和四个 true，`saveFolder` 默认 `null` 即下载目录；截图插件安装 id 为 `screenshot`，旧配置不自动安装；卸载保留偏好） | `features/screenshot/storage.ts` |
 | `fly-island-holiday-overrides`（`{ [年份: string]: { breaks: { name, from, to? }[], workdays: string[] } }`：联网更新后的国务院放假安排，按年份整体覆盖内置表；年份 2020–2100、日期 YYYY-MM-DD，非法字段丢弃；清空对象恢复内置数据） | `features/todos/calendar-marks/holidayOverrides.ts` |
 | `fly-island-off-work-countdown`（`{ workStart, workEnd, workdayMode, bigWeekAnchor, payday, paydayAdjust, showCountdown, salaryEnabled, monthlySalary, holidayEnabled, customHolidays, customWorkdays }`；时间 HH:MM、日期 YYYY-MM-DD，工作模式 `double` / `single` / `alternate`，发薪日 1–31，`paydayAdjust` 为 `none` / `previous` / `next`，`showCountdown` 默认 true（旧 `paydayShift: true` 迁移为 `previous`）；缺失或非法字段回退默认值，日期数组去重并过滤非法值） | `features/off-work-countdown/storage.ts` |
-| `fly-island-clock-weather`（`{ showClock, showWeather, location: { name, latitude, longitude } | null }`；两个开关缺省为 true，非法位置为 null，坐标必须为有限数且在地理范围内；重装打开两个显示开关，设置更新从最新记录合并，选中有效城市或主动定位才更新城市） | `features/weather/storage.ts` |
+| `fly-island-clock-weather`（`{ showClock, showWeather, rainAlerts, location: { name, latitude, longitude } | null }`；时间和天气缺省为 true，降雨提醒缺省为 false，非法位置为 null，坐标必须为有限数且在地理范围内；重装打开两个显示开关，设置更新从最新记录合并，选中有效城市或主动定位才更新城市） | `features/weather/storage.ts` |
 | `fly-island-weather-cache`（`{ latitude, longitude, temperature, code, observedAt, fetchedAt }`；temperature 为摄氏数值，code 为 WMO 整数，时间均为 Unix 毫秒；只显示坐标匹配且观测/获取均未超过三小时的数据） | `features/weather/storage.ts` |
+| `fly-island-weather-forecast`（`{ latitude, longitude, fetchedAt, forecast: { current, hourly, daily, utcOffsetSeconds } }`：15 天预报缓存；`fetchedAt` 为 Unix 毫秒，`hourly` 最多 48 条，`daily` 最多 15 天，日期与时刻均为城市本地 ISO 字符串，降雨提醒使用返回的 UTC 偏移；只读取坐标匹配且字段齐全的数据） | `features/weather/storage.ts` |
 | `fly-island-centered-clock`（`{ showTime, showDate, showSeconds, showWeekday, hourCycle, dateFirst, dateFormat }`；格式值容错归一化，默认显示 24 小时制时间；停用或卸载时保留） | `features/centered-clock/storage.ts` |
 | `fly-island-wechat-message-preview-enabled`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
 | `fly-island-wechat-hide-minimized-taskbar`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
@@ -292,6 +293,7 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 - `search_weather_cities({ name, language }) → { name, latitude, longitude }[]`：name 为去空白后 2–100 字符的城市名，language 为 `zh` 或 `en`（其它值按 en）；最多八项，按行政级别与人口排序，过滤低质量同名点，显示名合并城市、行政区、国家并去重；Open-Meteo 结果质量不足时用 Nominatim 补充一项。
 - `locate_weather({ language }) → { location: { name, latitude, longitude }, source: "windows" | "ip" }`：只在用户点击时同时请求 Windows Geolocator 和 `ipwho.is` 网络粗定位；Windows 有坐标时用 Nominatim 反向解析城市，否则用 `ipwho.is` 返回的本地化城市名。坐标不写入 Rust 文件或独立位置记录，错误由前端显示可操作提示。
 - `get_current_weather({ latitude, longitude }) → { temperature, code, observedAt, fetchedAt }`：校验地理坐标；temperature 为摄氏数值，code 为 WMO weather_code，两个时间均为 Unix 毫秒。天气与地理编码命令异步请求固定 HTTPS 服务，不新增事件、Tauri 权限或原生持久化文件。
+- `get_weather_forecast({ latitude, longitude }) → { current: { temperature, feelsLike, humidity, windSpeed, code }, hourly: [{ time, probability, precipitation, code }], daily: [{ date, code, max, min, feelsMax, feelsMin, precipitationProbability, precipitationSum, windMax, uvMax, sunrise, sunset }] }`（2026-12-05）：一次请求 Open-Meteo 的当前读数、48 小时逐时降水与 16 天逐日（`timezone=auto`、`temperature_unit=celsius`、`wind_speed_unit=kmh`），校验坐标与每个字段；`hourly` 最多 48 条、`daily` 最多 16 条，日期与时刻为城市本地 ISO 字符串，`sunrise` / `sunset` 在无日出日落的日子为空串。前端展示今天加未来 14 天。不新增事件、Tauri 权限或原生持久化文件。
 
 - `fetch_holiday_json({ years }) → { [年份]: JSON 文本 }`（2026-11-30）：`years` 为 1–4 个 2020–2100 的整数，用系统 `curl.exe` 拉取 `NateScarlet/holiday-cn` 的年度 JSON，每项上限 512 KiB、20 秒超时；只下载原始文本，解析与校验在前端完成。不发送账号或设置数据，不新增事件、Tauri 权限或原生持久化文件；失败时保留内置节假日数据。
 
@@ -333,3 +335,11 @@ Antigravity 额度缓存升级为版本 2，在原字段外增加 `fiveHour`、`
 - `fly-island-settings.musicPageStyle` 是音乐页和设置页共用的样式字段，取值为 `"classic"`（经典）或 `"vinyl"`（唱片）。新用户默认 `"vinyl"`。升级后首次启动在共享设置初始化锁内将存档里的值设为 `"vinyl"`，保存成功后写入本地迁移标记，之后按存档选择读取；归一化仍为旧配置中的无效字段提供 `"classic"` 兼容回退。
 - 播放模式命令 `media_set_play_mode({ target, shuffle?, repeat? })` 接收当前媒体会话 ID 和要变更的绝对值。`shuffle` 为布尔值，`repeat` 为 `"none"`、`"list"` 或 `"track"`。返回 `{ shuffleRejected, repeatRejected }` 两个布尔值，表示对应请求被会话拒绝或能力已关闭。用它取代仅供旧音乐页使用的 `media_toggle_shuffle` 和 `media_cycle_repeat`。
 - `fly-island-settings` 新增 `collapsedAdditionalLyrics`、`lyricsLxEnabled`（布尔，默认 false，缺失或非布尔值回退 false）：前者控制各歌词来源在收起岛文字位的第二行翻译，后者控制是否读取 LX 本机接口。旧配置的 `lyricsLxPort`（1–65535，默认 23330）继续保留，但单有端口不等于启用。不新增存储 key、命令或事件。
+
+### 无线设备电量音频设置
+
+wireless-battery 清单新增非秘密 text 偏好 speaker-output / headset-output，默认空串，由现有 plugins-state.json 存储并通过 initialize.settings 交给插件，沿用现有插件配置备份/恢复与卸载。动作 audio-outputs / switch-speaker / switch-headset 复用 run_plugin_action，无新 Tauri 命令/事件、localStorage key、窗口 label 或 publish 字段。音频动作结果为 { devices: [{ id, name }], currentId: string|null, error: string|null }，宿主按不可信输入校验。旧插件无完整声明时不启用此适配，空绑定不自动选择或切换设备。
+
+无线设备电量 0.2.5 的展示回执沿用 API v1 通知的动态 `action` 和 `run_plugin_action(id, action)`：待展示事件使用 `ack-low-battery:<notification-id>`，确认后同一条事件改为 `shown-low-battery:<notification-id>`（宿主将其视为已确认标记，不提供点击动作）。宿主只对 wireless-battery/battery 的匹配事件应用此约定。通知形状、现有命令参数和 SDK 均不变；旧插件 action=null 的通知仍使用原预览通道。新插件在旧宿主上仍能显示通知，但自动展示确认需要新版宿主；旧宿主显式点击该通知也能发送既有动作。旧 alerts.json 字符串集合直接保留，无数据迁移。
+
+无线设备电量 0.2.6 由宿主 storage::runtime_settings 在 initialize.settings 中临时加入 `_host-wireless-battery-receipts: true`，只对 wireless-battery 生效，不进入清单设置或 plugins-state.json。插件仅在该能力明确为 true 时使用 ack/shown 展示回执；缺失或 false 时按旧版发现后一次性通知并持久化，action=null。既有命令、API v1 字段和 alerts.json 格式均不变，无数据迁移。

@@ -114,7 +114,7 @@ WebView2 localStorage 的 `fly-island-native-plugins` 记录安装的内置插�
 
 ## 时间与天气（2026-11-19）
 
-前端 `features/weather/storage.ts` 通过安全读写保存 WebView2 localStorage：`fly-island-clock-weather` 存两个显示开关和用户选择的城市名/经纬度，`fly-island-weather-cache` 存一条城市坐标、摄氏温度、WMO code、观测时间与获取时间（Unix 毫秒）。安装记录沿用 `fly-island-native-plugins` 的 `clockWeather` id；卸载保留城市、显示偏好和缓存；重装只打开两个显示开关。开关与城市更新各自从最新记录合并，搜索本身不写入城市。缓存超过三小时不显示。
+前端 `features/weather/storage.ts` 通过安全读写保存 WebView2 localStorage。`fly-island-clock-weather` 存显示与降雨提醒开关和用户选择的城市名、经纬度。`fly-island-weather-cache` 存当前观测，超过三小时不显示。`fly-island-weather-forecast` 存所选城市最近一份预报和获取时间。安装记录沿用 `fly-island-native-plugins` 的 `clockWeather` id。卸载保留城市、偏好和缓存。重装打开两个显示开关，降雨提醒沿用用户选择。
 
 Rust `weather/` 只按显式城市搜索或已保存坐标请求 Open-Meteo；城市搜索结果质量不足时会向 `nominatim.openstreetmap.org` 补充一项。用户点击定位时才同时请求 Windows Geolocator 和 `ipwho.is` 的网络大致位置；Windows 坐标用 Nominatim 反向解析城市。坐标只发给这些地理编码/天气服务，不写应用数据文件、凭据或独立位置记录，也不在后台自动定位。前端订阅在关闭天气、关闭插件或卸载后停止刷新；同窗口共享请求和缓存。说明见 [时间与天气](../plugins/clock-weather.md)。
 护眼插件 `eye-care` 的非秘密配置复用 `plugins-state.json` 中对应插件的 settings（`period`、`rest-minutes`、`idle`、`allow-skip`、`pause-fullscreen`、`language`）。周期、剩余时间和本轮推迟标记仅在插件内存；重启 / 保存设置后从完整用眼周期开始。不保存输入记录，不新增文件或 localStorage key。
@@ -133,6 +133,10 @@ MiniMax 可选密钥走宿主凭据管理器，额度和会话只读 MiniMax 本
 ## Antigravity 额度缓存（2026-11-26）
 
 - Tauri `app_cache_dir()` 下 `antigravity-quota.json`（原子写入用 `.tmp`）保存 Antigravity 最后成功的模型额度：`version: 1`、`updatedAt`、`plan`、`models: [{ name, used, resetsAt }]`。只保存额度与时间，不保存 CSRF token、账号或对话。读取上限 64 KiB，超过 7 天不恢复；保留原始时间，前端过滤已重置窗口。属于可丢弃缓存，不进入配置备份。
+
+## 无线设备电量外部插件
+
+无线设备电量外部插件使用 `%LOCALAPPDATA%/FlyIslandWirelessBattery/`：`bundled/<读取器 SHA-256>/` 存放从插件 EXE 释放的读取器、对应源码、许可与元数据；`alerts.json` 保存最多 4096 个设备键 SHA-256，`alerts.pending` 为写入暂存，不保存名称、硬件路径或电量。读取上限 512 KiB，损坏文件忽略；旧版 `active.txt`/`versions/` 不再参与读取器选择。卸载保留这些用户文件，设备读数仅在内存与本机 stdio 中流转。
 
 ## 插件市场作者头像缓存（2026-11-26）
 
@@ -153,3 +157,7 @@ Apple Music 媒体令牌保存在凭据 service `com.flyisland.app.apple-music-l
 录制边编码边写入本机应用数据目录 `recording-cache/session-<随机 ID>/`。停止后直接预览。完整另存复用已编码文件，剪切优先重封装。只有用户选择位置并成功保存后才写出正式 MP4 或 GIF；点复制时将当前片段硬链接（或拷贝）到私有暂存目录 `recording-cache/staged/` 并写入系统剪贴板（可选加入文件中转站），不写入用户视频目录。保存成功或放弃后清理会话目录；暂存目录中的条目在文件中转站、剪贴板历史和当前系统剪贴板都不再引用时自动删除，未被引用的条目最多保留 8 个并在下次启动时清理。缓存盘接近 512 MiB 保留线时停止录制。
 
 长截图扩展上线后，`fly-island-screenshot-settings` 增加可选的 `scrollEnabled` 和 `actions`，读取旧配置时逐项补默认值。原图分块、采集缩略图、固定区域参考和按需生成的导出文件位于 `app_cache_dir()/screenshot-documents/<随机会话 ID>/`。取消、关闭长图窗口或停用插件会释放会话。异常退出可能留下缓存。前端按调用窗口读取会话内已知图块，保存目标由系统对话框或保存面板选定。
+
+无线设备电量 0.2.4 的 speaker-output / headset-output 是清单声明的非秘密 text 偏好，值为 Windows 活动 render 端点 ID，由宿主既有 plugins-state.json 和插件配置备份保存；默认空串，不自动绑定。设备名称只用于显示，不另写文件；音频快照、错误与 COM 接口仅在插件进程内存中，停用后释放。不新增 localStorage key、用户文件或秘密。
+
+无线设备电量 0.2.5 沿用 `%LOCALAPPDATA%/FlyIslandWirelessBattery/alerts.json` 的 SHA-256 字符串集合（最多 4096 项、读取上限 512 KiB）。新事件只在宿主实际展示并回传匹配回执、文件写入成功后加入集合；临时文件仍为 alerts.pending。未展示的待提醒批次只在插件内存中，重启后从当前读数重新发现，不写入已提醒记录。原有文件直接兼容读取并保留历史标记，无格式迁移或新增用户文件。充电或回升至阈值 +5% 清除对应标记。宿主不新增 localStorage 去重副本。

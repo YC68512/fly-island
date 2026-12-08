@@ -23,6 +23,8 @@ import type { IslandSettings } from "../../features/appearance/types";
 import { ClipboardHistoryPanel } from "../../features/clipboard/ClipboardHistoryPanel";
 import type { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
 import { MusicPlayerPanel } from "../../features/media/MusicPlayerPanel";
+import { ForecastPanel } from "../../features/weather";
+import type { WeatherForecast } from "../../features/weather";
 import type { useMediaState } from "../../features/media/useMediaState";
 import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
 import { NotificationHistoryPanel } from "../../features/notification-capture/NotificationHistoryPanel";
@@ -35,6 +37,7 @@ import type { useIslandNavigation } from "./useIslandNavigation";
 import type { useMessageView } from "./useMessageView";
 
 const DeviceDashboard = lazy(() => import("../../features/device-battery/DeviceDashboard").then(({ DeviceDashboard }) => ({ default: DeviceDashboard })));
+const WirelessBatteryDashboard = lazy(() => import("../../features/device-battery/WirelessBatteryDashboard").then(({ WirelessBatteryDashboard }) => ({ default: WirelessBatteryDashboard })));
 const EyeCareIslandPanel = lazy(() => import("../../features/eye-care/EyeCareIslandPanel").then(({ EyeCareIslandPanel }) => ({ default: EyeCareIslandPanel })));
 const OffWorkCountdownPanel = lazy(() => import("../../features/off-work-countdown/OffWorkCountdownPanel").then(({ OffWorkCountdownPanel }) => ({ default: OffWorkCountdownPanel })));
 const PluginPanel = lazy(() => import("../../features/plugins/PluginPanel").then(({ PluginPanel }) => ({ default: PluginPanel })));
@@ -75,6 +78,8 @@ type IslandPagesProps = {
   fileShelf: ReturnType<typeof useFileShelf>;
   isShelfDropping: boolean;
   notebookProps: ReturnType<typeof useTodos>["notebookProps"];
+  /** The 15-day outlook for the weather page, or null before the first answer. */
+  forecast?: WeatherForecast | null;
 };
 
 /** The expanded island's page panels; the one for `page` shows. */
@@ -108,6 +113,7 @@ export function IslandPages({
   fileShelf,
   isShelfDropping,
   notebookProps,
+  forecast = null,
 }: IslandPagesProps): ReactNode {
   const {
     mediaState,
@@ -130,6 +136,7 @@ export function IslandPages({
   return (
     <Suspense fallback={null}>
       {page === "history" && <NotificationHistoryPanel />}
+      {page === "forecast" && <ForecastPanel forecast={forecast} />}
       {page === "settings" && (
         <div className="island-settings">
           <SettingsPanel
@@ -145,7 +152,7 @@ export function IslandPages({
       )}
       {page === "qq" && (
         <div className="message-panel">
-          <MessagesPanel qqMail={qqMail} qqNotifications={qqNotifications} wechatReminders={wechatReminders} telegram={telegram} source={messageSource} enabledSources={features} onSourceChange={openMessages} onOpenMailSettings={() => openSettingsWindow("mail")} />
+          <MessagesPanel isOpen={mode === "expanded"} qqMail={qqMail} qqNotifications={qqNotifications} wechatReminders={wechatReminders} telegram={telegram} source={messageSource} enabledSources={features} onSourceChange={openMessages} onOpenMailSettings={() => openSettingsWindow("mail")} />
         </div>
       )}
       {page === "music" && (
@@ -187,6 +194,8 @@ export function IslandPages({
       {page === "shelf" && <FileShelfPanel shelf={fileShelf} isDropTarget={isShelfDropping} revealOnDoubleClick={settings.shelfDoubleClick === "reveal"} />}
       {page === "plugin:device-battery"
         ? mode === "expanded" && isPageEnabled(page, features) && <DeviceDashboard onOpenSettings={() => openSettingsWindow("devices")} />
+        : page === "plugin:wireless-battery"
+          ? mode === "expanded" && isPageEnabled(page, features) && <WirelessBatteryDashboard onOpenSettings={() => openSettingsWindow("plugin:wireless-battery")} />
         : page === "plugin:eye-care"
           ? isPageEnabled(page, features) && <EyeCareIslandPanel isOpen={mode === "expanded"} />
           : isPluginPage(page) && <PluginPanel key={page} pluginId={pluginIdOfPage(page)} />}

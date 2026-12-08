@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Bot, Inbox } from "lucide-react";
 import type { BatteryPowerEstimate } from "../../features/battery/powerEstimate";
 import type { BatterySnapshot } from "../../features/battery/snapshot";
@@ -28,7 +28,7 @@ import { MailOtpCode } from "../../features/messages/mail/MailOtpCode";
 import type { QQNotificationsController } from "../../features/messages/qq-notifications/QQNotifications";
 import type { WeChatRemindersController } from "../../features/messages/wechat/WeChatReminders";
 import type { TelegramNotificationsController } from "../../features/messages/telegram/useTelegramNotifications";
-import { CollapsedClock, CollapsedWeather, useClockWeather, useCurrentWeather } from "../../features/weather";
+import { CollapsedClock, CollapsedWeatherButton, RainAlertPopup, useClockWeather, useCurrentWeather, type RainAlert } from "../../features/weather";
 import { CollapsedCenteredClock, useCenteredClock } from "../../features/centered-clock";
 import { useTranslation } from "../../i18n";
 import { TodoCountdown } from "../../features/todos/TodoCountdown";
@@ -94,7 +94,7 @@ type IslandCollapsedBarProps = {
   shelfCount: number | null;
   /** Claude's or Codex's usage reaching the alert level, or resetting; it takes the place of the text while shown. */
   quotaAlert?: QuotaAlert | null;
-  batteryAlert?: BatteryAlert | null;
+  batteryAlert?: BatteryAlert | null; rainAlert?: RainAlert | null;
   /** A todo round reaching its reminder before the end; it takes the place of the text while shown. */
   agentVisualState: AgentVisualState;
   onOpenPage: (page: IslandPage) => void;
@@ -143,8 +143,7 @@ export function IslandCollapsedBar({
   mediaState,
   showMusic,
   shelfCount,
-  quotaAlert = null,
-  batteryAlert = null,
+  quotaAlert = null, batteryAlert = null, rainAlert = null,
   agentVisualState,
   onOpenPage,
   onOpenMessages,
@@ -168,6 +167,8 @@ export function IslandCollapsedBar({
   const updatePending = useUpdatePending();
   const { didDragRef, prepareWindowDrag, handleWindowDragMove, cancelWindowDrag } =
     useWindowDragGesture(isTucked || positionLocked, onWindowDragStart);
+  const drag = { onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag };
+  const blankDrag = { ...drag, onPointerDown: (event: ReactPointerEvent<HTMLElement>) => { if (event.target === event.currentTarget) prepareWindowDrag(event); } };
   const isMusicPlaying = mediaState.playbackStatus === "playing";
   const pulseClassName = [
     "island__pulse",
@@ -204,7 +205,7 @@ export function IslandCollapsedBar({
   };
 
   const reader = Boolean(noticeReader && preview && !isExpanded && !isTucked);
-  const contentKey = quotaAlert || batteryAlert ? "alert" : (showCollapsedText ? collapsedItem : null) ?? "idle";
+  const contentKey = quotaAlert || batteryAlert || rainAlert ? "alert" : (showCollapsedText ? collapsedItem : null) ?? "idle";
 
   // The text and the status icons, placed in the order Settings → Appearance arranged.
   const slots: Record<CollapsedSlot, ReactNode> = {
@@ -214,10 +215,7 @@ export function IslandCollapsedBar({
         className="island__agent-light"
         type="button"
         aria-label={preview ? t.messages.openPreview(messagePreviewText(preview, t.messages), t.messages.sourceLabels[preview.source]) : t.island.agentPage}
-        onPointerDown={prepareWindowDrag}
-        onPointerMove={handleWindowDragMove}
-        onPointerUp={cancelWindowDrag}
-        onPointerCancel={cancelWindowDrag}
+        {...drag}
         onClick={(event) => {
           if (event.detail !== 0 && didDragRef.current) return;
           event.stopPropagation();
@@ -237,8 +235,11 @@ export function IslandCollapsedBar({
         <TodoNotebookIcon settings={todoBadge.settings} count={todoBadge.count} />
       </button>
     ),
-    weather: weatherOn && weather && clockWeather.settings.location
-      ? <CollapsedWeather location={clockWeather.settings.location} reading={weather} /> : null,
+    weather: weatherOn && weather && clockWeather.settings.location ? (
+      <CollapsedWeatherButton location={clockWeather.settings.location} reading={weather}
+        drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }}
+        wasDragged={() => didDragRef.current} onOpen={() => onOpenPage("forecast")} />
+    ) : null,
     text: (
       <div className="island__text-slot">
         <button
@@ -246,20 +247,17 @@ export function IslandCollapsedBar({
           type="button"
           aria-label={preview
             ? t.messages.openPreview(messagePreviewText(preview, t.messages), t.messages.sourceLabels[preview.source])
-            : t.messages.expand(todoBadge && collapsedTaskTitle && !quotaAlert && !batteryAlert
+            : t.messages.expand(todoBadge && collapsedTaskTitle && !quotaAlert && !batteryAlert && !rainAlert
               ? `${collapsedLabel} · ${t.island.pendingTodos(todoBadge.count)}` : collapsedLabel)}
           aria-expanded={preview ? undefined : isExpanded}
           aria-controls={preview ? undefined : "island-panel"}
-          onPointerDown={prepareWindowDrag}
-          onPointerMove={handleWindowDragMove}
-          onPointerUp={cancelWindowDrag}
-          onPointerCancel={cancelWindowDrag}
+          {...drag}
           onClick={(event) => {
             if (event.detail === 0 || !didDragRef.current) {
               if (preview) {
                 openPreview(preview);
               } else {
-                onOpenPage(batteryAlert ? "plugin:device-battery" : page);
+                onOpenPage(rainAlert ? "forecast" : batteryAlert ? "plugin:device-battery" : page);
               }
             }
           }}
@@ -268,7 +266,7 @@ export function IslandCollapsedBar({
           <CollapsedMessageContent preview={preview} enabled={!isExpanded && !isTucked} contentKey={contentKey}>
             {quotaAlert ? (
               <QuotaAlertPopup alert={quotaAlert} />
-            ) : batteryAlert ? <BatteryAlertPopup alert={batteryAlert} /> : <>
+            ) : batteryAlert ? <BatteryAlertPopup alert={batteryAlert} /> : rainAlert ? <RainAlertPopup alert={rainAlert} /> : <>
             {collapsedCover && showCollapsedText && <img className="collapsed-cover" src={collapsedCover} alt="" draggable={false} />}
             {showCollapsedText && brandText !== null && collapsedItem !== "centeredClock" && (
               <span className="island__brand">{brandText}</span>
@@ -368,28 +366,32 @@ export function IslandCollapsedBar({
       ) : null,
   };
 
+  const textIndex = collapsedOrder.indexOf("text");
+  const leadingSlots = textIndex < 0 ? collapsedOrder : collapsedOrder.slice(0, textIndex);
+  const trailingSlots = textIndex < 0 ? [] : collapsedOrder.slice(textIndex + 1);
+  const renderStatus = (slot: CollapsedSlot) => slot !== "text" && (
+    <CollapsedPresence key={slot} className="island__status-slot" animate={animateWidth}>{collapsedLayout.includes(slot) && slots[slot]}</CollapsedPresence>
+  );
+
   return <>
     <div
       className={`island__collapsed${centerClock && centeredClockVisible ? " island__collapsed--centered-clock" : ""}`}
       data-under-notice={reader || undefined}
       aria-hidden={isExpanded || reader}
       inert={isExpanded || reader}
+      {...blankDrag}
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onOpenPage(page);
-        }
+        if ((event.detail === 0 || !didDragRef.current) && (event.target === event.currentTarget
+          || (event.target instanceof HTMLElement && event.target.classList.contains("island__clock-side")))) onOpenPage(page);
       }}
     >
-      {centerClock && clock}
-      {collapsedOrder.map((slot) => slot === "text" ? <Fragment key={slot}>{slots.text}</Fragment>
-        : <CollapsedPresence key={slot} className="island__status-slot" animate={animateWidth}>
-          {collapsedLayout.includes(slot) && slots[slot]}
-        </CollapsedPresence>)}
+      <div className="island__clock-side" {...blankDrag}>{leadingSlots.map(renderStatus)}</div>
+      <div className="island__clock-lane">{slots.text}{centerClock && clock}</div>
+      <div className="island__clock-side island__clock-side--end" {...blankDrag}>{trailingSlots.map(renderStatus)}</div>
     </div>
     <CollapsedPresence className="island__collapsed island__collapsed--notice" animate={animateWidth}>
       {reader && preview && noticeReader && <MessageNoticeReader preview={preview} scrolls={noticeReader.scrolls} onOpen={() => openPreview(preview)}
-        onRetry={qqMail.retryPreviewContent}
-        drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }} />}
+        onRetry={qqMail.retryPreviewContent} drag={drag} />}
     </CollapsedPresence>
   </>;
 }

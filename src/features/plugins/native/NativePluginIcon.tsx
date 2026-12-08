@@ -14,11 +14,13 @@ import hermesIcon from "../../../assets/brands/hermes.svg";
 import codebuddyIcon from "../../../assets/brands/codebuddy.svg";
 import antigravityIcon from "../../../assets/brands/antigravity.svg";
 import minimaxIcon from "../../../assets/brands/minimax.png";
+import messagesIcon from "../../../assets/settings/messages.svg";
 import calendarMarksIcon from "../../../assets/plugins/calendar-marks.svg";
 import clockWeatherIcon from "../../../assets/plugins/clock-weather.svg";
 import deviceBatteryIcon from "../../../assets/plugins/device-battery.svg";
 import eyeCareIcon from "../../../assets/plugins/eye-care.svg";
 import offWorkCountdownIcon from "../../../assets/plugins/off-work-countdown.svg";
+import wirelessBatteryIcon from "../../../assets/plugins/wireless-battery.svg";
 import type { MarketPluginId } from "./catalog";
 import "./NativePluginIcon.css";
 
@@ -42,8 +44,10 @@ const APP_ICONS: Readonly<Record<MarketPluginId, string>> = {
   clockWeather: clockWeatherIcon,
   calendarMarks: calendarMarksIcon,
   minimax: minimaxIcon,
+  "doubao-sessions": messagesIcon,
   "device-battery": deviceBatteryIcon,
   "eye-care": eyeCareIcon,
+  "wireless-battery": wirelessBatteryIcon,
   offWorkCountdown: offWorkCountdownIcon,
 };
 

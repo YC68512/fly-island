@@ -1,12 +1,14 @@
 [workspace]
 members = [
     "sdk",
+    "wireless-battery",
     "example-hello",
     "kimi",
     "grok-bot",
     "gemini",
     "zcode",
     "doubao",
+    "doubao-sessions",
     "hermes",
     "office-im",
     "eye-care",
