@@ -75,6 +75,12 @@ export function AgentSettingsPage({
           onChange={(agentShowWorkbuddy) => onSettingsChange({ ...settings, agentShowWorkbuddy })}
         />
         {settings.agentShowWorkbuddy && <WorkbuddySignInRow polling={settings.agentStatusEnabled && settings.agentQuotaSources.includes("workbuddy")} />}
+        <SettingsToggleRow
+          title={t.settings.agent.sources.dumate}
+          description={t.settings.agent.sources.dumateHint}
+          checked={settings.agentShowDumate}
+          onChange={(agentShowDumate) => onSettingsChange({ ...settings, agentShowDumate })}
+        />
       </SettingsGroup>
       <AgentQuotaSettings sources={settings.agentQuotaSources} offered={(source) => source === "kimiCode" || source === "zcode" || source === "antigravity" || source === "relay" ? native[source] : true}
         onChange={(agentQuotaSources) => onSettingsChange({ ...settings, agentQuotaSources })} />

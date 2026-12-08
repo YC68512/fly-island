@@ -58,6 +58,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   agentShowCodex: true,
   agentShowDsh: true,
   agentShowWorkbuddy: true,
+  agentShowDumate: true,
   agentShowCursor: true,
   agentShowKimiCode: true,
   agentShowCodeBuddy: true,

@@ -44,6 +44,8 @@ WorkBuddy 桌面端会话由 `agent_status/workbuddy_sessions.rs` 只读解析�
 
 WorkBuddy 官方授权与账单解析在 `workbuddy_official.rs`，登录任务、缓存与凭据轮换由 `workbuddy_official_flow.rs` 协调；`workbuddy_curl.rs` 只用系统 curl 向固定账单域请求，凭据走 stdin。旧网页登录兼容，不要求迁移现有 Cookie。
 
+百度搭子（DuMate）桌面端会话由 `agent_status/dumate_sessions.rs` 只读解析：它沿用 DuMate 自己的 OpenCode 形态 SQLite 库（`session` / `message` / `part`），以最新一轮的 `part` 判定进行中、已完成或失败，子会话和已归档、已删除的会话不列出。与 WorkBuddy 一样不向对方程序安装任何东西，因此审批仍在 DuMate 自己的窗口里；点击会话只把 DuMate 主窗口切到前台（它不记录窗口对应哪个会话）。该来源不受 `native` 参数门控，只读打开、不写库，缓存按库与 WAL 的修改时间失效。详见 [DuMate 接入说明](../dumate.md)。
+
 Z Code 的 Coding Plan 额度由 `agent_status/zcode_usage.rs` 查询，优先读取 Windows 凭据管理器中的手动 API Key 配置（`zcode_api_key.rs`），未配置时回退到 Z Code 桌面版登录凭据；设置页只拿到 Key 是否存在与掩码。额度缓存在原生内存中，Key 或平台变更时清除。
 
 Antigravity 的额度仍由 `agent_status/antigravity_quota.rs` 向本机语言服务器查询，`antigravity_quota_windows.rs` 解析 `RetrieveUserQuotaSummary` 的真实 5 小时／每周窗口，`antigravity_quota_cache.rs` 在岛屿自己的缓存目录保存成功快照，关闭来源应用或重启岛屿后沿用原始时间与模型窗口。前端 `QuotaRings.tsx` 负责上下弧与独立悬停区域，`AgentProviderMark.tsx` 使用 `assets/brands/marks/` 的无底板品牌标志；会话列表的 `AgentProviderIcon.tsx` 继续使用原始应用磁贴。

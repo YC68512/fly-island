@@ -7,7 +7,7 @@
 //! is still working from one that has answered or failed. Nothing here writes to the store or
 //! installs hooks, so approvals stay in DuMate itself, the same arrangement as WorkBuddy.
 
-use std::{collections::HashMap, env, fs, path::PathBuf};
+use std::{collections::HashMap, env, fs, path::{Path, PathBuf}, sync::Mutex};
 
 use rusqlite::{params, Connection};
 use serde_json::Value;
@@ -35,6 +35,49 @@ const MAX_SESSIONS: i64 = 12;
 const MAX_MESSAGES: i64 = 40;
 /// Newest parts of the newest turn read: enough to see a running tool, an error or `step-finish`.
 const MAX_PARTS: i64 = 80;
+/// Databases whose parsed sessions are kept between polls.
+const CACHE_LIMIT: usize = 16;
+
+/// What one database said, before the turn's age is considered: `phase` depends on when the read
+/// happens, so it is worked out per poll rather than cached.
+#[derive(Clone)]
+struct Parsed {
+    session_id: String,
+    title: Option<String>,
+    prompt_text: Option<String>,
+    last_message: Option<String>,
+    model: Option<String>,
+    cwd: Option<String>,
+    turn_started_at: Option<i64>,
+    updated_at: i64,
+    state: TurnState,
+}
+
+/// Length and write time of one file.
+type FileStamp = Option<(u64, i64)>;
+
+/// Size and write time of the store and of its WAL. A WAL-mode store writes there first, so the
+/// main file alone would look unchanged while a turn is running.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Stamp {
+    main: FileStamp,
+    wal: FileStamp,
+}
+
+/// What one store said, with the stamp it was read at.
+type CachedStore = (Stamp, Vec<Parsed>);
+
+static CACHE: Mutex<Option<HashMap<PathBuf, CachedStore>>> = Mutex::new(None);
+
+fn stamp_of(path: &Path) -> Stamp {
+    let one = |path: PathBuf| {
+        let metadata = fs::metadata(&path).ok()?;
+        let modified = metadata.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
+        Some((metadata.len(), modified.as_millis() as i64))
+    };
+    let wal = path.with_extension("db-wal");
+    Stamp { main: one(path.to_path_buf()), wal: one(wal) }
+}
 
 fn store_in(root: PathBuf) -> PathBuf {
     root.join("data").join("opencode").join("opencode.db")
@@ -151,27 +194,57 @@ fn reply_text(parts: &[Value]) -> Option<String> {
         .and_then(|text| shorten(text, 200))
 }
 
-fn summary(db: &Connection, row: Row, now: i64) -> AgentSessionSummary {
+fn summary(db: &Connection, row: Row) -> Parsed {
     let messages = messages(db, &row.id);
     let newest = messages.first();
     let prompt = messages.iter().find(|message| message.role == "user");
     let newest_parts = newest.map(|message| parts(db, &message.id)).unwrap_or_default();
     let prompt_text = prompt.and_then(|message| reply_text(&parts(db, &message.id)).and_then(|text| shorten(&text, 80)));
     let state = newest.map_or(TurnState::Unknown, |message| turn_state(&message.role, &newest_parts));
-    let updated_at = row.updated_at.max(newest.map_or(0, |message| message.at));
-    let phase = session_phase(state, now.saturating_sub(updated_at), AGENT_RUNNING_STALE_AFTER_MS);
-    AgentSessionSummary {
+    Parsed {
         title: row.title.or_else(|| prompt_text.clone()).or_else(|| row.cwd.as_deref().and_then(folder_title)),
-        last_prompt: prompt_text,
+        prompt_text,
         last_message: if newest.is_some_and(|message| message.role == "assistant") { reply_text(&newest_parts) } else { None },
-        turn_started_at: prompt.map(|message| message.at),
-        owner_prompt_at: prompt.map(|message| message.at),
-        host: Some(SessionHost { name: HOST_NAME.to_string(), exe: Some(HOST_EXE.to_string()), kind: "app" }),
         model: newest.and_then(|message| message.model.clone()),
         cwd: row.cwd,
+        turn_started_at: prompt.map(|message| message.at),
+        updated_at: row.updated_at.max(newest.map_or(0, |message| message.at)),
+        state,
+        session_id: row.id,
+    }
+}
+
+/// The cached read of one store, re-parsed only when the store or its WAL changed.
+fn parsed(path: &Path) -> Vec<Parsed> {
+    let stamp = stamp_of(path);
+    let mut cache = CACHE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let entries = cache.get_or_insert_with(HashMap::new);
+    if let Some((_, parsed)) = entries.get(path).filter(|(known, _)| *known == stamp) {
+        return parsed.clone();
+    }
+    let parsed = sqlite_read::open(path).map(|db| rows(&db, i64::MIN).into_iter().map(|row| summary(&db, row)).collect::<Vec<_>>()).unwrap_or_default();
+    if entries.len() >= CACHE_LIMIT {
+        entries.clear();
+    }
+    entries.insert(path.to_path_buf(), (stamp, parsed.clone()));
+    parsed
+}
+
+/// Builds the card for one session now: the age of its turn decides running, stale or done.
+fn card(parsed: &Parsed, now: i64) -> AgentSessionSummary {
+    let phase = session_phase(parsed.state, now.saturating_sub(parsed.updated_at), AGENT_RUNNING_STALE_AFTER_MS);
+    AgentSessionSummary {
+        title: parsed.title.clone(),
+        last_prompt: parsed.prompt_text.clone(),
+        last_message: parsed.last_message.clone(),
+        turn_started_at: parsed.turn_started_at,
+        owner_prompt_at: parsed.turn_started_at,
+        host: Some(SessionHost { name: HOST_NAME.to_string(), exe: Some(HOST_EXE.to_string()), kind: "app" }),
+        model: parsed.model.clone(),
+        cwd: parsed.cwd.clone(),
         phase,
-        updated_at,
-        ..AgentSessionSummary::blank("dumate", row.id)
+        updated_at: parsed.updated_at,
+        ..AgentSessionSummary::blank("dumate", parsed.session_id.clone())
     }
 }
 
@@ -180,10 +253,11 @@ pub(super) fn list_sessions(now: i64, window_ms: i64) -> Vec<AgentSessionSummary
 }
 
 fn list_from_databases(paths: &[PathBuf], now: i64, window_ms: i64) -> Vec<AgentSessionSummary> {
+    let since = now.saturating_sub(window_ms);
     let mut sessions: HashMap<String, AgentSessionSummary> = HashMap::new();
-    for db in paths.iter().filter_map(|path| sqlite_read::open(path)) {
-        for row in rows(&db, now.saturating_sub(window_ms)) {
-            let session = summary(&db, row, now);
+    for path in paths {
+        for parsed in parsed(path).iter().filter(|parsed| parsed.updated_at >= since) {
+            let session = card(parsed, now);
             if sessions.get(&session.session_id).is_none_or(|previous| previous.updated_at < session.updated_at) {
                 sessions.insert(session.session_id.clone(), session);
             }
@@ -201,135 +275,5 @@ pub(super) fn focus_desktop() -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn store() -> Connection {
-        let db = Connection::open_in_memory().unwrap();
-        db.execute_batch(
-            "CREATE TABLE session (id TEXT, parent_id TEXT, title TEXT, directory TEXT, time_archived INTEGER, time_deleted INTEGER, time_updated INTEGER);
-             CREATE TABLE message (id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);
-             CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);",
-        ).unwrap();
-        db
-    }
-
-    fn add_session(db: &Connection, parent: Option<&str>, title: Option<&str>, updated: i64) {
-        db.execute(
-            "INSERT INTO session (id, parent_id, title, directory, time_archived, time_deleted, time_updated) \
-             VALUES ('s1', ?1, ?2, 'D:\\work\\app', NULL, NULL, ?3)",
-            params![parent, title, updated],
-        ).unwrap();
-    }
-
-    fn add_message(db: &Connection, id: &str, role: &str, model: Option<&str>, at: i64) {
-        let data = serde_json::json!({ "role": role, "modelID": model }).to_string();
-        db.execute(
-            "INSERT INTO message (id, session_id, data, time_created, time_deleted) VALUES (?1, 's1', ?2, ?3, NULL)",
-            params![id, data, at],
-        ).unwrap();
-    }
-
-    fn add_part(db: &Connection, message: &str, data: &str, at: i64) {
-        db.execute(
-            "INSERT INTO part (id, message_id, session_id, data, time_created, time_deleted) VALUES (?1, ?2, 's1', ?3, ?4, NULL)",
-            params![format!("p{at}"), message, data, at],
-        ).unwrap();
-    }
-
-    fn only(db: &Connection, now: i64) -> AgentSessionSummary {
-        let found = list_from_databases_rows(db, now);
-        assert_eq!(found.len(), 1, "one root session expected");
-        found.into_iter().next().unwrap()
-    }
-
-    /// `list_from_databases` opens files; the tests hold an in-memory store instead.
-    fn list_from_databases_rows(db: &Connection, now: i64) -> Vec<AgentSessionSummary> {
-        rows(db, now - 7_200_000).into_iter().map(|row| summary(db, row, now)).collect()
-    }
-
-    #[test]
-    fn a_prompt_without_a_reply_is_running() {
-        let db = store();
-        add_session(&db, None, Some("移植解析器"), 3_000);
-        add_message(&db, "m1", "user", None, 3_000);
-        let session = only(&db, 4_000);
-        assert_eq!(session.phase, "running");
-        assert_eq!(session.provider, "dumate");
-        assert_eq!(session.title.as_deref(), Some("移植解析器"));
-        assert_eq!(session.model.as_deref(), None);
-        assert_eq!(session.turn_started_at, Some(3_000));
-    }
-
-    #[test]
-    fn a_finished_step_is_completed_and_shows_the_reply() {
-        let db = store();
-        add_session(&db, None, None, 3_100);
-        add_message(&db, "m1", "user", None, 2_000);
-        add_message(&db, "m2", "assistant", Some("glm-5"), 3_000);
-        add_part(&db, "m1", "{\"type\":\"text\",\"text\":\"把构建修好\"}", 2_100);
-        add_part(&db, "m2", "{\"type\":\"text\",\"text\":\"  已经改好了。 \"}", 2_500);
-        add_part(&db, "m2", "{\"type\":\"step-finish\"}", 3_100);
-        let session = only(&db, 4_000);
-        assert_eq!(session.phase, "completed");
-        assert_eq!(session.last_message.as_deref(), Some("已经改好了。"));
-        assert_eq!(session.last_prompt.as_deref(), Some("把构建修好"));
-        assert_eq!(session.model.as_deref(), Some("glm-5"));
-        assert_eq!(session.title.as_deref(), Some("把构建修好"));
-    }
-
-    #[test]
-    fn a_failed_tool_call_is_failed() {
-        let db = store();
-        add_session(&db, None, Some("构建"), 3_000);
-        add_message(&db, "m1", "assistant", Some("glm-5"), 3_000);
-        add_part(&db, "m1", "{\"type\":\"step-start\"}", 2_900);
-        add_part(&db, "m1", "{\"type\":\"tool\",\"tool\":\"bash\",\"state\":{\"status\":\"error\"}}", 3_000);
-        let session = only(&db, 4_000);
-        assert_eq!(session.phase, "failed");
-    }
-
-    #[test]
-    fn a_retry_that_succeeded_is_not_failed() {
-        let db = store();
-        add_session(&db, None, Some("构建"), 3_200);
-        add_message(&db, "m1", "assistant", Some("glm-5"), 3_200);
-        add_part(&db, "m1", "{\"type\":\"tool\",\"tool\":\"bash\",\"state\":{\"status\":\"error\"}}", 3_000);
-        add_part(&db, "m1", "{\"type\":\"tool\",\"tool\":\"bash\",\"state\":{\"status\":\"completed\"}}", 3_100);
-        add_part(&db, "m1", "{\"type\":\"step-finish\"}", 3_200);
-        assert_eq!(only(&db, 4_000).phase, "completed");
-    }
-
-    #[test]
-    fn a_silent_running_turn_goes_stale() {
-        let db = store();
-        add_session(&db, None, None, 1_000);
-        add_message(&db, "m1", "user", None, 1_000);
-        let late = 1_000 + AGENT_RUNNING_STALE_AFTER_MS + 1;
-        assert_eq!(only(&db, late).phase, "stale");
-    }
-
-    #[test]
-    fn subagent_sessions_and_archived_ones_stay_out() {
-        let db = store();
-        add_session(&db, None, Some("父会话"), 3_000);
-        add_message(&db, "m1", "user", None, 3_000);
-        db.execute(
-            "INSERT INTO session (id, parent_id, title, directory, time_archived, time_deleted, time_updated) \
-             VALUES ('child', 's1', '子会话', NULL, NULL, NULL, 4000), ('old', NULL, '归档', NULL, 5000, NULL, 5000), ('gone', NULL, '删掉', NULL, NULL, 6000, 6000)",
-            [],
-        ).unwrap();
-        let found = list_from_databases_rows(&db, 4_000);
-        assert_eq!(found.len(), 1);
-        assert_eq!(found[0].session_id, "s1");
-    }
-
-    #[test]
-    fn an_empty_or_foreign_store_is_skipped() {
-        let db = Connection::open_in_memory().unwrap();
-        assert!(rows(&db, 0).is_empty());
-        assert!(messages(&db, "missing").is_empty());
-        assert!(parts(&db, "missing").is_empty());
-        assert_eq!(list_from_databases(&[], 0, 7_200_000).len(), 0);
-    }
-}
+#[path = "dumate_sessions_tests.rs"]
+mod tests;

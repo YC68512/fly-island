@@ -22,7 +22,7 @@ export type SettingsAgentText = {
     groupOptions: { computer: string; project: string; none: string };
   };
   sources: {
-    title: string; claudeCode: string; claudeCodeHint: string; codex: string; codexHint: string; dsh: string; dshHint: string; workbuddy: string; workbuddyHint: string;
+    title: string; claudeCode: string; claudeCodeHint: string; codex: string; codexHint: string; dsh: string; dshHint: string; workbuddy: string; workbuddyHint: string; dumate: string; dumateHint: string;
     /** Agents installed from the plugin market; their rows appear only once installed. */
     /** The switch in an installed Agent plugin's own group. */
     showOnIsland: string;
@@ -109,6 +109,8 @@ export const zhCN: SettingsAgentText = {
     dshHint: "读取桌面端的会话记录。点击会话可打开 DSH 主窗口。",
     workbuddy: "WorkBuddy",
     workbuddyHint: "读取桌面端的会话记录。点击会话可打开 WorkBuddy。",
+    dumate: "百度搭子（DuMate）",
+    dumateHint: "只读桌面端的会话记录，不向百度搭子安装任何东西，审批仍在它自己窗口里。点击会话可打开百度搭子。",
     showOnIsland: "在岛上显示",
     native: {
       cursor: "只读取 Cursor 本机的 Agent 对话。点击会话可切到对应的 Cursor 窗口。",
@@ -254,6 +256,8 @@ export const en: SettingsAgentText = {
     dshHint: "Reads local desktop sessions. Select a session to open the DSH window.",
     workbuddy: "WorkBuddy",
     workbuddyHint: "Reads local desktop sessions. Select a session to open WorkBuddy.",
+    dumate: "DuMate (百度搭子)",
+    dumateHint: "Reads local desktop sessions only. Nothing is installed into DuMate, so approvals stay in its own window. Select a session to open DuMate.",
     showOnIsland: "Show on the island",
     native: {
       cursor: "Reads Cursor's local agent chats, read-only. Select a session to bring its Cursor window forward.",

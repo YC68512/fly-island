@@ -116,6 +116,7 @@ export type IslandSettings = BatteryPreferences & {
   agentShowCodex: boolean;
   agentShowDsh: boolean;
   agentShowWorkbuddy: boolean;
+  agentShowDumate: boolean;
   /** Agents from the plugin market: shown only once installed there, and while switched on here. */
   agentShowCursor: boolean;
   agentShowKimiCode: boolean;

@@ -119,11 +119,11 @@ if (!automated) {
       // Appearance 16 -> 19: the page text colour row and the whole-look presets (empty state + name row); 24 -> 28: idle text, pending display, auto min/max.
       // General: v3.2.6 adds game mode's "still show notifications", +1 classic settings icons; appearance +3 open and collapsed corners; clipboard +1 storage folder.
       // Todos has two icon rows: the built-in choices and the custom SVG.
-      const maxRows = category === "agents" ? 16 : category === "general" ? 21 : category === "appearance" ? 29 : category === "clipboard" ? 12 : category === "todos" ? 11 : category === "music" ? 12 : 8;
+      // Agents 16 -> 17: DuMate gets a source switch of its own, like WorkBuddy (2026-12-08).
+      const maxRows = category === "agents" ? 17 : category === "general" ? 21 : category === "appearance" ? 29 : category === "clipboard" ? 12 : category === "todos" ? 11 : category === "music" ? 12 : 8;
       if (category === "clipboard") check([...panel.querySelectorAll("label")].some((label) =>
         label.textContent === "悬停时预览完整内容" && label.control?.matches('[role="switch"]:not(:checked)')),
-      "Clipboard hover preview defaults off in settings");
-      if (category === "appearance") {
+      "Clipboard hover preview defaults off in settings");      if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("贴边圆角"))!;
         const toggle = row.querySelector<HTMLInputElement>("[role='switch']")!;
         const size = () => [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("圆角大小"));

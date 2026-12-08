@@ -10,7 +10,7 @@ import { nativeSessionSources, useNativeAgents, type NativeAgentSettings } from 
 
 type AgentSessionSettings = Pick<
   IslandSettings,
-  "agentStatusEnabled" | "agentSessionHours" | "agentShowClaudeCode" | "agentShowCodex" | "agentShowDsh" | "agentShowWorkbuddy" | "agentHideFinished"
+  "agentStatusEnabled" | "agentSessionHours" | "agentShowClaudeCode" | "agentShowCodex" | "agentShowDsh" | "agentShowWorkbuddy" | "agentShowDumate" | "agentHideFinished"
 > & NativeAgentSettings;
 
 /**
@@ -26,8 +26,8 @@ export function useIslandAgentSessions(settings: AgentSessionSettings) {
   const allAgentSessions = useMemo(() => settings.agentStatusEnabled ? [...builtInSessions, ...pluginSessions(plugins, settings.agentSessionHours, Date.now())] : builtInSessions, [builtInSessions, plugins, settings.agentSessionHours, settings.agentStatusEnabled]);
   // Hidden agents are left out of the page, the count, the collapsed title, alerts and sounds.
   const shownAgentSessions = useMemo(
-    () => filterSessions(allAgentSessions, { claudeCode: settings.agentShowClaudeCode, codex: settings.agentShowCodex, dsh: settings.agentShowDsh, workbuddy: settings.agentShowWorkbuddy, ...native }),
-    [allAgentSessions, settings.agentShowClaudeCode, settings.agentShowCodex, settings.agentShowDsh, settings.agentShowWorkbuddy, native],
+    () => filterSessions(allAgentSessions, { claudeCode: settings.agentShowClaudeCode, codex: settings.agentShowCodex, dsh: settings.agentShowDsh, workbuddy: settings.agentShowWorkbuddy, dumate: settings.agentShowDumate, ...native }),
+    [allAgentSessions, settings.agentShowClaudeCode, settings.agentShowCodex, settings.agentShowDsh, settings.agentShowWorkbuddy, settings.agentShowDumate, native],
   );
   // Sessions removed from the Agent page leave the count and the collapsed island too.
   const { visible: agentSessions, removal: agentRemoval } = useHiddenSessions(shownAgentSessions);

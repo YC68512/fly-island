@@ -1914,6 +1914,8 @@ const ko: Translations = {
         dshHint: "로컬 데스크톱 세션을 읽습니다. 세션을 선택하여 DSH 창을 엽니다.",
         workbuddy: "워크버디",
         workbuddyHint: "로컬 데스크톱 세션을 읽습니다. WorkBuddy를 열 세션을 선택하세요.",
+        dumate: "DuMate(百度搭子)",
+        dumateHint: "로컬 데스크톱 세션만 읽습니다. DuMate에 아무것도 설치하지 않으므로 승인은 DuMate 자체 창에서 이루어집니다. 세션을 선택하면 DuMate가 열립니다.",
         showOnIsland: "섬에서 쇼하기",
         native: {
           cursor: "커서의 로컬 에이전트 채팅을 읽기 전용으로 읽습니다. 커서 창을 앞으로 가져오려면 세션을 선택하세요.",

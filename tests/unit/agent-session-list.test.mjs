@@ -196,3 +196,23 @@ test("a finished session with background tasks stays in the expanded list but is
   assert.equal(isSessionActive({ phase: "completed", backgroundTasks: 1 }), true);
   assert.equal(isSessionActive({ phase: "failed", backgroundTasks: 1 }), false);
 });
+
+test("switching a source off hides its sessions, and a source left unmentioned stays", async () => {
+  const { filterSessions } = await import("../../src/features/agent-status/sessionList.ts");
+  const all = ["claudeCode", "codex", "dsh", "workbuddy", "dumate"].map((provider) => session({ provider }));
+  const shown = (filter) => filterSessions(all, filter).map((entry) => entry.provider);
+  assert.deepEqual(shown({ claudeCode: true, codex: true }), all.map((entry) => entry.provider), "an unmentioned source is not hidden");
+  // DuMate reads a store of its own, so it needs a switch exactly like the other desktop apps.
+  assert.deepEqual(shown({ claudeCode: true, codex: true, dumate: false }), ["claudeCode", "codex", "dsh", "workbuddy"]);
+  assert.deepEqual(shown({ claudeCode: true, codex: true, workbuddy: false }), ["claudeCode", "codex", "dsh", "dumate"]);
+  assert.deepEqual(shown({ claudeCode: false, codex: false, dsh: false, workbuddy: false, dumate: false }), []);
+});
+
+test("every desktop source switch is a setting that stays off once saved off", async () => {
+  const { normalizeSettings } = await import("../../src/features/appearance/settings.ts");
+  assert.equal(normalizeSettings({ agentShowWorkbuddy: false }).agentShowWorkbuddy, false);
+  assert.equal(normalizeSettings({ agentShowDumate: false }).agentShowDumate, false, "DuMate keeps its own switch");
+  // Settings saved before DuMate existed load it switched on.
+  assert.equal(normalizeSettings({ agentShowClaudeCode: false }).agentShowDumate, true);
+  assert.equal(normalizeSettings(null).agentShowDumate, true);
+});

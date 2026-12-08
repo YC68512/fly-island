@@ -1914,6 +1914,8 @@ const es: Translations = {
         dshHint: "Lee sesiones de escritorio locales. Seleccione una sesión para abrir la ventana DSH.",
         workbuddy: "compañero de trabajo",
         workbuddyHint: "Lee sesiones de escritorio locales. Seleccione una sesión para abrir WorkBuddy.",
+        dumate: "DuMate (百度搭子)",
+        dumateHint: "Solo lee sesiones de escritorio locales. No se instala nada en DuMate, así que las aprobaciones siguen en su propia ventana. Seleccione una sesión para abrir DuMate.",
         showOnIsland: "Espectáculo en la isla",
         native: {
           cursor: "Lee los chats de los agentes locales de Cursor, de solo lectura. Seleccione una sesión para hacer avanzar su ventana del Cursor.",

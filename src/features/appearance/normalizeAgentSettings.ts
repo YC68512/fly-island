@@ -10,6 +10,8 @@ export function normalizeAgentSettings(settings: LegacyIslandSettings | null | u
   const agentShowCodex = settings?.agentShowCodex !== false;
   const agentShowDsh = settings?.agentShowDsh !== false;
   const agentShowWorkbuddy = settings?.agentShowWorkbuddy !== false;
+  // DuMate arrived after the other sources: settings saved before it keep it on.
+  const agentShowDumate = settings?.agentShowDumate !== false;
   const quotaSources = settings?.agentQuotaSources;
   const visibleRows = settings?.agentVisibleRows;
   // Settings saved before Antigravity had neither a source switch nor a quota checkbox.
@@ -19,6 +21,7 @@ export function normalizeAgentSettings(settings: LegacyIslandSettings | null | u
     agentShowCodex,
     agentShowDsh,
     agentShowWorkbuddy,
+    agentShowDumate,
     agentShowCursor: settings?.agentShowCursor !== false,
     agentShowKimiCode: settings?.agentShowKimiCode !== false,
     agentShowCodeBuddy: settings?.agentShowCodeBuddy !== false,
