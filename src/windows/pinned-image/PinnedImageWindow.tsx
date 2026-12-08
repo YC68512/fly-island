@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogicalSize } from "@tauri-apps/api/dpi";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { join } from "@tauri-apps/api/path";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import {
@@ -18,6 +19,7 @@ import {
   pinSaveImage,
   pinnedImageSrc,
 } from "../../features/screenshot/api";
+import { useScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
 import { useTranslation } from "../../i18n";
 import "./PinnedImageWindow.css";
 
@@ -44,6 +46,7 @@ export function PinnedImageWindow() {
   const drag = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
   const win = useRef(getCurrentWindow());
   const toastTimer = useRef<number | null>(null);
+  const { saveFolder } = useScreenshotSettings();
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -106,16 +109,18 @@ export function PinnedImageWindow() {
   const saveImage = useCallback(() => {
     void (async () => {
       const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+      const name = `FlyIsland-${stamp}.png`;
+      // 记住的保存位置作为起点；没有记住时仍交给系统（通常是上次的文件夹）。
       const path = await saveDialog({
         title: t.saveTitle,
-        defaultPath: `FlyIsland-${stamp}.png`,
+        defaultPath: saveFolder ? await join(saveFolder, name) : name,
         filters: [{ name: "PNG", extensions: ["png"] }],
       });
       if (!path) return;
       await pinSaveImage(label, path);
       showToast(t.pinSaved);
     })().catch((error) => showToast(`${t.pinSaveFailed}：${String(error)}`));
-  }, [label, showToast, t]);
+  }, [label, saveFolder, showToast, t]);
 
   /** 识别并复制全部文字：已有识别结果就直接复制，没有再跑一次；结果反馈到 toast。 */
   const copyText = useCallback(() => {
