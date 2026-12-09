@@ -709,6 +709,10 @@ const es: Translations = {
       text: "Sin letras · prueba Kugou y NetEase",
       label: "No se encontraron letras para esta canción. Abra la configuración para preguntar también a Kugou y NetEase",
     },
+    lyricsRetry: {
+      text: "Error al cargar la letra · reintentar",
+      label: "Error al cargar la letra. Haga clic para buscarla de nuevo",
+    },
     lyricsOffset: {
       label: "Tiempo de la letra de esta canción.",
       earlier: "Letra 0,5 s antes",
@@ -908,7 +912,6 @@ const es: Translations = {
     uvLevels: { low: "bajo", moderate: "moderado", high: "alto", veryHigh: "muy alto" },
     sunrise: (time) => `Amanecer ${time}`,
     sunset: (time) => `Atardecer ${time}`,
-    precipitation: (percent) => `${percent}% de lluvia`,
     clothing: {
       hot: "Camiseta y pantalón corto, sombra y agua",
       warm: "Camiseta o manga larga fina",
@@ -919,13 +922,13 @@ const es: Translations = {
       arctic: "Plumífero grueso, gorro y guantes",
     },
     clothingNotes: {
-      spread: "Gran salto entre día y noche, lleva chaqueta",
+      spread: "Gran salto entre día y noche",
       umbrella: "Se espera lluvia, lleva paraguas",
       windy: "Hace viento, abrígate",
     },
     noteChips: { spread: "Salto térmico", umbrella: "Paraguas", windy: "Viento" },
-    trendColder: (delta) => `Mañana baja ${delta}°, abrígate más`,
-    trendWarmer: (delta) => `Mañana sube ${delta}°, quítate una capa`,
+    trendColder: (delta) => `Mañana baja ${delta}°`,
+    trendWarmer: (delta) => `Mañana sube ${delta}°`,
     unavailable: "La previsión no está disponible; la isla reintenta en breve.",
     rainAlert: (minutes, condition) => `${condition} en unos ${minutes} min, lleva paraguas`,
     rainNow: (condition) => `${condition} ahora, lleva paraguas si sales`,
@@ -1403,6 +1406,7 @@ const es: Translations = {
         uninstall: "Quitar",
         installed: "Instalado",
         inDevelopment: "En desarrollo",
+        comingSoon: "Próximamente",
         installNamed: (name) => `Instalar ${name}`,
         uninstallNamed: (name) => `Quitar ${name}`,
         enableNamed: (name) => `Habilitar ${name}`,

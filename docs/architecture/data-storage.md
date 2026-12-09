@@ -44,7 +44,7 @@ English: backups cover app storage and explicitly selected user-data files, impo
 | 会话排序默认值迁移（已撤） | 2026-11-19 起不再读写 `fly-island-session-sort-recent-v1`：已存的 `agentSessionSort` 原样保留，不再把 `"status"` 改成 `"recent"` | `features/appearance/storage.ts` |
 | 颜色预设 | 同一 `localStorage`，沿用 `fly-island-color-presets`：数组项 `{ id, islandBackgroundColor, taskTextColor, pulseColor, pageTextColor? }`。2026-11-19 起新项保存四色，展开文字为大写 `#RRGGBB` 或 `""`（跟随背景）；旧项缺字段时不覆盖当前展开文字。四色组合去重、最多 8 项，应用前仍写原三色备份；删除确认只在组件内存中保持约 3 秒，不持久化 | `features/appearance/storage.ts`、`colorPresets.ts`、`ColorPresetRow.tsx` |
 | 自动更新开关 | 同一 `localStorage`：`fly-island-auto-update`，只有 `"false"` 表示关闭，缺失算开启。由打开「关于」的窗口写入；独立设置窗口再通过 `fly-island-update-request` 告诉主窗口，主窗口负责定时检查和安装 | `features/updater/storage.ts`、`updaterController.ts` |
-| 交流群红点 | 同一 `localStorage`：`fly-island-community-invite-seen`，点开「关于」里的用户交流群后写 `"true"`，各窗口靠 storage 事件同步。群二维码不存本地，每次点开从官网 `island.flyliu.org/community/wechat-group.jpg` 加载（微信每周换码，换官网上的图即可） | `features/updater/storage.ts`、`useCommunityInvite.ts` |
+| 交流群红点 | 同一 `localStorage`：`fly-island-community-invite-seen`，点开「关于」里的用户交流群后写 `"true"`，各窗口靠 storage 事件同步。默认交流群二维码不存本地，每次点开从官网 `island.flyliu.org/community/wechat-group.jpg` 加载（微信每周换码，换官网同路径的图即可，无需发版；其他交流群的二维码见中英文 README） | `features/updater/storage.ts`、`useCommunityInvite.ts` |
 | 锁定小岛位置、独立设置窗口 | 同一 WebView2 `localStorage`：`fly-island-settings.positionLocked`（默认 false）、`fly-island-detached-settings`（缺失时默认 `"true"`，保留已保存的选择） | `features/appearance/storage.ts`、`windows/settings/storage.ts` |
 | 设置侧栏旧版图标 | 同一 WebView2 `localStorage`：`fly-island-settings-legacy-ui`（仅 `"true"` 开启，缺失或其他值默认关闭），随 `fly-island-` 前缀参与配置备份迁移 | `windows/settings/legacyUi.ts` |
 | 待办、以后的待办、每日笔记、归档、正在进行的待办、待办日期 | WebView2 的 `localStorage`（`fly-island-todos` 等 key，见 [contracts.md](contracts.md)） | `features/todos/storage.ts` |
@@ -76,7 +76,7 @@ English: backups cover app storage and explicitly selected user-data files, impo
 
 总览见 [overview.md](overview.md)。
 
-歌词缓存仍在应用数据目录 `lyrics-cache/*.json`，增加可缺省的 `schemaVersion`。旧缓存可作为在线升级查询失败的后备，新的行级缓存与未找到结果一周后重试逐字来源；新键附加原始歌名、播放器 AUMID 和歌曲 ID，防止不同版本混用。酷狗客户端 INI / KRC、汽水 `SodaMusic/LunaCacheV2/entries.db` 只读，不创建数据库锁或写入第三方文件；限制见 [歌词源说明](../lyrics-sources.md)。
+歌词缓存仍在应用数据目录 `lyrics-cache/*.json`，当前 `schemaVersion` 为 5（升级自动淘汰低于版本 5 的 `lrc: null` 负缓存，保留全部已命中的成功歌词缓存）。旧缓存可作为在线升级查询失败的后备，新的行级缓存与未找到结果一周后重试逐字来源；`duration_ms <= 0` 或任一在线源失败/超时时不写长期负缓存；新键附加原始歌名、播放器 AUMID 和歌曲 ID，防止不同版本混用。酷狗客户端 INI / KRC、汽水 `SodaMusic/LunaCacheV2/entries.db` 只读，不创建数据库锁或写入第三方文件；限制见 [歌词源说明](../lyrics-sources.md)。
 
 DSH（issue #51）：`agent_status/dsh_sessions.rs` 只读 `%APPDATA%/dsh-desktop/harness` 的 `storages/session_projcache/sessions/*.json`、对应 `sessions/*/session-*/session.v{3,4}.jsonl.zstd` 的存在性，以及 `profiles/web/desktop-storage.json` 的当前会话。同时读取共享 ~/.dsh、anywhere Beta ~/.dsh-beta 及社区端保存的绝对目录选择，按会话 ID 去重；不再要求 Desktop profile；DataElement harness 是社区独立根。`dsh_credentials.rs` 只在请求内存中读取该根目录的 `.credentials.yaml`；`dsh_usage.rs` 向固定官方 HTTPS 接口读余额，结果缓存 5 分钟，只在内存保存。不增加持久化余额或会话副本，设置只增加原有 key 下的 `agentShowDsh`。完整来源与限制见 [DSH 接入说明](../deepseek-harness.md)。
 
