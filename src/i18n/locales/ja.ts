@@ -1562,6 +1562,8 @@ const ja: Translations = {
     },
     translation: {
       serviceTitle: "翻訳サービス",
+      pasteOnOpen: "開いたときにクリップボードを入力欄へ入れる",
+      pasteOnOpenHint: "オフにすると、ウィンドウを開いたとき入力欄は空のままです。クリップボードの内容は下にヒントとして表示され、Tab かクリックで入力欄に入ります。",
     },
     position: {
       title: "ポジション",

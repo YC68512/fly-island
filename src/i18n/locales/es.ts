@@ -1562,6 +1562,8 @@ const es: Translations = {
     },
     translation: {
       serviceTitle: "Servicio de traducción",
+      pasteOnOpen: "Rellenar desde el portapapeles al abrir",
+      pasteOnOpenHint: "Desactivado, el cuadro queda vacío al abrir la ventana; el texto del portapapeles solo aparece como sugerencia debajo, y Tab o un clic lo rellena.",
     },
     position: {
       title: "Posición",

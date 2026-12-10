@@ -7,6 +7,7 @@ import { useTranslationSettings } from "../../features/translation/useTranslatio
 import { useClipboardSettings } from "../../features/clipboard/useClipboardSettings";
 import { findShortcutOwner } from "./shortcutConflicts";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
+import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { useMusicShortcuts } from "../../features/media/useMusicShortcuts";
 import { useSettingsShortcutOwners } from "./useSettingsShortcutOwners";
 
@@ -32,6 +33,16 @@ export function TranslationSettingsPage({
         onChange={(translationEnabled) => onSettingsChange({ ...settings, translationEnabled })}
       />
       {settings.translationEnabled && <TranslationSettingsSection />}
+      {settings.translationEnabled && (
+        <SettingsGroup title={t.settings.translation.serviceTitle}>
+          <SettingsToggleRow
+            title={t.settings.translation.pasteOnOpen}
+            description={t.settings.translation.pasteOnOpenHint}
+            checked={translationSettings.pasteClipboardOnOpen}
+            onChange={(pasteClipboardOnOpen) => setTranslationSettings((current) => ({ ...current, pasteClipboardOnOpen }))}
+          />
+        </SettingsGroup>
+      )}
       {settings.translationEnabled && (
         <SettingsGroup title={t.settings.categories.shortcuts} footer={t.settings.shortcuts.globalHint}>
           <TranslationShortcutRows settings={translationSettings} onSettingsChange={setTranslationSettings} takenBy={takenBy} />

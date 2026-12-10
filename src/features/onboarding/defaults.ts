@@ -26,7 +26,7 @@ export const FIRST_LAUNCH_STORAGE: Readonly<Record<string, string>> = {
   "fly-island-todo-remind-minutes": "1",
   "fly-island-translation-settings": JSON.stringify({
     shortcut: "Alt+V", shortcutEnabled: true, direction: "auto", provider: "mymemory",
-    customBaseUrl: "", models: {}, pasteClipboardOnOpen: true, autoTranslate: false,
+    customBaseUrl: "", models: {}, pasteClipboardOnOpen: false, autoTranslate: false,
   }),
 };
 

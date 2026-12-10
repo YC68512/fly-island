@@ -33,7 +33,7 @@ export const DEFAULT_SETTINGS: TranslationSettings = {
   provider: DEFAULT_TRANSLATION_PROVIDER,
   customBaseUrl: "",
   models: {},
-  pasteClipboardOnOpen: true,
+  pasteClipboardOnOpen: false,
   autoTranslate: false,
 };
 
@@ -60,8 +60,10 @@ export function normalizeTranslationSettings(stored: unknown): TranslationSettin
     provider: isTranslationProvider(value.provider) ? value.provider : LEGACY_TRANSLATION_PROVIDER,
     customBaseUrl: typeof value.customBaseUrl === "string" ? value.customBaseUrl : "",
     models: normalizeModels(value.models),
-    // No longer settings: pasting the clipboard on open and translating as you type keep their defaults.
-    pasteClipboardOnOpen: DEFAULT_SETTINGS.pasteClipboardOnOpen,
+    // A switch again: opening the window used to always paste, which filled the box with
+    // text the user meant to select over, or had already captured another way.
+    pasteClipboardOnOpen: value.pasteClipboardOnOpen === true,
+    // No longer a setting: translating as you type keeps its default of off.
     autoTranslate: DEFAULT_SETTINGS.autoTranslate,
   };
 }
