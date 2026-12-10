@@ -51,6 +51,9 @@ struct Parsed {
     turn_started_at: Option<i64>,
     updated_at: i64,
     state: TurnState,
+    /// The reply offered follow-up questions, which DuMate only writes once a turn has finished
+    /// and is handing the conversation back: the user's turn to answer.
+    offers_follow_up: bool,
 }
 
 /// Length and write time of one file.
@@ -194,6 +197,13 @@ fn reply_text(parts: &[Value]) -> Option<String> {
         .and_then(|text| shorten(text, 200))
 }
 
+/// Whether a finished turn offered follow-up questions. DuMate writes them as a `follow-up` part
+/// once the answer is complete, to suggest what to ask next; a turn that offers none is either
+/// still working or ended without handing over.
+fn offers_follow_up(parts: &[Value]) -> bool {
+    parts.iter().any(|part| part["type"].as_str() == Some("follow-up"))
+}
+
 fn summary(db: &Connection, row: Row) -> Parsed {
     let messages = messages(db, &row.id);
     let newest = messages.first();
@@ -210,6 +220,7 @@ fn summary(db: &Connection, row: Row) -> Parsed {
         turn_started_at: prompt.map(|message| message.at),
         updated_at: row.updated_at.max(newest.map_or(0, |message| message.at)),
         state,
+        offers_follow_up: newest.is_some_and(|message| message.role == "assistant") && offers_follow_up(&newest_parts),
         session_id: row.id,
     }
 }
@@ -231,8 +242,13 @@ fn parsed(path: &Path) -> Vec<Parsed> {
 }
 
 /// Builds the card for one session now: the age of its turn decides running, stale or done.
+///
+/// A finished turn that offers follow-ups is marked `yourTurn`, so the island says the reply is
+/// ready and reminds the user the same way it does for the sources that report it: without this
+/// DuMate answers finished silently, and the one moment worth a look never reaches the island.
 fn card(parsed: &Parsed, now: i64) -> AgentSessionSummary {
     let phase = session_phase(parsed.state, now.saturating_sub(parsed.updated_at), AGENT_RUNNING_STALE_AFTER_MS);
+    let answered = phase == "completed" && parsed.offers_follow_up;
     AgentSessionSummary {
         title: parsed.title.clone(),
         last_prompt: parsed.prompt_text.clone(),
@@ -244,6 +260,8 @@ fn card(parsed: &Parsed, now: i64) -> AgentSessionSummary {
         cwd: parsed.cwd.clone(),
         phase,
         updated_at: parsed.updated_at,
+        reply_marker: answered.then_some("yourTurn"),
+        reply_asks: answered,
         ..AgentSessionSummary::blank("dumate", parsed.session_id.clone())
     }
 }

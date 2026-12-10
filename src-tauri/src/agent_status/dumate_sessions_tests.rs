@@ -78,8 +78,7 @@ fn a_finished_step_is_completed_and_shows_the_reply() {
 }
 
 #[test]
-fn a_failed_tool_call_is_failed() {
-    let db = store();
+fn a_failed_tool_call_is_failed() {    let db = store();
     add_session(&db, None, Some("构建"), 3_000);
     add_message(&db, "m1", "assistant", Some("glm-5"), 3_000);
     add_part(&db, "m1", "{\"type\":\"step-start\"}", 2_900);
@@ -106,6 +105,48 @@ fn a_silent_running_turn_goes_stale() {
     add_message(&db, "m1", "user", None, 1_000);
     let late = 1_000 + AGENT_RUNNING_STALE_AFTER_MS + 1;
     assert_eq!(only(&db, late).phase, "stale");
+}
+
+/// The island only reminds the user about a finished turn when something says the reply is ready
+/// for an answer; DuMate says so by offering follow-up questions.
+#[test]
+fn a_reply_that_offers_follow_ups_is_the_users_turn() {
+    let db = store();
+    add_session(&db, None, Some("安全建议"), 3_100);
+    add_message(&db, "m1", "user", None, 2_000);
+    add_message(&db, "m2", "assistant", Some("glm-5"), 3_000);
+    add_part(&db, "m2", "{\"type\":\"text\",\"text\":\"建议先设置密码。\"}", 2_500);
+    add_part(&db, "m2", "{\"type\":\"follow-up\",\"items\":[{\"query\":\"如何设置密码\"}]}", 2_900);
+    add_part(&db, "m2", "{\"type\":\"step-finish\"}", 3_100);
+    let session = only(&db, 4_000);
+    assert_eq!(session.phase, "completed");
+    assert_eq!(session.reply_marker, Some("yourTurn"));
+}
+
+#[test]
+fn a_reply_without_follow_ups_is_not_marked_as_awaiting_an_answer() {
+    let db = store();
+    add_session(&db, None, Some("构建"), 3_100);
+    add_message(&db, "m1", "user", None, 2_000);
+    add_message(&db, "m2", "assistant", Some("glm-5"), 3_000);
+    add_part(&db, "m2", "{\"type\":\"text\",\"text\":\"已经改好了。\"}", 2_500);
+    add_part(&db, "m2", "{\"type\":\"step-finish\"}", 3_100);
+    let session = only(&db, 4_000);
+    assert_eq!(session.phase, "completed");
+    assert_eq!(session.reply_marker, None);
+}
+
+#[test]
+fn a_turn_still_running_is_never_the_users_turn_even_with_follow_ups() {
+    let db = store();
+    add_session(&db, None, Some("进行中"), 3_200);
+    add_message(&db, "m1", "user", None, 2_000);
+    add_message(&db, "m2", "assistant", Some("glm-5"), 3_200);
+    add_part(&db, "m2", "{\"type\":\"follow-up\",\"items\":[]}", 2_900);
+    add_part(&db, "m2", "{\"type\":\"step-start\"}", 3_200);
+    let session = only(&db, 4_000);
+    assert_eq!(session.phase, "running");
+    assert_eq!(session.reply_marker, None);
 }
 
 #[test]
