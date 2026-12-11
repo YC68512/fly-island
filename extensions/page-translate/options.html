@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Fly Island 按需整页翻译 · 设置</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0; padding: 32px 24px; max-width: 640px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px; line-height: 1.6;
+      background: Canvas; color: CanvasText;
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { margin: 0 0 24px; opacity: .7; font-size: 13px; }
+    .card {
+      border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+      border-radius: 10px; padding: 18px 20px; margin-bottom: 16px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .label { font-weight: 600; }
+    .hint { font-size: 12px; opacity: .72; margin-top: 2px; }
+    kbd {
+      display: inline-block; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid color-mix(in srgb, CanvasText 24%, transparent);
+      background: color-mix(in srgb, CanvasText 7%, transparent);
+      font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+    }
+    button {
+      font: inherit; cursor: pointer; padding: 8px 16px; border-radius: 8px;
+      border: 1px solid transparent; background: #2f6fd0; color: #fff;
+    }
+    button:hover { background: #2a62b8; }
+    button.secondary {
+      background: transparent; color: CanvasText;
+      border-color: color-mix(in srgb, CanvasText 24%, transparent);
+    }
+    button.secondary:hover { background: color-mix(in srgb, CanvasText 7%, transparent); }
+    .warn {
+      font-size: 12px; padding: 10px 12px; border-radius: 8px; margin-top: 12px;
+      background: color-mix(in srgb, #e5b869 18%, transparent);
+    }
+    .unset { color: #d63938; }
+  </style>
+</head>
+<body>
+  <h1>按需整页翻译</h1>
+  <p class="sub">按快捷键才翻译整页，再按一次切回原文。不弹窗、不自动翻译。</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="label">当前快捷键</div>
+        <div class="hint">按下它翻译整页，再按一次切回原文</div>
+      </div>
+      <kbd id="current">读取中…</kbd>
+    </div>
+    <div class="warn" id="editable-note">
+      快捷键由浏览器统一管理，扩展自己不能直接修改（这是浏览器的安全限制）。
+      点下面的按钮会打开浏览器的快捷键页面，在那里改完，回到这里就会显示新的键。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="label">修改快捷键</div>
+        <div class="hint">在打开的页面里找到本扩展，点输入框后按新的组合键</div>
+      </div>
+      <button id="open-shortcuts">打开改键页面</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="label">翻译方向</div>
+        <div class="hint">自动判断：英文页翻成中文，中文页翻成英文</div>
+      </div>
+      <kbd>自动</kbd>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="label">翻译服务</div>
+        <div class="hint">微软翻译公开接口，免密钥，国内可直连</div>
+      </div>
+      <kbd>Microsoft</kbd>
+    </div>
+  </div>
+
+  <p style="margin-top:24px">
+    <button class="secondary" id="refresh">刷新显示</button>
+  </p>
+
+  <script src="options.js"></script>
+</body>
+</html>

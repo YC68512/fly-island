@@ -25,5 +25,9 @@
   },
   "action": {
     "default_title": "翻译整页 (Alt+T)"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
   }
 }
