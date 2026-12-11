@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Fly Island 按需整页翻译",
+  "version": "1.0.0",
+  "description": "按快捷键才翻译整页，再按一次切回原文。不弹窗、不询问、不自动翻译。使用微软翻译，国内可直连。",
+  "permissions": ["activeTab", "tabs", "storage"],
+  "host_permissions": ["https://edge.microsoft.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["translator.js", "page.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-translate-page": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "翻译整页 / 切回原文"
+    }
+  },
+  "action": {
+    "default_title": "翻译整页 (Alt+T)"
+  }
+}
