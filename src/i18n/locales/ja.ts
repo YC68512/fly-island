@@ -1,4 +1,5 @@
 import { ja as screenshotScroll } from "../sections/screenshotScroll.ts";
+import { aiTools } from "../sections/settings/aiTools.ts";
 import type { Translations } from "../types";
 
 const ja: Translations = {
@@ -294,6 +295,8 @@ const ja: Translations = {
       forecast: "天気",
     },
     agentPage: "AI Agent",
+    drawer: "収納ボックス",
+    drawerEmpty: "アイコンをここにドラッグして収納",
     collapsedLyricsLabel: "歌詞",
     calendar: "カレンダー",
     shelfCount: (count) => (count === 1 ? "棚にファイルが 1 つあります" : `シェルフ上の ${count} ファイル`),
@@ -315,7 +318,9 @@ const ja: Translations = {
       badge: "半透明",
     },
     hideWhenFull: "満充電時に非表示",
-    hideWhenFullDescription: "電源接続中に満充電になると折りたたんだアイランドのバッテリー表示を隠し、98% を下回るか電源を抜くと戻ります。アイランドを展開すると詳細を確認できます。",
+    hideWhenFullDescription: "電源接続中に満充電になると折りたたんだアイランドのバッテリー表示を隠し、98% を下回るか電源を抜くと戻ります。",
+    hideFullInBar: "満充電時にアイコンを非表示",
+    hideFullInBarDescription: "電源接続中に満充電、または 80% 以上で充電が停止している場合はツールバーのバッテリーアイコンを隠します。電源を抜くと戻ります。",
     historyTitle: "充電履歴",
     historyDescription: "ノートPCバッテリーページに過去24時間の残量推移を表示します。メモリ上にのみ保持され、終了時に消去されます。",
     noBattery: "内蔵バッテリーが検出されないため、ノートPCバッテリーはアイランドに表示されません。",
@@ -628,6 +633,15 @@ const ja: Translations = {
     calendarGoToToday: "今日に戻る",
     dayTodos: (date, count) => count > 0 ? date + "、タスク " + count + " 件" : date,
     noTodosOnDay: "この日はタスクがありません",
+    noteHistory: "履歴",
+    openNoteHistory: "メモ履歴を見る",
+    backToDailyNote: "今日のメモ",
+    noNoteHistory: "過去のメモはまだありません",
+    dayNoteLabel: "この日のメモ",
+    copyNote: "メモをコピー",
+    copiedNote: "コピーしました",
+    editNote: "メモを編集",
+    doneEditingNote: "編集を完了",
   },
   archive: {
     noSavedLists: "保存されたリストはまだありません",
@@ -1207,6 +1221,9 @@ const ja: Translations = {
       startupFailed: "構成のリカバリを完了できませんでした。 Fly Island を再起動して、もう一度試してください。",
     },
     fileShelf: {
+      barMode: "ファイル棚をアイコンバーに表示",
+      barAlways: "常に表示",
+      barWhenFiles: "ファイルがある時",
       autoCleanup: "自動クリーンアップ",
       cleanupNever: "決してしない",
       cleanupDays: (days) => (days === 1 ? "1日後" : `${days} 日後`),
@@ -1293,13 +1310,14 @@ const ja: Translations = {
       clipboard: "クリップボードとファイル",
       translation: "翻訳",
       shelf: "ファイル棚",
-      agents: "AIセッション",
-      agentConnect: "AIツールを接続する",
+      agents: "AI ツール",
       plugins: "プラグイン",
       about: "について",
     },
     plugins: {
       clockWeather: {
+        showInBar: "天気をアイコンバーに表示",
+        barRequired: "折りたたんだアイランドに天気がないため、アイコンバーに表示されます。",
         showClock: "島でのショータイム",
         showWeather: "島の天気を表示する",
         city: "都市",
@@ -1558,12 +1576,18 @@ const ja: Translations = {
       hint: "これらのアクティビティ中、島は表示されたままになり、設定された時間待ってから頂上に戻ります。",
       keepVisibleWhileAgentRunning: "エージェントの勤務中は外出しないでください",
       keepVisibleWhileLyrics: "音楽が流れている間は外出しないでください",
+      keepVisibleWhileUnseenMessages: "未確認のメッセージがある間は隠れない",
+      breatheTuckedLineForUnseen: "未確認メッセージをラインの点滅で知らせる",
+      unseenBreatheSeconds: "点滅周期",
       keepVisibleWhileTodoRunning: "ToDoの時間が決まっている間は外出しないでください",
     },
     translation: {
       serviceTitle: "翻訳サービス",
       pasteOnOpen: "開いたときにクリップボードを入力欄へ入れる",
       pasteOnOpenHint: "オフにすると、ウィンドウを開いたとき入力欄は空のままです。クリップボードの内容は下にヒントとして表示され、Tab かクリックで入力欄に入ります。",
+      showInBar: "翻訳ボタンをアイコンバーに表示",
+      showInBarDescription: (shortcut) => `オフの場合、${shortcut} で翻訳を開きます。`,
+      barRequired: "翻訳ショートカットが無効のため、ボタンは常に表示されます。",
     },
     position: {
       title: "ポジション",
@@ -1773,6 +1797,12 @@ const ja: Translations = {
       collapsedScale: "折りたたみサイズ",
       expandedScale: "拡大サイズ",
       pageButtons: "ページボタン",
+      pageBar: {
+        title: "アイコンバーの最大表示数", description: "常時表示するアイコンのみ数えます。Agent、条件付きアイコン、収納ボックスは含みません。",
+        unlimited: "無制限", bar: "アイコンバー", emptyBar: "ここにドラッグして表示", emptyDrawer: "ここにドラッグして収納",
+        conditional: "条件付き表示・対象外", unavailable: "現在利用できません",
+        moveLabel: (name) => `「${name}」を移動：ドラッグ、または上下キーで並べ替え、左右キーでリスト間を移動`,
+      },
       capsules: "カプセル",
       icons: "アイコン",
       iconsAndLabels: "アイコンとラベル",
@@ -1934,6 +1964,7 @@ const ja: Translations = {
       visibleRows: "表示可能な行",
     },
     agent: {
+      tools: aiTools.ja,
       title: "AIエージェントステータスライト",
       install: "設置/修理",
       installing: "インストール中",
@@ -2116,7 +2147,7 @@ const ja: Translations = {
       approval: {
         title: "島で承認する",
         onIsland: "島でのエージェントのアクションを許可または拒否する",
-        hint: "Claude Code または Codex がコマンドを実行したり、ファイルを変更したりする場合、アイランド上のカードを使用して、コマンドを許可、拒否、または端末に戻すことができます (Ctrl+Alt+Y / N / T)。カードが稼働している間、端末にはプロンプトが表示されません。 2 分後、またはゲーム モードで島が静かになっている間、ターミナルに戻ります。まず下の [インストール/修復] をクリックし、Codex の /hooks にある新しいフックを信頼します。自動モードが自動的に承認するアクションは表示されません。",
+        hint: "Claude Code または Codex がコマンドを実行したり、ファイルを変更したりする場合、アイランド上のカードを使用して、コマンドを許可、拒否、または端末に戻すことができます (Ctrl+Alt+Y / N / T)。カードが稼働している間、端末にはプロンプトが表示されません。 2 分後、またはゲーム モードで島が静かになっている間、ターミナルに戻ります。まず対応するツールカードの接続セクションで [インストール/修復] をクリックし、Codex の /hooks にある新しいフックを信頼します。自動モードが自動的に承認するアクションは表示されません。",
       },
       replyMarker: {
         title: "返信ステータスマーカー",
@@ -2126,7 +2157,7 @@ const ja: Translations = {
         preview: "何が書かれるかを見てください",
       },
       hooksOutdated: "インストールされているフックは古いバージョンのものであるため、待機状態などの新しい機能は機能しません。 [インストール/修復] をクリックし、Codex と Claude Code を再起動します。",
-      hooksMissing: "フックはまだ取り付けられていません。 [インストール/修復] をクリックし、Codex と Claude Code を再起動すると、ステータス ライトとセッション タイトルが機能します。",
+      hooksMissing: "フックはまだ取り付けられていません。[インストール/修復] をクリックし、Codex と Claude Code を再起動すると、フックを使用するステータスライトの機能が有効になります。セッションタイトルにはフックは不要です。",
     },
     clipboard: {
       title: "保存されたもの",

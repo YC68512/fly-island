@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { panelPreviewPage, previewCollapsedWidth } from "./panelPreviewPlan";
 import { useIslandScreenshot } from "./useIslandScreenshot";
 import { visibleCollapsedSlots } from "../../features/appearance/collapsedLayout";
+import { useIslandPageBar } from "./useIslandPageBar";
 // First: the message panels it loads bring CSS that must come before the page panels' and the shell's.
 import { useLowBatteryAlert } from "../../features/device-battery/useLowBatteryAlert";
 import { quotaAlertText } from "../../features/agent-status/QuotaAlertPopup";
@@ -43,6 +44,7 @@ import { usageLineCount } from "../../features/agent-status/usage";
 import { useIslandNavigation } from "./useIslandNavigation";
 import { useIslandTodos } from "./useIslandTodos";
 import { useIslandTucking } from "./useIslandTucking";
+import { breathesTuckedLine } from "./unseenMessages";
 import { useIslandShelf } from "./useIslandShelf";
 import { useIslandHover } from "./useIslandHover";
 import { useIdleUpdateInstall } from "../../features/updater/useIdleUpdateInstall";
@@ -69,7 +71,7 @@ export function IslandApp() {
   useIslandScreenshot();
   const t = useTranslation();
   const navigation = useIslandNavigation();
-  const { mode, isTucked, page: currentPage, setPage, collapseIsland, tuckIsland, revealIsland, minimizeToEdge, openIslandPage, toggleClipboardHistory } = navigation;
+  const { mode, isTucked, page: currentPage, setPage, collapseIsland, revealIsland, minimizeToEdge, openIslandPage, toggleClipboardHistory } = navigation;
   const page = panelPreviewPage(navigation.previewMode) ?? currentPage;
   useIslandMemoryPressure(mode);
   const [settings, setSettings] = useIslandSettings();
@@ -80,7 +82,7 @@ export function IslandApp() {
   const game = useGameMode(settings, { mode, isTucked, tuckSource: navigation.tuckSource, collapseIsland, tuckForGame: navigation.tuckForGame, revealIsland });
   const notices = useIslandNotices(settings, { mode, isTucked, quiet: game.quiet });
   useIdleUpdateInstall(mode === "collapsed", game.quiet);
-  const { qqNotifications, wechatReminders, qqMail, telegram, preview: realPreview, hasMessagePreview } = notices;
+  const { qqNotifications, wechatReminders, qqMail, telegram, preview: realPreview, hasMessagePreview, hasUnseenMessages, markMessagesSeen } = notices;
   // The output level shows only on the visible collapsed island (its waveform).
   const media = useMediaState(
     settings.musicEnabled,
@@ -155,7 +157,7 @@ export function IslandApp() {
       settings.todoEnabled ? settings : { ...settings, showIdleTodoCount: false },
       !collapsed || !settings.showCollapsedText || hasMessagePreview,
       agentSession?.title ?? null,
-      { lyricsPlaying: songPlaying, lyricsAvailable: Boolean(collapsedLyrics?.some((line) => line.text.trim())), lyricsPreview, todoIconPreview, widthPreview,
+      { lyricsPlaying: songPlaying, lyricsAvailable: Boolean(media.mediaState.smtcLyricTrackTitle || collapsedLyrics?.some((line) => line.text.trim())), lyricsPreview, todoIconPreview, widthPreview,
         centeredClockPreview: previewAllowed && navigation.previewMode === "centeredClock",
         agentActive: activeAgentSessionCount > 0 || agentVisualState === "running" || Boolean(agentStatus.others?.some((agent) => agent.phase === "running")),
         runningAgents, agentPeekAllowed: collapsed && !hasMessagePreview,
@@ -173,8 +175,8 @@ export function IslandApp() {
   const nativeHoverRef = useIslandTucking({
     settings,
     navigation,
-    hasMessagePreview,
-    activity: { agentVisualState, activeAgentSessionCount, collapsedItem, songPlaying: musicHoldsIsland, activeTodoId, timer },
+    hasMessagePreview, onHoverEnter: markMessagesSeen,
+    activity: { agentVisualState, activeAgentSessionCount, collapsedItem, songPlaying: musicHoldsIsland, activeTodoId, timer, hasUnseenMessages },
     gameHolds: game.quiet || game.tuck,
     browserOnIslandMonitor: game.browserOnIslandMonitor,
   });
@@ -227,8 +229,6 @@ export function IslandApp() {
     () => getIslandStageStyle(shapedSettings(settings), colors, collapsedIslandWidth, expandedIslandHeight, notice.size?.height),
     [collapsedIslandWidth, colors, expandedIslandHeight, settings, notice.size?.height],
   );
-
-
   const {
     isPositionDetached,
     nativeGlassState,
@@ -265,22 +265,16 @@ export function IslandApp() {
     collapseIsland,
   );
 
-  useHeaderWheelPages({
-    enabled: settings.headerWheelPages,
-    mode,
-    page,
-    pages: wheelPageOrder(settings.pageOrder, features, settings.clipboardDetached),
-    onPageChange: setPage,
+  const { openTranslator, shortcutAvailable } = useIslandTranslation(settings.translationEnabled, features.translation, mode, page, openIslandPage, collapseIsland);
+  const pageBar = useIslandPageBar(settings, setSettings, features, {
+    translationShortcutAvailable: shortcutAvailable,
+    shelfCount: fileShelf.items.length, battery: battery.snapshot, collapsedWeatherVisible: statusFit.weather,
+    activePage: mode === "expanded" ? page : undefined,
   });
-
-  const { openTranslator } = useIslandTranslation(
-    settings.translationEnabled,
-    features.translation,
-    mode,
-    page,
-    openIslandPage,
-    collapseIsland,
-  );
+  useHeaderWheelPages({
+    enabled: settings.headerWheelPages, mode, page, onPageChange: setPage,
+    pages: wheelPageOrder([...pageBar.bar, ...pageBar.drawer], features, settings.clipboardDetached),
+  });
 
   return (
     <main className={`stage stage--font-${settings.fontFamily}`} data-tone={colors.tone} data-live-width={liveWidth || undefined} style={stageStyle}>
@@ -290,6 +284,7 @@ export function IslandApp() {
         wechatReminders={wechatReminders}
         telegram={telegram}
         onOpenMessages={openMessages}
+        onPreviewViewed={markMessagesSeen}
         preview={preview}
         notice={notice.size}
         mode={mode}
@@ -298,6 +293,7 @@ export function IslandApp() {
         material={settings.material}
         nativeGlassState={nativeGlassState}
         isTucked={isTucked}
+        breatheTuckedLine={breathesTuckedLine(settings, isTucked, hasUnseenMessages, game.quiet || game.tuck)}
         tuckStyle={settings.tuckStyle}
         topEdgeShoulders={settings.topEdgeShoulders}
         islandCornerShape={settings.islandCornerShape}
@@ -329,9 +325,8 @@ export function IslandApp() {
         batteryReadoutStyle={settings.batteryReadoutStyle}
         collapsedCover={collapsedCover}
         lyricsSettings={settings}
-        pageOrder={settings.pageOrder}
+        pageBar={pageBar}
         pageButtonStyle={settings.pageButtonStyle}
-        onPageOrderChange={(pageOrder) => setSettings({ ...settings, pageOrder })}
         agentSession={peekedAgent ?? agentSession}
         activeAgentSessionCount={activeAgentSessionCount}
         mediaState={media.mediaState}
@@ -350,12 +345,11 @@ export function IslandApp() {
         onMinimize={settings.minimizeAction === "tray" ? minimizeIsland : minimizeToEdge}
         onOpenTranslator={settings.translationEnabled ? openTranslator : null}
         onOpenSettings={openSettings}
-        onTuck={tuckIsland}
         onContextTuck={minimizeToEdge}
         onReveal={tuckedHover.hoverTucked}
         clickTuckedToOpen={game.browserOnIslandMonitor && settings.browserAutoTuckClickToOpen}
         onClickTucked={tuckedHover.clickTucked}
-        onPageChange={setPage}
+        onPageChange={(target) => target === "clipboard" && settings.clipboardDetached ? openEnabledPage(target) : setPage(target)}
       >
         <IslandPages
           page={page}
@@ -365,7 +359,7 @@ export function IslandApp() {
           detachedSettings={detachedSettings}
           onDetachedSettingsChange={(value) => void changePresentation(value)}
           onSettingsHeight={reportSettingsHeight}
-          features={features}
+          features={features} barState={pageBar.state}
           battery={battery.snapshot}
           batteryHistory={battery.history}
           batteryEstimate={battery.estimate}
