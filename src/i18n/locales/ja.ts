@@ -1,4 +1,5 @@
 import { ja as screenshotScroll } from "../sections/screenshotScroll.ts";
+import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
 import type { Translations } from "../types";
 
@@ -951,6 +952,7 @@ const ja: Translations = {
     settingsHint: "アイランドの天気をクリックすると、15日間の予報と服装の目安が見られます。",
     rainAlerts: "アイランドに降雨の通知を表示",
   },
+  externalStorage: externalStorage.ja,
   offWorkCountdown: {
     title: "ちょっと待ってください、仕事はお休みしてください",
     collapsed: "勤務はお休みです",
@@ -1464,10 +1466,12 @@ const ja: Translations = {
           plugin_install_cancelled: "インストールがキャンセルされました。",
         },
         items: {
+          "externalStorage": { name: "外部ストレージ", description: "USB メモリや外付けディスクの読み取り前に確認し、島上でファイルを閲覧・管理してエクスプローラーやチャットへドラッグできます。" },
           appleMusicLyrics: {
             name: "Apple Musicの歌詞",
             description: "Apple Music の公式の単語同期歌詞と翻訳を表示します。",
           },
+          "window-topmost": { name: "常に最前面", description: "ショートカットで操作中のウィンドウを最前面に固定します。閉じると固定が解除されます。" },
           screenshot: {
             name: "スクリーンショット",
             description: "カスタマイズ可能なショートカットを使用して、画像のキャプチャ、注釈付け、認識、翻訳、固定を行います。",

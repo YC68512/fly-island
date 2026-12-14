@@ -1,4 +1,5 @@
 import { ko as screenshotScroll } from "../sections/screenshotScroll.ts";
+import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
 import type { Translations } from "../types";
 
@@ -951,6 +952,7 @@ const ko: Translations = {
     settingsHint: "아일랜드의 날씨를 클릭하면 15일 예보와 옷차림 안내를 볼 수 있습니다.",
     rainAlerts: "아일랜드에 강수 알림 표시",
   },
+  externalStorage: externalStorage.ko,
   offWorkCountdown: {
     title: "조금만 참아, 퇴근해",
     collapsed: "퇴근 후",
@@ -1464,10 +1466,12 @@ const ko: Translations = {
           plugin_install_cancelled: "설치가 취소되었습니다.",
         },
         items: {
+          "externalStorage": { name: "외부 저장 장치", description: "USB 드라이브나 외장 디스크를 읽기 전에 확인하고, 섬에서 파일을 탐색·관리한 뒤 탐색기나 채팅으로 끌어다 놓을 수 있습니다." },
           appleMusicLyrics: {
             name: "애플 뮤직 가사",
             description: "Apple Music의 공식 단어 동기화 가사와 번역을 표시합니다.",
           },
+          "window-topmost": { name: "항상 위에 표시", description: "단축키로 활성 창을 고정합니다. 창을 닫으면 고정이 해제됩니다." },
           screenshot: {
             name: "스크린샷",
             description: "사용자 정의 가능한 바로가기를 사용하여 이미지를 캡처하고, 주석을 달고, 인식하고, 번역하고 고정하세요.",

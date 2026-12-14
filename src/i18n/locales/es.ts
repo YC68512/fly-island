@@ -1,4 +1,5 @@
 import { es as screenshotScroll } from "../sections/screenshotScroll.ts";
+import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
 import type { Translations } from "../types";
 
@@ -951,6 +952,7 @@ const es: Translations = {
     settingsHint: "Haz clic en el tiempo de la isla para ver la previsión de 15 días y qué ponerte.",
     rainAlerts: "Mostrar avisos de lluvia en la isla",
   },
+  externalStorage: externalStorage.es,
   offWorkCountdown: {
     title: "Aguanta ahí, fuera del trabajo",
     collapsed: "fuera del trabajo en",
@@ -1464,10 +1466,12 @@ const es: Translations = {
           plugin_install_cancelled: "Instalación cancelada.",
         },
         items: {
+          "externalStorage": { name: "Almacenamiento externo", description: "Consulte antes de leer una unidad USB o un disco externo, explore y administre archivos en la isla y arrástrelos al explorador o a un chat." },
           appleMusicLyrics: {
             name: "Letras de música de Apple",
             description: "Muestra letras y traducciones oficiales sincronizadas con palabras para Apple Music.",
           },
+          "window-topmost": { name: "Siempre visible", description: "Fija la ventana activa con un atajo. Al cerrarla, deja de estar fijada." },
           screenshot: {
             name: "Captura de pantalla",
             description: "Capture, anote, reconozca, traduzca y fije imágenes con un acceso directo personalizable.",

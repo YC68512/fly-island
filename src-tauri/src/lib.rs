@@ -14,6 +14,7 @@ mod media_plugins;
 mod legacy_migration;
 mod plugin_host;
 mod eye_care;
+mod external_storage;
 mod device_battery;
 mod release_flags;
 mod messenger_activation;
@@ -28,6 +29,7 @@ mod translation;
 mod tray;
 mod office_im;
 mod screenshot;
+mod window_topmost;
 mod weather;
 mod wechat_reminders;
 mod win32;
@@ -172,6 +174,7 @@ pub fn run() {
             media_plugins;
             plugin_host;
             eye_care;
+            external_storage;
             device_battery;
             lyrics;
             clipboard_history;
@@ -185,6 +188,7 @@ pub fn run() {
             ; screenshot
             ; holidays
             ; notification_capture
+            ; window_topmost
         ))
         .build(context)
         .map(|app| {
@@ -195,7 +199,9 @@ pub fn run() {
                     let bounds = clipboard_window::remember_bounds(handle);
                     // Hooks still waiting go back to the terminal rather than hit their timeout.
                     agent_approval::shutdown();
+                    window_topmost::shutdown();
                     wechat_reminders::shutdown();
+                    external_storage::shutdown();
                     let plugins_stopped = plugin_host::shutdown(handle);
                     app_log::record_shutdown(bounds, plugins_stopped);
                 }
