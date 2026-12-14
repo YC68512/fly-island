@@ -1,0 +1,163 @@
+# 只挑修复：以后的上游更新怎么处理
+
+从 **v3.7.0** 起，这个分支不再整树合并上游更新，只在需要时挑 `fix:` 提交。
+
+原因：功能已经足够用，新功能（外部存储、窗口置顶等）用不上，而整树合并每次要处理冲突、跑全量回归，成本高且会把不用的代码带进来。
+
+## 基线
+
+| 项 | 值 |
+|---|---|
+| 基线标签 | `baseline/v3.7.0` |
+| 基线提交 | `3b7bab3` |
+| 对应上游 | v3.7.0（`a6ed07e`） |
+| 分支 | `feature/dumate-native-sessions` |
+
+基线上已有的本地功能（这些是你要守住的）：
+
+- 百度搭子（DuMate）会话与提醒
+- 截图 / 长截图的默认保存位置
+- 长截图采样提速（30ms）
+- 微软翻译（免密钥）
+- 翻译窗口打开时不自动填剪贴板
+
+## 什么时候看上游
+
+不需要定期检查。**只有当你遇到问题、怀疑是上游已修的 bug 时**，才去看。
+
+或者每隔一两个月扫一眼发布说明，看有没有影响你的修复。
+
+## 操作流程
+
+### 第一步：拉取上游，但不要合并
+
+```powershell
+cd "D:\my-tools\百度搭子插件开发\fly-island"
+git fetch upstream
+```
+
+### 第二步：只看 `fix:` 类型的提交
+
+```powershell
+# 列出基线之后的所有修复
+git log --oneline --grep="^fix" baseline/v3.7.0..upstream/main
+```
+
+同时看一眼完整的提交列表，判断有没有别的类型也值得拿：
+
+```powershell
+git log --oneline baseline/v3.7.0..upstream/main
+```
+
+### 第三步：判断每个修复是否值得挑
+
+| 这个修复… | 挑它吗 |
+|---|---|
+| 修的是你在用的功能（截图、翻译、AI 会话、待办、音乐） | ✅ 挑 |
+| 修的是安全 / 崩溃 / 数据丢失 | ✅ 挑 |
+| 修的是你用不到的功能（外部存储、窗口置顶、彩蛋） | ❌ 跳过 |
+| 明显依赖新功能的新代码 | ❌ 跳过（挑也会失败） |
+
+### 第四步：挑它
+
+```powershell
+git cherry-pick <提交号>
+```
+
+**成功**（输出 `[feature/... abc1234] fix(...)`）→ 继续第五步。
+
+**冲突**（输出 `error: could not apply`）→ 说明这个修复依赖你没有的代码，**直接放弃**：
+
+```powershell
+git cherry-pick --abort
+```
+
+放弃不是失败。它准确说明「这个修复离不开那个功能，而你不要那个功能」，属于正常取舍。
+
+### 第五步：验证
+
+按改动范围选最小充分的验证：
+
+```powershell
+# 前端改动
+pnpm check
+
+# Rust 改动
+$env:RUSTUP_TOOLCHAIN="stable"
+cargo test --manifest-path src-tauri/Cargo.toml --lib
+```
+
+如果改到了你的 5 个功能所在区域，再跑对应的回归页：
+
+```powershell
+pnpm test:regression screenshot   # 截图保存、长截图
+pnpm test:regression translation  # 微软翻译、剪贴板开关
+pnpm test:regression agent        # DuMate
+```
+
+**不需要跑全量回归。** 那是整树合并才需要的。
+
+### 第六步：构建并部署
+
+```powershell
+$env:RUSTUP_TOOLCHAIN="stable"
+pnpm tauri build --no-bundle
+```
+
+装到：
+
+```
+D:\my-tools\fly-island-app\fly-island.exe
+```
+
+### 第七步：推送
+
+```powershell
+git push
+```
+
+## 常见的坑
+
+### 挑不动（冲突）很常见
+
+上游的功能是**成体系**的。比如「外部存储插件」涉及：
+
+```
+win32/volume.rs、device_notify.rs、icon.rs、file_op.rs、drop_files.rs
+features/external-storage/（15 个文件）
+i18n/sections/externalStorage.ts（653 行）
+```
+
+挑一个修复只要牵涉其中一环，就会失败。**这是正常的，不代表操作错了。**
+
+### 不要挑 `feat:` 提交
+
+`feat:` 是功能，而当前的策略就是不要新功能。挑它等于绕过这个决定。
+
+### 版本号会保持不变
+
+Cherry-pick 不会改 `package.json` 的版本号。你会一直显示 `3.7.0`，即使已经挑了几个修复进来。
+
+如果想标记一下，可以自己加个后缀（如 `3.7.0+fix1`），但**没必要**——版本号只有发布给别人时才重要。
+
+### 不要忘记基线标签
+
+`baseline/v3.7.0` 记录了「上次完整对齐上游的位置」。没有它，`git log baseline/v3.7.0..upstream/main` 就列不出新提交。
+
+如果哪天怀疑标签丢了：
+
+```powershell
+git tag --list "baseline/*"
+```
+
+## 如果哪天想恢复整树合并
+
+只要把那个标签删掉、照旧 `git merge upstream/main` 即可。cherry-pick 不会破坏合并关系（它只复制提交内容，不改历史结构）。
+
+**但会有一个后果**：你挑过的修复，在整树合并时会「重复出现」。Git 通常能识别（内容相同），偶尔会产生空提交冲突，手动处理即可。
+
+## 一句话总结
+
+> 上游发版了 → `git fetch upstream` → 只看 `fix:` → 挑得动就挑、挑不动就放弃 → 验证 → 构建 → 推送。
+>
+> 不用处理冲突到深夜，因为挑不动可以直接放弃。
