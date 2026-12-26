@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/dumate-native-sessions]
   pull_request:
 
 # Pull requests only need their newest push checked. Every commit on main gets its own run that

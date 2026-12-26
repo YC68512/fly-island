@@ -2,7 +2,7 @@
 
 从 **v3.7.0** 起，这个分支不再整树合并上游更新，只在需要时挑 `fix:` 提交。
 
-原因：功能已经足够用，新功能（外部存储、窗口置顶等）用不上，而整树合并每次要处理冲突、跑全量回归，成本高且会把不用的代码带进来。
+原因：功能已经足够用。v3.7.0 基线里已有的功能（含外部存储、窗口置顶）照常保留，但不想再继续整树引入后续新功能。整树合并每次要处理冲突、跑全量回归，成本高；只挑 `fix:` 只拿你需要的修复。
 
 ## 基线
 
@@ -32,9 +32,12 @@
 ### 第一步：拉取上游，但不要合并
 
 ```powershell
-cd "D:\my-tools\百度搭子插件开发\fly-island"
-git fetch upstream
+cd "D:\my-tools\fly-island-src"
+# 直连 GitHub 失败时走系统代理（端口以当前系统代理设置为准，下面是 7892 的写法）
+git -c http.proxy=http://127.0.0.1:7892 -c http.version=HTTP/1.1 fetch upstream
 ```
+
+推送到 Fork（第七步 `git push`）时同理：直连失败就改用 `git -c http.proxy=http://127.0.0.1:7892 -c http.version=HTTP/1.1 push`。
 
 ### 第二步：只看 `fix:` 类型的提交
 
@@ -83,6 +86,8 @@ git cherry-pick --abort
 pnpm check
 
 # Rust 改动
+# 首次或清理过 target 后，需先编译测试依赖的示例插件（与 src-tauri 同一默认 target 目录）
+cargo build --manifest-path plugins/example-hello/Cargo.toml --target-dir src-tauri/target
 $env:RUSTUP_TOOLCHAIN="stable"
 cargo test --manifest-path src-tauri/Cargo.toml --lib
 ```
