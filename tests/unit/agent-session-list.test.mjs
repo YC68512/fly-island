@@ -54,6 +54,18 @@ test("a poll with nothing new shown keeps the same list", () => {
   assert.equal(sameAgentSessions(list, []), false);
 });
 
+test("session equality notices task progress, plugin action, remote host and host kind changes", () => {
+  const base = session({ pluginId: "demo", pluginAction: "run", remoteHost: "pc-a", host: { name: "DuMate", exe: "dumate.exe", kind: "app" }, todos: { done: 1, total: 3, current: "解析" } });
+  const list = [base];
+  assert.equal(sameAgentSessions(list, [structuredClone(base)]), true);
+  assert.equal(sameAgentSessions(list, [session({ ...base, todos: { done: 2, total: 3, current: "解析" } })]), false);
+  assert.equal(sameAgentSessions(list, [session({ ...base, todos: { ...base.todos, current: "写测试" } })]), false);
+  assert.equal(sameAgentSessions(list, [session({ ...base, pluginAction: "stop" })]), false);
+  assert.equal(sameAgentSessions(list, [session({ ...base, pluginId: "other" })]), false);
+  assert.equal(sameAgentSessions(list, [session({ ...base, remoteHost: "pc-b" })]), false);
+  assert.equal(sameAgentSessions(list, [session({ ...base, host: { name: "DuMate", exe: "dumate.exe", kind: "editor" } })]), false);
+});
+
 test("labels for the session rows", () => {
   assert.equal(sessionProject("E:\\Projects\\fly-island\\"), "fly-island");
   assert.equal(sessionProject("/home/me/repo"), "repo");
