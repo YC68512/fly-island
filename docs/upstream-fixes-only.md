@@ -39,12 +39,25 @@ git -c http.proxy=http://127.0.0.1:7892 -c http.version=HTTP/1.1 fetch upstream
 
 推送到 Fork（第七步 `git push`）时同理：直连失败就改用 `git -c http.proxy=http://127.0.0.1:7892 -c http.version=HTTP/1.1 push`。
 
-### 第二步：只看 `fix:` 类型的提交
+### 第二步：只看 `fix:` 类型的提交，并核对它们此刻还在不在上游 HEAD
 
 ```powershell
-# 列出基线之后的所有修复
+# 列出基线之后的所有修复（注意：包含后来被上游 revert 的提交）
 git log --oneline --grep="^fix" baseline/v3.7.0..upstream/main
 ```
+
+> **重要：被上游 revert 的提交仍会出现在上面的 `git log` 里。** cherry-pick 不会从上游祖先链里抹掉原提交；上游一旦 revert，只有提交历史能看出 revert，代码本身已退回。
+>
+> 2026-12-26 已核实：上游最新提交是 [`bdcd16b6` / PR #268](https://github.com/flyl1u/fly-island/pull/268)「Revert the five December 24 merges to isolate reported regressions」，因多起回归报告（尚未归因到具体提交）一次性 revert 了 **#264、#267、#266、#263、#262**，把上游代码退回 v3.7.2 基线（`3ac0682c`）。其中 #262、#263、#266 已挑进本分支（对应 `1cdf2d13`、`5a4534b3`、`cef0ed14`），挑入后仍保留；在单独观察剪贴板迁移与 hook 安装行为的同时，留意上游后续以独立 draft PR 重新提交的修正版。
+>
+> **挑任何 `fix` 前必须先做这两步核对：**
+>
+> 1. 看上游 HEAD 上相关文件最近有没有 revert（路径从 `git show --stat <hash>` 拿）：
+>    ```powershell
+>    git log --oneline -10 upstream/main -- <文件路径>
+>    git show upstream/main:<文件路径>   # 确认修复后的代码此刻真的在文件里
+>    ```
+> 2. 如果上游刚 revert、还没重新合入修正版：对**本分支还没挑过**的修复，不要直接挑它的原版提交；对本分支**已经挑过**的，不要盲目再挑（会冲突或空提交），也不要盲目照 revert 提交回退本地——先看上游重新合入的版本和原因说明。
 
 同时看一眼完整的提交列表，判断有没有别的类型也值得拿：
 
@@ -59,7 +72,8 @@ git log --oneline baseline/v3.7.0..upstream/main
 | 修的是你在用的功能（截图、翻译、AI 会话、待办、音乐） | ✅ 挑 |
 | 修的是安全 / 崩溃 / 数据丢失 | ✅ 挑 |
 | 修的是你用不到的功能（外部存储、窗口置顶、彩蛋） | ❌ 跳过 |
-| 明显依赖新功能的新代码 | ❌ 跳过（挑也会失败） |
+| 明显依赖基线之后才有的新功能（如快捷网址 `quick-links`，`4af707d4` 不在本分支） | ❌ 跳过（挑也会失败） |
+| 上游已 revert、且尚未以新 PR 重新合入的修复（本分支尚未挑过的） | ⏸ 暂缓，等修正版 |
 
 ### 第四步：挑它
 
@@ -85,10 +99,13 @@ git cherry-pick --abort
 # 前端改动
 pnpm check
 
-# Rust 改动
+# Rust 改动（用项目 rust-toolchain.toml 指定的 1.99.1，不要设 RUSTUP_TOOLCHAIN=stable）
+$env:Path = "C:\Users\lenovo\.cargo\bin;$env:Path"
+$env:CARGO_HOME = "C:\Users\lenovo\.cargo"
+$env:RUSTUP_HOME = "C:\Users\lenovo\.rustup"
+Remove-Item Env:\RUSTUP_TOOLCHAIN -ErrorAction SilentlyContinue
 # 首次或清理过 target 后，需先编译测试依赖的示例插件（与 src-tauri 同一默认 target 目录）
 cargo build --manifest-path plugins/example-hello/Cargo.toml --target-dir src-tauri/target
-$env:RUSTUP_TOOLCHAIN="stable"
 cargo test --manifest-path src-tauri/Cargo.toml --lib
 ```
 
@@ -105,7 +122,11 @@ pnpm test:regression agent        # DuMate
 ### 第六步：构建并部署
 
 ```powershell
-$env:RUSTUP_TOOLCHAIN="stable"
+# 同样使用默认的 rust-toolchain.toml 工具链（1.99.1），不设 RUSTUP_TOOLCHAIN
+$env:Path = "C:\Users\lenovo\.cargo\bin;$env:Path"
+$env:CARGO_HOME = "C:\Users\lenovo\.cargo"
+$env:RUSTUP_HOME = "C:\Users\lenovo\.rustup"
+Remove-Item Env:\RUSTUP_TOOLCHAIN -ErrorAction SilentlyContinue
 pnpm tauri build --no-bundle
 ```
 
@@ -118,7 +139,7 @@ D:\my-tools\fly-island-app\fly-island.exe
 ### 第七步：推送
 
 ```powershell
-git push
+git push origin feature/dumate-native-sessions
 ```
 
 ## 常见的坑
