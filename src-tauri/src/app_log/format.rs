@@ -17,6 +17,7 @@ pub(crate) enum Category {
     Update,
     Startup,
     Screenshot,
+    Agent,
 }
 
 impl Category {
@@ -31,6 +32,7 @@ impl Category {
             Self::Update => "update",
             Self::Startup => "startup",
             Self::Screenshot => "screenshot",
+            Self::Agent => "agent",
         }
     }
 }

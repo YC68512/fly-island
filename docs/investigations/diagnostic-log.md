@@ -30,6 +30,7 @@ ZIP 内包含：
 | `weather / city_search、locate、locate_fallback、forecast` | 请求搜索语言、输入长度及返回城市数；定位方式、回退原因及耗时；天气查询结果与耗时。位置只记城市级名称和一位小数坐标，不记搜索原文、IP、请求 URL 或响应正文。 |
 | `plugin / netease_operation` | 网易云插件安装/卸载结果与原生错误类别。其他插件的启动信息在启动头，现有 stderr 只记录安全分类。 |
 | `update / check` | 检查通道、是否配置代理、结果、可用版本、耗时。不记录代理 URL、清单内容或发布说明。 |
+| `agent / dumate_store` | DuMate 会话库读取失败：`stage` 为 `open` / `sessions` / `messages` / `parts` / `todos`，`reason` 为 `open_failed` / `busy` / `query_failed`。同一 `stage` 5 分钟内最多记一次；不记录库路径、SQL、报错原文或会话内容。 |
 | `startup、legacy` | 启动现场和缓冲报告；旧的无结构控制台错误、stderr（包括 panic）只保留来源与已知错误分类，不透传正文或堆栈。 |
 
 不要在事件字段里放凭据、Cookie、token、消息/邮件/剪贴板/待办正文或原始错误对象。系统用户目录压成 `%USERPROFILE%`；不能保证安全的旧日志或插件自由文本只输出分类。维护者先读启动摘要和 `island / mode`，再按时间用 `window / apply_stage_geometry、stage_failed` 与 `fullscreen / foreground` 对齐位置、显示器和全屏判定；多屏物理坐标可为负值。

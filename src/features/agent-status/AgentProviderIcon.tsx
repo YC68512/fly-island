@@ -2,7 +2,7 @@ import claudeCodeIcon from "../../assets/brands/claude-code.png";
 import codexIcon from "../../assets/brands/codex.webp";
 import deepseekIcon from "../../assets/brands/deepseek.png";
 import workbuddyIcon from "../../assets/brands/workbuddy.png";
-import dumateIcon from "../../assets/brands/dumate.svg";
+import dumateIcon from "../../assets/brands/dumate.png";
 import cursorIcon from "../../assets/brands/cursor.svg";
 import kimiCodeIcon from "../../assets/brands/kimi-code.svg";
 import hermesIcon from "../../assets/brands/hermes.svg";

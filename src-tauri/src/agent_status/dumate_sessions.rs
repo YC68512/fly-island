@@ -4,12 +4,19 @@
 //! `%APPDATA%\qianfan-desktop-app\qianfan_desk_xdg\<install>\data\opencode\opencode.db`: `session`
 //! holds one row per conversation, `message` its turns and `part` the streaming pieces of a turn
 //! (`reasoning`, `tool`, `step-start`, `step-finish`). The newest turn and its parts tell one that
-//! is still working from one that has answered or failed. Nothing here writes to the store or
-//! installs hooks, so approvals stay in DuMate itself, the same arrangement as WorkBuddy.
+//! is still working from one that has answered or failed; `todo` holds the session's task list.
+//! Nothing here writes to the store or installs hooks, so approvals stay in DuMate itself, the
+//! same arrangement as WorkBuddy.
 
-use std::{collections::HashMap, env, fs, path::{Path, PathBuf}, sync::Mutex};
+use std::{
+    collections::HashMap,
+    env, fs,
+    path::{Path, PathBuf},
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, ErrorCode};
 use serde_json::Value;
 
 use super::{
@@ -18,6 +25,7 @@ use super::{
     sessions::{session_phase, AgentSessionSummary, TurnState},
     sqlite_read,
     title::{folder_title, shorten},
+    todo_list::{progress, unfinished, TodoProgress},
     window_focus::{self, SessionHints},
 };
 
@@ -37,6 +45,10 @@ const MAX_MESSAGES: i64 = 40;
 const MAX_PARTS: i64 = 80;
 /// Databases whose parsed sessions are kept between polls.
 const CACHE_LIMIT: usize = 16;
+/// Task steps read per session, ordered by `position`.
+const MAX_TODOS: i64 = 100;
+/// One failing stage logs at most once per interval, instead of on every 1 s poll.
+const FAILURE_LOG_INTERVAL: Duration = Duration::from_secs(300);
 
 /// What one database said, before the turn's age is considered: `phase` depends on when the read
 /// happens, so it is worked out per poll rather than cached.
@@ -54,6 +66,7 @@ struct Parsed {
     /// The reply offered follow-up questions, which DuMate only writes once a turn has finished
     /// and is handing the conversation back: the user's turn to answer.
     offers_follow_up: bool,
+    todos: Option<TodoProgress>,
 }
 
 /// Length and write time of one file.
@@ -71,6 +84,35 @@ struct Stamp {
 type CachedStore = (Stamp, Vec<Parsed>);
 
 static CACHE: Mutex<Option<HashMap<PathBuf, CachedStore>>> = Mutex::new(None);
+static FAILURE_LOGGED_AT: Mutex<Option<HashMap<&'static str, Instant>>> = Mutex::new(None);
+
+/// A failed poll returns an empty result by design; leave a content-free trace so a DuMate schema
+/// change is distinguishable from DuMate simply having no sessions. Busy contention is labelled
+/// separately from SQL/schema failures because brief locks are normal.
+fn should_log_failure(logged: &mut HashMap<&'static str, Instant>, stage: &'static str, now: Instant) -> bool {
+    if logged.get(stage).is_some_and(|last| now.saturating_duration_since(*last) < FAILURE_LOG_INTERVAL) {
+        return false;
+    }
+    logged.insert(stage, now);
+    true
+}
+
+fn log_store_failure(stage: &'static str, reason: &'static str) {
+    let should_log = {
+        let mut guard = FAILURE_LOGGED_AT.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        should_log_failure(guard.get_or_insert_with(HashMap::new), stage, Instant::now())
+    };
+    if should_log {
+        crate::app_log::event(crate::app_log::Category::Agent, "dumate_store", &[("stage", stage), ("reason", reason)]);
+    }
+}
+
+fn failure_reason(error: &rusqlite::Error) -> &'static str {
+    match error.sqlite_error_code() {
+        Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => "busy",
+        _ => "query_failed",
+    }
+}
 
 fn stamp_of(path: &Path) -> Stamp {
     let one = |path: PathBuf| {
@@ -116,14 +158,18 @@ const QUERY: &str = "SELECT id, title, directory, time_updated FROM session \
      ORDER BY time_updated DESC LIMIT ?2";
 
 fn rows(db: &Connection, since: i64) -> Vec<Row> {
-    db.prepare(QUERY).and_then(|mut statement| {
+    let result = db.prepare(QUERY).and_then(|mut statement| {
         statement.query_map(params![since, MAX_SESSIONS], |row| Ok(Row {
             id: row.get(0)?,
             title: row.get::<_, Option<String>>(1)?.filter(|title| !title.trim().is_empty()),
             cwd: row.get::<_, Option<String>>(2)?.filter(|cwd| !cwd.is_empty()),
             updated_at: row.get::<_, Option<i64>>(3)?.unwrap_or(0),
         })).map(|rows| rows.flatten().collect())
-    }).unwrap_or_default()
+    });
+    match result {
+        Ok(rows) => rows,
+        Err(error) => { log_store_failure("sessions", failure_reason(&error)); Vec::new() }
+    }
 }
 
 /// One turn of a conversation. `model` is the model it called, from the turn's own record.
@@ -138,7 +184,7 @@ const MESSAGES: &str = "SELECT id, data, time_created FROM message \
      WHERE session_id = ?1 AND time_deleted IS NULL ORDER BY time_created DESC LIMIT ?2";
 
 fn messages(db: &Connection, session_id: &str) -> Vec<Message> {
-    db.prepare(MESSAGES).and_then(|mut statement| {
+    let result = db.prepare(MESSAGES).and_then(|mut statement| {
         statement.query_map(params![session_id, MAX_MESSAGES], |row| {
             let data: String = row.get(1)?;
             let parsed: Value = serde_json::from_str(&data).unwrap_or(Value::Null);
@@ -149,7 +195,11 @@ fn messages(db: &Connection, session_id: &str) -> Vec<Message> {
                 at: row.get::<_, Option<i64>>(2)?.unwrap_or(0),
             })
         }).map(|rows| rows.flatten().collect())
-    }).unwrap_or_default()
+    });
+    match result {
+        Ok(messages) => messages,
+        Err(error) => { log_store_failure("messages", failure_reason(&error)); Vec::new() }
+    }
 }
 
 const PARTS: &str = "SELECT data FROM part \
@@ -157,12 +207,33 @@ const PARTS: &str = "SELECT data FROM part \
 
 /// A turn's parts, newest first. Records of another shape are skipped rather than reported.
 fn parts(db: &Connection, message_id: &str) -> Vec<Value> {
-    db.prepare(PARTS).and_then(|mut statement| {
+    let result = db.prepare(PARTS).and_then(|mut statement| {
         statement.query_map(params![message_id, MAX_PARTS], |row| {
             let data: String = row.get(0)?;
             Ok(serde_json::from_str::<Value>(&data).unwrap_or(Value::Null))
         }).map(|rows| rows.flatten().filter(|part| !part.is_null()).collect())
-    }).unwrap_or_default()
+    });
+    match result {
+        Ok(parts) => parts,
+        Err(error) => { log_store_failure("parts", failure_reason(&error)); Vec::new() }
+    }
+}
+
+/// The session's task list from `todo`, skipping cancelled steps so they never count against
+/// progress. A store from an older DuMate without `todo` simply has no list to show.
+fn todo_progress(db: &Connection, session_id: &str) -> Option<TodoProgress> {
+    const SQL: &str = "SELECT COALESCE(NULLIF(subject, ''), content), status FROM todo \
+         WHERE session_id = ?1 AND time_deleted IS NULL AND status != 'cancelled' \
+         ORDER BY position ASC LIMIT ?2";
+    let rows = db.prepare(SQL).and_then(|mut statement| {
+        statement.query_map(params![session_id, MAX_TODOS], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        }).and_then(|rows| rows.collect::<Result<Vec<_>, _>>())
+    });
+    match rows {
+        Ok(list) => unfinished(progress(list.iter().map(|(text, status)| (text.as_str(), None, status.as_str())))),
+        Err(error) => { log_store_failure("todos", failure_reason(&error)); None }
+    }
 }
 
 /// How the newest turn stands, from its parts (newest first).
@@ -221,6 +292,7 @@ fn summary(db: &Connection, row: Row) -> Parsed {
         updated_at: row.updated_at.max(newest.map_or(0, |message| message.at)),
         state,
         offers_follow_up: newest.is_some_and(|message| message.role == "assistant") && offers_follow_up(&newest_parts),
+        todos: todo_progress(db, &row.id),
         session_id: row.id,
     }
 }
@@ -233,7 +305,10 @@ fn parsed(path: &Path) -> Vec<Parsed> {
     if let Some((_, parsed)) = entries.get(path).filter(|(known, _)| *known == stamp) {
         return parsed.clone();
     }
-    let parsed = sqlite_read::open(path).map(|db| rows(&db, i64::MIN).into_iter().map(|row| summary(&db, row)).collect::<Vec<_>>()).unwrap_or_default();
+    let parsed = match sqlite_read::open(path) {
+        Some(db) => rows(&db, i64::MIN).into_iter().map(|row| summary(&db, row)).collect::<Vec<_>>(),
+        None => { log_store_failure("open", "open_failed"); Vec::new() }
+    };
     if entries.len() >= CACHE_LIMIT {
         entries.clear();
     }
@@ -262,6 +337,7 @@ fn card(parsed: &Parsed, now: i64) -> AgentSessionSummary {
         updated_at: parsed.updated_at,
         reply_marker: answered.then_some("yourTurn"),
         reply_asks: answered,
+        todos: parsed.todos.clone(),
         ..AgentSessionSummary::blank("dumate", parsed.session_id.clone())
     }
 }

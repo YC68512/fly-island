@@ -8,7 +8,8 @@ fn store() -> Connection {
     db.execute_batch(
         "CREATE TABLE session (id TEXT, parent_id TEXT, title TEXT, directory TEXT, time_archived INTEGER, time_deleted INTEGER, time_updated INTEGER);
          CREATE TABLE message (id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);
-         CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);",
+         CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);
+         CREATE TABLE todo (session_id TEXT, content TEXT, subject TEXT, status TEXT, position INTEGER, time_deleted INTEGER);",
     ).unwrap();
     db
 }
@@ -164,6 +165,67 @@ fn subagent_sessions_and_archived_ones_stay_out() {
     assert_eq!(found[0].session_id, "s1");
 }
 
+fn add_todo(db: &Connection, position: i64, content: &str, subject: Option<&str>, status: &str, deleted: bool) {
+    db.execute(
+        "INSERT INTO todo (session_id, content, subject, status, position, time_deleted) VALUES ('s1', ?1, ?2, ?3, ?4, ?5)",
+        params![content, subject, status, position, if deleted { Some(9_000) } else { None }],
+    ).unwrap();
+}
+
+#[test]
+fn unfinished_todos_show_progress_and_skip_cancelled_and_deleted_steps() {
+    let db = store();
+    add_session(&db, None, Some("多步任务"), 3_000);
+    add_message(&db, "m1", "assistant", None, 3_000);
+    add_part(&db, "m1", "{\"type\":\"step-start\"}", 3_000);
+    add_todo(&db, 0, "读代码", Some("读代码"), "completed", false);
+    add_todo(&db, 1, "改接口", Some("改接口"), "completed", false);
+    add_todo(&db, 2, "修复登录页跳转", Some("修复登录页跳转"), "in_progress", false);
+    add_todo(&db, 3, "补测试", None, "pending", false);
+    add_todo(&db, 4, "不做了", Some("不做了"), "cancelled", false);
+    add_todo(&db, 5, "已删步骤", Some("已删步骤"), "pending", true);
+    let session = only(&db, 4_000);
+    let todos = session.todos.expect("unfinished list is shown");
+    assert_eq!((todos.done, todos.total), (2, 4));
+    assert_eq!(todos.current.as_deref(), Some("修复登录页跳转"));
+}
+
+#[test]
+fn an_all_done_todo_list_is_not_shown() {
+    let db = store();
+    add_session(&db, None, Some("已完成清单"), 3_000);
+    add_message(&db, "m1", "assistant", None, 3_000);
+    add_part(&db, "m1", "{\"type\":\"step-finish\"}", 3_000);
+    add_todo(&db, 0, "第一步", None, "completed", false);
+    add_todo(&db, 1, "第二步", None, "completed", false);
+    assert!(only(&db, 4_000).todos.is_none());
+}
+
+#[test]
+fn a_store_without_the_todo_table_still_lists_sessions() {
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch(
+        "CREATE TABLE session (id TEXT, parent_id TEXT, title TEXT, directory TEXT, time_archived INTEGER, time_deleted INTEGER, time_updated INTEGER);
+         CREATE TABLE message (id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);
+         CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);",
+    ).unwrap();
+    add_session(&db, None, Some("旧版库"), 3_000);
+    add_message(&db, "m1", "user", None, 3_000);
+    let session = only(&db, 4_000);
+    assert_eq!(session.title.as_deref(), Some("旧版库"));
+    assert!(session.todos.is_none());
+}
+
+#[test]
+fn store_failure_logs_are_rate_limited_per_stage() {
+    let mut logged = HashMap::new();
+    let start = Instant::now();
+    assert!(should_log_failure(&mut logged, "todos", start));
+    assert!(!should_log_failure(&mut logged, "todos", start + Duration::from_secs(60)));
+    assert!(should_log_failure(&mut logged, "open", start + Duration::from_secs(60)));
+    assert!(should_log_failure(&mut logged, "todos", start + FAILURE_LOG_INTERVAL));
+}
+
 #[test]
 fn an_empty_or_foreign_store_is_skipped() {
     let db = Connection::open_in_memory().unwrap();
@@ -185,7 +247,8 @@ fn a_store_on_disk_is_cached_until_it_changes_and_the_window_still_filters() {
         db.execute_batch(
             "CREATE TABLE session (id TEXT, parent_id TEXT, title TEXT, directory TEXT, time_archived INTEGER, time_deleted INTEGER, time_updated INTEGER);
              CREATE TABLE message (id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);
-             CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);",
+             CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, data TEXT, time_created INTEGER, time_deleted INTEGER);
+             CREATE TABLE todo (session_id TEXT, content TEXT, subject TEXT, status TEXT, position INTEGER, time_deleted INTEGER);",
         ).unwrap();
         db.execute(
             "INSERT INTO session VALUES ('s1', NULL, '刚问的', 'D:\\work', NULL, NULL, 3000), ('s2', NULL, '很早的', NULL, NULL, NULL, 1000)",

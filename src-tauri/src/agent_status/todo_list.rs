@@ -21,7 +21,7 @@ pub struct TodoProgress {
 }
 
 /// Counts steps given as (text, text while it runs, status).
-fn progress<'a>(steps: impl Iterator<Item = (&'a str, Option<&'a str>, &'a str)>) -> Option<TodoProgress> {
+pub(super) fn progress<'a>(steps: impl Iterator<Item = (&'a str, Option<&'a str>, &'a str)>) -> Option<TodoProgress> {
     let mut result = TodoProgress { done: 0, total: 0, current: None };
     for (text, active, status) in steps {
         result.total += 1;
