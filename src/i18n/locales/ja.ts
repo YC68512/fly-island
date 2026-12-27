@@ -718,8 +718,11 @@ const ja: Translations = {
     controlFailed: "制御に失敗しました",
     nothingPlaying: "何も遊んでいない",
     nothingPlayingHint: "任意のプレーヤーで曲を再生すると、ここに表示されます",
+    playingUnknown: "再生中",
+    playingUnknownHint: "プレーヤーが曲情報を提供していません。システムのメディアコントロールに対応していない可能性があります",
     resume: "再開",
     resumeHint: "最後に続けていた選手に聞いてください",
+    pauseHint: "再生中の音を一時停止",
     lyricsLabel: "歌詞",
     lyricsChineseHint: {
       text: "歌詞なし · Kugou と NetEase を試してください",

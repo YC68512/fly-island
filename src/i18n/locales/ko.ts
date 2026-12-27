@@ -718,8 +718,11 @@ const ko: Translations = {
     controlFailed: "제어 실패",
     nothingPlaying: "재생 중인 항목이 없습니다.",
     nothingPlayingHint: "어떤 플레이어에서든 노래를 재생하면 여기에 표시됩니다.",
+    playingUnknown: "재생 중",
+    playingUnknownHint: "플레이어가 곡 정보를 제공하지 않습니다. 시스템 미디어 컨트롤을 지원하지 않을 수 있습니다",
     resume: "이력서",
     resumeHint: "마지막으로 계속했던 플레이어에게 물어보세요",
+    pauseHint: "재생 중인 소리 일시 정지",
     lyricsLabel: "가사",
     lyricsChineseHint: {
       text: "가사 없음 · Kugou 및 NetEase를 사용해 보세요",

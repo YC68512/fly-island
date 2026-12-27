@@ -357,6 +357,12 @@ if (new URLSearchParams(location.search).get("view") === "diagnostic") {
     "没有在播放时是一张静止的唱片和一句说明，没有空的封面、进度条和播放键");
   check(document.querySelector<HTMLButtonElement>(".music-idle__resume")?.textContent === "继续播放" && fixture.scrollWidth <= fixture.clientWidth,
     "空状态只留一个“继续播放”，不撑宽页面");
+  // Sound playing but the player reports no track (no system media session): say so, and pause.
+  await render({ ...DEFAULT_MEDIA_STATE, audioActive: true, playbackStatus: "playing", updatedAt: Date.now() });
+  check(document.querySelector(".music-idle__title")?.textContent === "正在播放"
+    && document.querySelector(".music-idle__hint")?.textContent?.includes("没有提供曲目信息")
+    && document.querySelector<HTMLButtonElement>(".music-idle__resume")?.textContent === "暂停",
+    "有声音但没有曲目信息时显示“正在播放”，按钮变为暂停");
   const netease = { ...diagnosticPlayers[0], label: "NetEase Music" };
   const lx = (sourceAppId: string) => ({ ...netease, sourceAppId, label: "LX Music", status: "noTimeline" });
   const originalLx = lx("cn.toside.music.desktop");

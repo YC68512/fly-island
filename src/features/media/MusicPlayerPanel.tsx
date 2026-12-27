@@ -161,7 +161,7 @@ export function MusicPlayerPanel({
           <div className="music-player__aside">{aside}</div>
         </header>
       ) : (
-        <MusicIdle onResume={onPlayPause} />
+        <MusicIdle onResume={onPlayPause} playing={mediaState.audioActive} />
       )}
 
       {notice.open && notice.player && <MediaNotice player={notice.player} onClose={notice.close} />}

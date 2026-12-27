@@ -718,8 +718,11 @@ const es: Translations = {
     controlFailed: "El control falló",
     nothingPlaying: "Nada jugando",
     nothingPlayingHint: "Reproduce una canción en cualquier reproductor y aparece aquí.",
+    playingUnknown: "Reproduciendo",
+    playingUnknownHint: "El reproductor no proporciona los datos de la pista; puede que no use los controles multimedia del sistema",
     resume: "Currículum",
     resumeHint: "Pregúntale al último jugador que solías continuar.",
+    pauseHint: "Pausar lo que se está reproduciendo",
     lyricsLabel: "Letras",
     lyricsChineseHint: {
       text: "Sin letras · prueba Kugou y NetEase",

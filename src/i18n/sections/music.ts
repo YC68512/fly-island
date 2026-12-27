@@ -27,9 +27,14 @@ export type MusicText = {
   /** The music page with nothing playing: a title and what to do. */
   nothingPlaying: string;
   nothingPlayingHint: string;
+  /** Sound is playing but the player reports no track (no system media session). */
+  playingUnknown: string;
+  playingUnknownHint: string;
   /** The one button with nothing playing: the media key, which wakes the last player. */
   resume: string;
   resumeHint: string;
+  /** The button while sound plays with no track details: pauses it with the media key. */
+  pauseHint: string;
   lyricsLabel: string;
   /** No lyrics for a Chinese song while only LRCLIB is asked; opens Settings → Music. */
   lyricsChineseHint: { text: string; label: string };
@@ -96,8 +101,11 @@ export const zhCN: MusicText = {
   controlFailed: "控制失败",
   nothingPlaying: "没有在播放",
   nothingPlayingHint: "在任意播放器里放一首歌，就会出现在这里",
+  playingUnknown: "正在播放",
+  playingUnknownHint: "播放器没有提供曲目信息，可能未接入系统媒体控制",
   resume: "继续播放",
   resumeHint: "让上次用的播放器接着放",
+  pauseHint: "暂停正在播放的声音",
   lyricsLabel: "歌词",
   lyricsChineseHint: { text: "没找到歌词 · 试试酷狗和网易云", label: "这首歌没找到歌词。打开设置，开启「也查酷狗和网易云」" },
   lyricsRetry: { text: "歌词加载失败 · 点击重试", label: "歌词加载失败，点击重新查找歌词" },
@@ -168,8 +176,11 @@ export const en: MusicText = {
   controlFailed: "Control failed",
   nothingPlaying: "Nothing playing",
   nothingPlayingHint: "Play a song in any player and it shows up here",
+  playingUnknown: "Playing",
+  playingUnknownHint: "The player reports no track details; it may not use system media controls",
   resume: "Resume",
   resumeHint: "Ask the last player you used to carry on",
+  pauseHint: "Pause the sound that is playing",
   lyricsLabel: "Lyrics",
   lyricsChineseHint: { text: "No lyrics · try Kugou and NetEase", label: "No lyrics found for this song. Open settings to also ask Kugou and NetEase" },
   lyricsRetry: { text: "Lyrics failed to load · click to retry", label: "Failed to load lyrics. Click to look up lyrics again" },
