@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen, type EventCallback } from "@tauri-apps/api/event";
+import { LogicalSize } from "@tauri-apps/api/dpi";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 /** A Start Menu shortcut: `id` is the .lnk path and is validated again before launch. */
@@ -48,4 +49,9 @@ export function listenOpenTodoFromSearch(handler: (id: string) => void) {
 
 export function onSearchWindowFocusChanged(handler: (focused: boolean) => void) {
   return getCurrentWindow().onFocusChanged(({ payload }) => handler(payload));
+}
+
+/** Sizes the search window to its compact content (the caller clamps the height). */
+export function resizeSearchWindow(height: number) {
+  return getCurrentWindow().setSize(new LogicalSize(540, height));
 }

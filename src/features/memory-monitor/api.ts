@@ -51,6 +51,7 @@ export type SystemSnapshot = {
 export type MonitorSummary = {
   cpuPercent: number | null;
   memory: MemoryUsage | null;
+  network: NetworkUsage | null;
   sampledAt: number;
 };
 
@@ -67,6 +68,7 @@ export type MonitorRequest = {
 export type SummaryRequest = {
   cpu: boolean;
   memory: boolean;
+  network: boolean;
 };
 
 export function getMemorySnapshot() {

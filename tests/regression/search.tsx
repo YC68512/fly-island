@@ -10,6 +10,15 @@ Object.assign(globalThis, { isTauri: true, IS_REACT_ACT_ENVIRONMENT: true });
 localStorage.setItem(LOCALE_STORAGE_KEY, "zh-CN");
 localStorage.setItem("fly-island-native-plugins", JSON.stringify(["memory"]));
 localStorage.setItem(TODOS_STORAGE_KEY, JSON.stringify([{ id: "t1", title: "买牛奶", completed: false, createdAt: 1 }]));
+localStorage.setItem("fly-island-scenarios", JSON.stringify({
+  scenarioShortcut: "",
+  activeId: null,
+  scenarios: [{ id: "sc1", name: "工作模式", settings: { material: "liquidGlass" }, extras: {} }],
+}));
+localStorage.setItem("fly-island-quick-actions", JSON.stringify([
+  { id: "qa1", name: "打开待办页面", kind: "open-page", target: "todo", shortcut: "" },
+  { id: "qa2", name: "工作区设置", kind: "open-settings", target: "appearance", shortcut: "" },
+]));
 
 const calls: { command: string; args: unknown }[] = [];
 mockWindows("search");
@@ -98,6 +107,17 @@ try {
   check(countCall("copy_search_text") === copyBefore + 1
     && calls.some((call) => call.command === "copy_search_text" && (call.args as { text?: string }).text === "3"),
   "回车复制算式结果");
+
+  await type("工作");
+  check(text().includes("工作模式") && text().includes("场景"), "输入关键词匹配场景");
+  await press("Enter");
+  check(JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").material === "liquidGlass", "回车应用场景设置");
+
+  const hidesBeforeQuickAction = countCall("hide_search_window");
+  await type("打开待办");
+  check(text().includes("打开待办页面") && text().includes("快捷操作"), "输入关键词匹配用户快捷动作");
+  await press("Enter");
+  check(countCall("hide_search_window") > hidesBeforeQuickAction, "执行快捷动作后隐藏搜索窗口");
 
   await type("notexistkeyword");
   check(text().includes("没有找到结果"), "无匹配时显示无结果提示");

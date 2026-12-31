@@ -18,10 +18,14 @@ import {
   onSearchWindowFocusChanged,
   openStartMenuApp,
   openTodoFromSearch,
+  resizeSearchWindow,
   type SearchApp,
 } from "../../features/search/api";
 import { rankMatches } from "../../features/search/ranking";
 import { calculate } from "../../features/search/calculator";
+import { loadQuickActions, type QuickAction } from "../../features/quick-actions/storage";
+import { runQuickAction } from "../../features/quick-actions/run";
+import { applyScenarioEverywhere, loadScenarioData, type Scenario } from "../../features/scenarios/index.ts";
 import "./SearchWindow.css";
 
 type ResultItem = {
@@ -52,14 +56,20 @@ export function SearchWindow() {
   const [selected, setSelected] = useState(0);
   const [apps, setApps] = useState<SearchApp[]>([]);
   const [todos, setTodos] = useState(() => loadTodos());
+  const [scenarios, setScenarios] = useState<Scenario[]>(() => loadScenarioData().scenarios);
+  const [quickActions, setQuickActions] = useState<QuickAction[]>(() => loadQuickActions());
   const [clipboard, setClipboard] = useState<ClipboardHistoryItem[]>([]);
   const [appsError, setAppsError] = useState("");
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef(0);
   const composing = useRef(false);
 
   const reload = useCallback(() => {
     setTodos(loadTodos());
+    setScenarios(loadScenarioData().scenarios);
+    setQuickActions(loadQuickActions());
     setAppsError("");
     void listStartMenuApps()
       .then((items) => setApps(items))
@@ -164,8 +174,32 @@ export function SearchWindow() {
       });
     }
 
-    const actions = [{ title: t.translator.title, keywords: "translation translator 翻译", key: "translation" }];
-    const rankedActions = rankMatches(needle, actions, 2);
+    const rankedScenarios = rankMatches(needle, scenarios.map((scenario) => ({ title: scenario.name, scenario })), 5);
+    if (rankedScenarios.length > 0) {
+      groups.push({
+        key: "scenarios",
+        label: t.scenarios.title,
+        items: rankedScenarios.map(({ title, scenario }) => ({
+          key: `scenario:${scenario.id}`,
+          title,
+          run: async () => {
+            applyScenarioEverywhere(scenario);
+            await hide();
+          },
+        })),
+      });
+    }
+
+    const actions: Array<{ title: string; keywords: string; key: string; quickAction?: QuickAction }> = [
+      { title: t.translator.title, keywords: "translation translator 翻译", key: "translation" },
+      ...quickActions.map((quickAction) => ({
+        title: quickAction.name,
+        keywords: `${quickAction.name} quick action ${t.quickActions.title}`,
+        key: `quick-${quickAction.id}`,
+        quickAction,
+      })),
+    ];
+    const rankedActions = rankMatches(needle, actions, 6);
     if (rankedActions.length > 0) {
       groups.push({
         key: "actions",
@@ -174,7 +208,8 @@ export function SearchWindow() {
           key: `action:${action.key}`,
           title: action.title,
           run: async () => {
-            await toggleTranslationWindow();
+            if (action.quickAction) await runQuickAction(action.quickAction);
+            else await toggleTranslationWindow();
             await hide();
           },
         })),
@@ -222,6 +257,22 @@ export function SearchWindow() {
   const active = flat.length > 0 ? Math.min(selected, flat.length - 1) : 0;
 
   useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const apply = () => {
+      const measured = Math.ceil(card.getBoundingClientRect().height + 20);
+      const height = Math.min(420, Math.max(112, measured));
+      if (Math.abs(height - lastHeight.current) < 1) return;
+      lastHeight.current = height;
+      void resizeSearchWindow(height).catch(() => undefined);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (flat.length === 0) return;
     document.getElementById(`search-result-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, query, flat.length]);
@@ -253,7 +304,7 @@ export function SearchWindow() {
 
   return (
     <div className="search-stage">
-      <div className="search-window" role="dialog" aria-label={t.search.title}>
+      <div className="search-window" role="dialog" aria-label={t.search.title} ref={cardRef}>
         <div className="search-window__field">
           <SearchIcon className="search-window__mark" size={17} strokeWidth={1.8} absoluteStrokeWidth aria-hidden="true" />
           <input

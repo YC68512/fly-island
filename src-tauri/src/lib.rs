@@ -31,6 +31,8 @@ mod translation;
 mod tray;
 mod office_im;
 mod screenshot;
+mod scenario_hotkey;
+mod quick_action_hotkey;
 mod window_topmost;
 mod weather;
 mod wechat_reminders;
@@ -105,6 +107,8 @@ pub fn run() {
             clipboard_history::init(app.handle());
             translation::init(app.handle());
             search::init(app.handle());
+            scenario_hotkey::init(app.handle());
+            quick_action_hotkey::init(app.handle());
             if let Err(error) = file_shelf::init(app.handle()) {
                 eprintln!("failed to initialize the file shelf: {error}");
             }
@@ -192,6 +196,8 @@ pub fn run() {
             ; notification_capture
             ; window_topmost
             ; search
+            ; scenario_hotkey
+            ; quick_action_hotkey
         ))
         .build(context)
         .map(|app| {

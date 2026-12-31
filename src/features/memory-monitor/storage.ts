@@ -9,6 +9,12 @@ export const MONITOR_FEATURES = ["cpu", "memory", "network", "disk", "processes"
 export type MonitorFeature = (typeof MONITOR_FEATURES)[number];
 export type MonitorFeatureSwitches = Record<MonitorFeature, boolean>;
 
+/** Values the two collapsed island monitor slots can display. */
+export const SLOT_METRICS = ["cpu", "memory", "network"] as const;
+export type SlotMetric = (typeof SLOT_METRICS)[number];
+export type MonitorSlotId = "memory" | "cpu";
+export type MonitorSlotMetrics = Record<MonitorSlotId, SlotMetric>;
+
 export type MemoryMonitorSettings = {
   /** How often the page asks Windows for a snapshot while it is visible. */
   intervalMs: MemoryInterval;
@@ -16,6 +22,8 @@ export type MemoryMonitorSettings = {
   collect: MonitorFeatureSwitches;
   /** Off hides the metric on the settings page only; collection keeps running. */
   show: MonitorFeatureSwitches;
+  /** What each of the two collapsed-island monitor slots shows. */
+  slotMetrics: MonitorSlotMetrics;
   /** High-memory alert on the collapsed island; needs memory collection on. */
   alertEnabled: boolean;
 };
@@ -26,6 +34,7 @@ export const DEFAULT_MEMORY_MONITOR_SETTINGS: MemoryMonitorSettings = {
   intervalMs: 5000,
   collect: { ...ALL_ON },
   show: { ...ALL_ON },
+  slotMetrics: { memory: "memory", cpu: "cpu" },
   alertEnabled: true,
 };
 
@@ -39,14 +48,22 @@ function normalizeSwitches(value: unknown): MonitorFeatureSwitches {
   return result;
 }
 
+function normalizeSlotMetrics(value: unknown): MonitorSlotMetrics {
+  const raw = (value ?? {}) as { memory?: unknown; cpu?: unknown };
+  const pick = (entry: unknown, fallback: SlotMetric): SlotMetric =>
+    typeof entry === "string" && (SLOT_METRICS as readonly string[]).includes(entry) ? entry as SlotMetric : fallback;
+  return { memory: pick(raw.memory, "memory"), cpu: pick(raw.cpu, "cpu") };
+}
+
 export function normalizeMemoryMonitorSettings(value: unknown): MemoryMonitorSettings {
-  const raw = (value ?? {}) as { intervalMs?: unknown; collect?: unknown; show?: unknown; alertEnabled?: unknown };
+  const raw = (value ?? {}) as { intervalMs?: unknown; collect?: unknown; show?: unknown; slotMetrics?: unknown; alertEnabled?: unknown };
   return {
     intervalMs: MEMORY_INTERVALS.includes(raw.intervalMs as MemoryInterval)
       ? (raw.intervalMs as MemoryInterval)
       : DEFAULT_MEMORY_MONITOR_SETTINGS.intervalMs,
     collect: normalizeSwitches(raw.collect),
     show: normalizeSwitches(raw.show),
+    slotMetrics: normalizeSlotMetrics(raw.slotMetrics),
     alertEnabled: typeof raw.alertEnabled === "boolean" ? raw.alertEnabled : true,
   };
 }

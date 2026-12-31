@@ -74,6 +74,7 @@ pub struct SystemSnapshot {
 pub struct MonitorSummary {
     cpu_percent: Option<f64>,
     memory: Option<MemoryUsage>,
+    network: Option<NetworkUsage>,
     sampled_at: i64,
 }
 
@@ -88,12 +89,14 @@ pub struct MonitorRequest {
     pub(super) processes: bool,
 }
 
-/// The collapsed island only ever reads these two metrics.
+/// The collapsed island's light read: CPU, memory and network only, never processes or disks.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SummaryRequest {
     pub(super) cpu: bool,
     pub(super) memory: bool,
+    #[serde(default)]
+    pub(super) network: bool,
 }
 
 #[tauri::command]

@@ -2,6 +2,8 @@ import { es as screenshotScroll } from "../sections/screenshotScroll.ts";
 import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
 import { es as searchText } from "../sections/search.ts";
+import { es as scenarioText } from "../sections/scenarios.ts";
+import { es as quickActionsText } from "../sections/quickActions.ts";
 import type { Translations } from "../types";
 
 const es: Translations = {
@@ -1006,10 +1008,17 @@ const es: Translations = {
     notAvailable: "—",
     metricUnavailable: "No disponible",
     cpuSlotLabel: (percent) => `Uso de CPU ${percent}%`,
+    networkSlotLabel: (rate) => `Descarga de red ${rate}`,
+    slotsTitle: "Ranuras de la isla",
+    slotsHint: "Elige qué muestra cada una de las dos ranuras de monitorización de la isla contraída. Una ranura se oculta mientras la opción «Recoger» de esa métrica esté apagada, pero conserva su sitio; arrástralas u ocúltalas en Apariencia → Disposición de la isla.",
+    slotMemory: "Ranura 1",
+    slotCpu: "Ranura 2",
     alertText: (percent) => `Memoria alta · ${percent}%`,
     alertLabel: (used, total, percent) => `Memoria alta: ${used} usados de ${total} (${percent}%). Pulsa para abrir el Monitor del sistema`,
   },
   search: searchText,
+  scenarios: scenarioText,
+  quickActions: quickActionsText,
   offWorkCountdown: {
     title: "Aguanta ahí, fuera del trabajo",
     collapsed: "fuera del trabajo en",
@@ -1360,6 +1369,7 @@ const es: Translations = {
         agents: "AI Agent",
       },
       general: "generales",
+      scenarios: "Escenarios",
       appearance: "Apariencia",
       shortcuts: "Atajos",
       messages: "Mensajes",
@@ -1957,8 +1967,8 @@ const es: Translations = {
             battery: "Batería del portátil",
             centeredClock: "Reloj centrado",
             offWorkCountdown: "Cuenta atrás de la jornada",
-            cpu: "CPU",
-            memory: "Monitor del sistema",
+            cpu: "Ranura 2",
+            memory: "Ranura 1",
           },
           textSample: "Tarea de muestra",
           moveLabel: (name) => `Mover "${name}": arrastre o presione las teclas de flecha izquierda y derecha; la flecha hacia abajo lo saca de la isla`,

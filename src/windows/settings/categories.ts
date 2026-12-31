@@ -1,6 +1,8 @@
 /** Plugins always has an entry; its page follows the release flag. */
 const ALL_SETTINGS_CATEGORIES = [
   "general",
+  "scenarios",
+  "shortcuts",
   "appearance",
   "todos",
   "music",
@@ -29,7 +31,7 @@ export type SettingsGroup = "basics" | "features" | "agents";
  * the file shelf shares Clipboard), and AI Tools. A null label sets Plugins and About apart.
  */
 export const SETTINGS_GROUPS: readonly { label: SettingsGroup | null; categories: readonly SettingsCategory[] }[] = [
-  { label: "basics", categories: ["general", "appearance"] },
+  { label: "basics", categories: ["general", "scenarios", "shortcuts", "appearance"] },
   // Installed plugins with a page of their own follow at the end of Features (features/plugins/placement.ts).
   { label: "features", categories: ["todos", "music", "translation", "clipboard", "messages"] },
   { label: "agents", categories: ["agents"] },

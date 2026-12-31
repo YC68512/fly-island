@@ -1,13 +1,13 @@
-// One shared 10-second read of CPU and memory for the collapsed island: the slots and the
+// One shared 10-second read of the collapsed island monitor metrics: the slots and the
 // high-memory alert subscribe here instead of each polling Windows on their own.
 import { getMonitorSummary, type MonitorSummary } from "./api";
 
-export type MonitorNeeds = { cpu: boolean; memory: boolean };
+export type MonitorNeeds = { cpu: boolean; memory: boolean; network: boolean };
 
 type Consumer = { needs: MonitorNeeds; onSummary: (summary: MonitorSummary) => void };
 
 const POLL_INTERVAL_MS = 10_000;
-const NO_NEEDS: MonitorNeeds = { cpu: false, memory: false };
+const NO_NEEDS: MonitorNeeds = { cpu: false, memory: false, network: false };
 const consumers = new Set<Consumer>();
 let latest: MonitorSummary | null = null;
 let fetched: MonitorNeeds = { ...NO_NEEDS };
@@ -18,11 +18,13 @@ let inFlight = false;
 function mergedNeeds(): MonitorNeeds {
   let cpu = false;
   let memory = false;
+  let network = false;
   for (const consumer of consumers) {
     cpu = cpu || consumer.needs.cpu;
     memory = memory || consumer.needs.memory;
+    network = network || consumer.needs.network;
   }
-  return { cpu, memory };
+  return { cpu, memory, network };
 }
 
 function stopTimer() {
@@ -45,13 +47,15 @@ function ensureTimer() {
 }
 
 function isCovered(needs: MonitorNeeds): boolean {
-  return (needs.cpu === false || fetched.cpu) && (needs.memory === false || fetched.memory);
+  return (needs.cpu === false || fetched.cpu)
+    && (needs.memory === false || fetched.memory)
+    && (needs.network === false || fetched.network);
 }
 
 async function refresh() {
   if (inFlight || consumers.size === 0 || document.hidden) return;
   const needs = mergedNeeds();
-  if (!needs.cpu && !needs.memory) return;
+  if (!needs.cpu && !needs.memory && !needs.network) return;
   const version = generation;
   inFlight = true;
   let stale = false;

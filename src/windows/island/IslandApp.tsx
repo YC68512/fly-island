@@ -52,6 +52,8 @@ import { useIdleUpdateInstall } from "../../features/updater/useIdleUpdateInstal
 import { useIslandTranslation } from "./useIslandTranslation";
 import { useIslandSearch } from "./useIslandSearch";
 import { useIslandMemoryAlert } from "./useIslandMemoryAlert";
+import { useIslandScenarios } from "./useIslandScenarios";
+import { useIslandQuickActions } from "./useIslandQuickActions";
 import { useMessageView } from "./useMessageView";
 import { useSettingsPageHeight } from "./useSettingsPageHeight";
 import { useIslandMemoryPressure } from "./useIslandMemoryPressure";
@@ -133,10 +135,7 @@ export function IslandApp() {
     setMessageSource,
     openIslandPage,
   });
-  const batteryAlert = useLowBatteryAlert(
-    features.pluginPages?.some((entry) => entry.id === "device-battery") ?? false,
-    mode === "collapsed" && !isTucked && !game.quiet && !hasMessagePreview && quotaAlert === null,
-  );
+  const batteryAlert = useLowBatteryAlert(features.pluginPages?.some((entry) => entry.id === "device-battery") ?? false, mode === "collapsed" && !isTucked && !game.quiet && !hasMessagePreview && quotaAlert === null);
   const rainAlertsEnabled = clockWeather.settings.rainAlerts;
   const forecast = useForecast((mode === "expanded" && page === "forecast") || rainAlertsEnabled, forecastLocation);
   const rainAlert = useRainAlert(
@@ -276,6 +275,8 @@ export function IslandApp() {
 
   const { openTranslator, shortcutAvailable } = useIslandTranslation(settings.translationEnabled, features.translation, mode, page, openIslandPage, collapseIsland);
   const { openSearch } = useIslandSearch({ shortcut: settings.searchShortcut, mode, collapseIsland, openTodo: () => openIslandPage("todo") });
+  useIslandScenarios();
+  useIslandQuickActions(openIslandPage);
   const pageBar = useIslandPageBar(settings, setSettings, features, {
     translationShortcutAvailable: shortcutAvailable,
     shelfCount: fileShelf.items.length, battery: battery.snapshot, collapsedWeatherVisible: statusFit.weather,

@@ -12,6 +12,7 @@ import { ConfigTransferSection } from "../../features/config-transfer/ConfigTran
 import { TrayIconRow } from "./TrayIconRow";
 import { ClipboardShortcutRows } from "../../features/clipboard/ClipboardShortcutRows";
 import { SearchShortcutRows } from "../../features/search/SearchShortcutRows";
+import { ScenarioShortcutRows } from "../../features/scenarios/ScenarioShortcutRows";
 import { useClipboardSettings } from "../../features/clipboard/useClipboardSettings";
 import { useTranslationSettings } from "../../features/translation/useTranslationSettings";
 import { useMusicShortcuts } from "../../features/media/useMusicShortcuts";
@@ -79,6 +80,7 @@ export function GeneralSettingsPage({
           onChange={(searchShortcut) => onSettingsChange({ ...settings, searchShortcut })}
           takenBy={(shortcut) => findShortcutOwner(shortcut, owners, "search")}
         />
+        <ScenarioShortcutRows takenBy={(shortcut) => findShortcutOwner(shortcut, owners, "scenario")} />
       </SettingsGroup>
       <SettingsGroup title={t.settings.position.title} footer={settings.positionLocked ? undefined : t.settings.position.moveHint}>
         <PositionRows {...rows} onResetPosition={requestIslandPositionReset} />

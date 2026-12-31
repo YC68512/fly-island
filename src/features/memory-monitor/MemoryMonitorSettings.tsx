@@ -17,6 +17,8 @@ import {
   type MemoryInterval,
   type MemoryMonitorSettings as MonitorSettings,
   type MonitorFeature,
+  SLOT_METRICS,
+  type SlotMetric,
 } from "./storage";
 import { useSystemSnapshot } from "./useSystemSnapshot";
 import "./MemoryMonitorSettings.css";
@@ -95,6 +97,29 @@ export function MemoryMonitorSettings() {
             onShow={(value) => changeShow(feature, value)}
           />
         ))}
+      </SettingsGroup>
+
+      <SettingsGroup title={t.slotsTitle} footer={t.slotsHint}>
+        {(["memory", "cpu"] as const).map((slot) => {
+          const title = slot === "memory" ? t.slotMemory : t.slotCpu;
+          return (
+            <SettingsRow
+              key={slot}
+              title={title}
+              control={
+                <SettingsSelect
+                  ariaLabel={title}
+                  value={settings.slotMetrics[slot]}
+                  options={SLOT_METRICS.map((metric) => ({ value: metric, label: labels[metric] }))}
+                  onChange={(value) => apply({
+                    ...settings,
+                    slotMetrics: { ...settings.slotMetrics, [slot]: value as SlotMetric },
+                  })}
+                />
+              }
+            />
+          );
+        })}
       </SettingsGroup>
 
       <SettingsGroup title={t.alertTitle}>

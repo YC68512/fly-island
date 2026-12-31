@@ -117,14 +117,15 @@ pub(super) fn read_system(request: MonitorRequest) -> SystemSnapshot {
     SystemSnapshot { cpu_percent, memory, network, disks, processes, sampled_at: snapshot::current_unix_millis() }
 }
 
-/// The collapsed island's light read: CPU and memory only, never processes, disks or the network.
+/// The collapsed island's light read: CPU, memory and network only, never processes or disks.
 pub(super) fn read_summary(request: SummaryRequest) -> MonitorSummary {
-    let cpu_percent = if request.cpu {
+    let (cpu_percent, network) = {
         let mut guard = lock_state();
-        read_cpu(&mut guard)
-    } else {
-        None
+        (
+            if request.cpu { read_cpu(&mut guard) } else { None },
+            if request.network { read_network(&mut guard) } else { None },
+        )
     };
     let memory = if request.memory { read_memory() } else { None };
-    MonitorSummary { cpu_percent, memory, sampled_at: snapshot::current_unix_millis() }
+    MonitorSummary { cpu_percent, memory, network, sampled_at: snapshot::current_unix_millis() }
 }

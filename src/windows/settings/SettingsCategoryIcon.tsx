@@ -7,6 +7,8 @@ import generalIcon from "../../assets/settings/general.svg";
 import messagesIcon from "../../assets/settings/messages.svg";
 import musicIcon from "../../assets/settings/music.svg";
 import pluginsIcon from "../../assets/settings/plugins.svg";
+import scenariosIcon from "../../assets/settings/scenarios.svg";
+import shortcutsIcon from "../../assets/settings/shortcuts.svg";
 import todosIcon from "../../assets/settings/todos.svg";
 import translationIcon from "../../assets/settings/translation.svg";
 import { PluginIcon } from "../../features/plugins/PluginIcon";
@@ -17,6 +19,8 @@ import type { PluginPanelIcon } from "../../features/plugins/panelTypes";
 // uses that plugin's app icon.
 const ICONS = {
   general: generalIcon,
+  scenarios: scenariosIcon,
+  shortcuts: shortcutsIcon,
   appearance: appearanceIcon,
   todos: todosIcon,
   music: musicIcon,

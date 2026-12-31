@@ -1,45 +1,10 @@
-import type { PointerEventHandler } from "react";
-import { MemoryStick } from "lucide-react";
-import { useTranslation } from "../../i18n";
-import { isMemoryHigh } from "./alert";
-import { useMonitorSummary } from "./useMonitorSummary";
+import { CollapsedMonitorButton, type CollapsedMonitorButtonProps } from "./CollapsedMonitorButton";
 import "./CollapsedMemoryButton.css";
 
-type DragHandlers = {
-  onPointerDown: PointerEventHandler<HTMLButtonElement>;
-  onPointerMove: PointerEventHandler<HTMLButtonElement>;
-  onPointerUp: PointerEventHandler<HTMLButtonElement>;
-  onPointerCancel: PointerEventHandler<HTMLButtonElement>;
-};
-
 /**
- * The collapsed island's memory readout: the used percentage with a memory icon. Pressing it
- * opens the System Monitor page; dragging it moves the window like the other status slots.
+ * The collapsed island's first monitor slot. Its default content is memory usage; the System
+ * Monitor page can point the slot at CPU, memory or network instead.
  */
-export function CollapsedMemoryButton({ active, drag, wasDragged, onOpen }: {
-  active: boolean;
-  drag?: DragHandlers;
-  wasDragged?: () => boolean;
-  onOpen: () => void;
-}) {
-  const t = useTranslation();
-  const summary = useMonitorSummary(active, { cpu: false, memory: true });
-  const memory = summary?.memory ?? null;
-  const percent = memory ? Math.min(100, Math.max(0, Math.round(memory.usedPercent))) : null;
-  const high = isMemoryHigh(percent);
-  const label = percent === null ? t.memoryMonitor.loading : t.memoryMonitor.slotLabel(percent);
-  return (
-    <button className={`island__memory-button${high ? " island__memory-button--high" : ""}`} type="button"
-      aria-label={label}
-      data-tip={t.settings.plugins.market.items.memory.name}
-      {...drag}
-      onClick={(event) => {
-        event.stopPropagation();
-        if (event.detail !== 0 && wasDragged?.()) return;
-        onOpen();
-      }}>
-      <MemoryStick size={13} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />
-      <span className="island__memory-value">{percent === null ? "…" : `${percent}%`}</span>
-    </button>
-  );
+export function CollapsedMemoryButton({ metric = "memory", ...props }: CollapsedMonitorButtonProps) {
+  return <CollapsedMonitorButton slot="memory" metric={metric} {...props} />;
 }

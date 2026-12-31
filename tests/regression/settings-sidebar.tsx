@@ -92,7 +92,7 @@ try {
     "Pages sit in three named groups (Plugins and About after them), set apart by space rather than visible headings");
   check(host.querySelector(".settings-search-field__input") && !host.querySelector("button[aria-expanded]"),
     "The sidebar starts with a search field and has nothing to fold");
-  check(listed().join() === "general,appearance,todos,music,translation,clipboard,messages,agents,plugins,about",
+  check(listed().join() === "general,scenarios,shortcuts,appearance,todos,music,translation,clipboard,messages,agents,plugins,about",
     "Every page is listed once, in sidebar order");
   const listGroups = [...host.querySelectorAll<HTMLElement>(".settings-sidebar__list .settings-sidebar__group")];
   const lastGroup = listGroups[listGroups.length - 1];
@@ -143,7 +143,7 @@ try {
 
   await act(async () => { saveLegacySettingsUi(true); });
   check(localStorage.getItem(LEGACY_SETTINGS_UI_KEY) === "true" && Boolean(host.querySelector(".settings-sidebar--legacy"))
-    && items().length === 14 // Ten fixed entries after the AI pages merge, plus four installed plugins.
+    && items().length === 16 // Twelve fixed entries after the AI pages merge, plus four installed plugins.
     && items().every((item) => Boolean(item.querySelector(":scope > svg")) && !item.querySelector(".settings-category-icon"))
     && items().every((item) => item.dataset.category === "plugins" || !item.querySelector(":scope > svg.lucide-puzzle"))
     && Boolean(host.querySelector(".settings-sidebar__item--link > svg:not(.settings-sidebar__external)")),

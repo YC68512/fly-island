@@ -22,7 +22,7 @@ export function useMemoryAlert(enabled: boolean, canPopUp: boolean): { alert: Me
       setAlert(null);
       return;
     }
-    return subscribeMonitorSummary({ cpu: false, memory: true }, (summary) => {
+    return subscribeMonitorSummary({ cpu: false, memory: true, network: false }, (summary) => {
       const memory = summary.memory;
       if (!memory) return;
       const now = summary.sampledAt || Date.now();

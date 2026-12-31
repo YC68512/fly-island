@@ -6,6 +6,7 @@ export type SettingsCategoriesText = {
     agents: string;
   };
   general: string;
+  scenarios: string;
   appearance: string;
   shortcuts: string;
   /** QQ, WeChat and Mail on one page. */
@@ -32,6 +33,7 @@ export const zhCN: SettingsCategoriesText = {
     agents: "AI Agent",
   },
   general: "通用",
+  scenarios: "场景",
   appearance: "外观",
   shortcuts: "快捷键",
   messages: "消息",
@@ -54,6 +56,7 @@ export const en: SettingsCategoriesText = {
     agents: "AI Agent",
   },
   general: "General",
+  scenarios: "Scenarios",
   appearance: "Appearance",
   shortcuts: "Shortcuts",
   messages: "Messages",

@@ -94,6 +94,20 @@ test("collection, display and alert switches default on and read saved booleans 
   assert.equal(partial.alertEnabled, false);
 });
 
+test("island slot contents default to memory and CPU and accept only the offered metrics", () => {
+  const defaults = normalizeMemoryMonitorSettings(undefined);
+  assert.deepEqual(defaults.slotMetrics, { memory: "memory", cpu: "cpu" });
+  assert.deepEqual(normalizeMemoryMonitorSettings({ intervalMs: 2000 }).slotMetrics, { memory: "memory", cpu: "cpu" });
+  assert.deepEqual(
+    normalizeMemoryMonitorSettings({ slotMetrics: { memory: "network", cpu: "bogus" } }).slotMetrics,
+    { memory: "network", cpu: "cpu" },
+  );
+  assert.deepEqual(
+    normalizeMemoryMonitorSettings({ slotMetrics: { memory: "cpu", cpu: "memory" } }).slotMetrics,
+    { memory: "cpu", cpu: "memory" },
+  );
+});
+
 test("the chosen settings round-trip through storage and corrupt data falls back", (t) => {
   const values = mockStorage(t, [[MEMORY_MONITOR_KEY, "{broken"]]);
   assert.deepEqual(loadMemoryMonitorSettings(), DEFAULT_MEMORY_MONITOR_SETTINGS);

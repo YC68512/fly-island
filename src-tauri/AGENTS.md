@@ -8,7 +8,7 @@
 src-tauri/src/
 ├── main.rs                  # 只调用 fly_island_lib::run()
 ├── lib.rs                   # 只有 mod 声明和 run()：插件、setup、托盘、collect_commands!（汇总各模块的 tauri_commands!）
-├── tray.rs                  # 托盘菜单与事件：文字跟随岛屿语言（命令 set_tray_language），显示 / 隐藏合成一项，按岛屿当前是否可见显示
+├── tray.rs                  # 托盘菜单与事件：文字跟随岛屿语言（命令 set_tray_language），显示 / 隐藏合成一项，下一个场景项，按岛屿当前是否可见显示
 ├── island/                  # 主窗口：命令、窗口状态、几何计算、毛玻璃、鼠标穿透、贴边动画；gpu_adapter.rs 在启动后系统首选显卡变化时重启 WebView2 GPU 进程
 │                            #   composition.rs 复用显示器检查线程，在 DWM 重启后恢复舞台透明度
 ├── agent_approval/          # 在岛上审批（B6 第 2 期）：127.0.0.1 上的审批端点（标准库 TcpListener，挂起时能发现 Agent 断开）、按会话排队、等待上限、agent-approval.json
@@ -43,6 +43,8 @@ src-tauri/src/
 ├── settings_window/         # 设置窗口：按需创建与显示（mod.rs）；sizing.rs 按屏幕缩放窗口尺寸，剪贴板窗口共用
 ├── clipboard_window/        # 剪贴板历史独立窗口：按需创建、显示、关闭与位置记忆
 ├── legacy_migration/        # 改名前安装的一次性迁移（数据目录、自启、凭据、日志名、Hook 文本），在 tauri::Builder 前运行；唯一允许出现旧产品名的 Rust 模块
+├── scenario_hotkey.rs       # 可选的「下一个场景」全局快捷键：消息窗口注册、校验与注销，触发时向主窗口发 scenario-next 事件
+├── quick_action_hotkey.rs   # 可选的快捷动作全局快捷键：按动作 id 列表动态注册 / 注销，触发时向主窗口发 quick-action-shortcut 事件
 ├── memory_monitor/          # 只读系统监控：snapshot.rs（内存 + 进程 Top 8）、monitor.rs（按请求读取 CPU/网存/磁盘并保存相邻样本）、samples.rs（纯差值计算）
 ├── messenger_activation.rs
 ├── notification_diagnostics.rs

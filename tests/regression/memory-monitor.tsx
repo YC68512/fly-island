@@ -27,7 +27,12 @@ const snapshot = {
   sampledAt: Date.now(),
 };
 let currentMemory = memory;
-const summary = () => ({ cpuPercent: 30, memory: currentMemory, sampledAt: Date.now() });
+const summary = () => ({
+  cpuPercent: 30,
+  memory: currentMemory,
+  network: { downloadBytesPerSec: 1048576, uploadBytesPerSec: 2048 },
+  sampledAt: Date.now(),
+});
 let snapshots = 0;
 let summaries = 0;
 let taskManagers = 0;
@@ -79,7 +84,7 @@ try {
 
   const beforeInterval = snapshots;
   const trigger = document.querySelector<HTMLButtonElement>(`button[aria-label="${t.interval}"]`)!;
-  await act(async () => trigger.click());
+  await act(async () => { trigger.scrollIntoView({ block: "center" }); trigger.click(); });
   await click('li[data-value="10000"]');
   await settle();
   const savedInterval = JSON.parse(localStorage.getItem(MEMORY_MONITOR_KEY) ?? "{}");
@@ -92,6 +97,14 @@ try {
   await act(async () => buttonNamed(t.refresh)!.click());
   await settle(30);
   check(snapshots > beforeRefresh, "手动刷新重新读取");
+
+  const slotButton = document.querySelector<HTMLButtonElement>(`button[aria-label="${t.slotCpu}"]`)!;
+  await act(async () => { slotButton.scrollIntoView({ block: "center" }); slotButton.click(); });
+  await click('li[data-value="network"]');
+  await settle();
+  const savedSlots = JSON.parse(localStorage.getItem(MEMORY_MONITOR_KEY) ?? "{}");
+  check(savedSlots.slotMetrics?.memory === "memory" && savedSlots.slotMetrics?.cpu === "network",
+    "岛上槽位可选择显示内容并保存");
 
   await act(async () => buttonNamed(t.openTaskManager)!.click());
   check(taskManagers === 1, "打开任务管理器按钮调用原生命令");
@@ -160,6 +173,16 @@ try {
   check(cpuOpened === 1, "点击收起岛 CPU 读数打开系统监控");
   await act(async () => cpuRoot.unmount());
   check(summaries >= 1, "收起岛读数通过监控摘要命令读取");
+
+  const networkRoot = createRoot(collapsed);
+  await act(async () => {
+    networkRoot.render(<I18nProvider><CollapsedCpuButton active metric="network" onOpen={() => { cpuOpened += 1; }} /></I18nProvider>);
+  });
+  await settle(30);
+  const networkButton = collapsed.querySelector<HTMLButtonElement>(".island__cpu-button");
+  check(networkButton?.textContent?.includes("↓1.0 MB/s") && networkButton.getAttribute("aria-label") === t.networkSlotLabel("1.0 MB/s"),
+    "监控位切换为网速后显示下载速率");
+  await act(async () => networkRoot.unmount());
 
   const alertRoot = createRoot(collapsed);
   await act(async () => {

@@ -155,8 +155,8 @@ export function IslandCollapsedBar({
   const t = useTranslation();
   const offWork = useWorkCountdownSettings();
   const nativePlugins = useNativePlugins(), monitorSettings = useMemoryMonitorSettings();
-  const memoryEnabled = nativePlugins.memory && monitorSettings.collect.memory;
-  const cpuEnabled = nativePlugins.memory && monitorSettings.collect.cpu;
+  const memoryEnabled = nativePlugins.memory && monitorSettings.collect[monitorSettings.slotMetrics.memory];
+  const cpuEnabled = nativePlugins.memory && monitorSettings.collect[monitorSettings.slotMetrics.cpu];
   const clockWeather = useClockWeather();
   const centeredClock = useCenteredClock();
   const centeredClockVisible = centeredClock.installed && collapsedLayout.includes("centeredClock")
@@ -361,8 +361,8 @@ export function IslandCollapsedBar({
         {agentSessionCount}
       </button>
     ),
-    memory: memoryEnabled && collapsedLayout.includes("memory") && <CollapsedMemoryButton active={!isExpanded && !isTucked} drag={drag} wasDragged={() => didDragRef.current} onOpen={() => openSettingsWindow("plugin:memory")} />,
-    cpu: cpuEnabled && collapsedLayout.includes("cpu") && <CollapsedCpuButton active={!isExpanded && !isTucked} drag={drag} wasDragged={() => didDragRef.current} onOpen={() => openSettingsWindow("plugin:memory")} />,
+    memory: memoryEnabled && collapsedLayout.includes("memory") && <CollapsedMemoryButton metric={monitorSettings.slotMetrics.memory} active={!isExpanded && !isTucked} drag={drag} wasDragged={() => didDragRef.current} onOpen={() => openSettingsWindow("plugin:memory")} />,
+    cpu: cpuEnabled && collapsedLayout.includes("cpu") && <CollapsedCpuButton metric={monitorSettings.slotMetrics.cpu} active={!isExpanded && !isTucked} drag={drag} wasDragged={() => didDragRef.current} onOpen={() => openSettingsWindow("plugin:memory")} />,
   };
 
   const textIndex = collapsedOrder.indexOf("text");

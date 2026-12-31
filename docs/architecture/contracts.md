@@ -34,7 +34,19 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 
 收起岛排列新增 `centeredClock` 和 `offWorkCountdown`。旧布局缺少时，把居中时钟加在文字位后，下班倒计时加在末尾。两项均可保存到 `collapsedHidden`，插件安装、启用及页面入口独立保存。
 
-系统监控（2026-12-31，原内存监控）：`fly-island-settings.collapsedLayout` 新增 slot `cpu`，完整默认顺序末尾为 `…offWorkCountdown,memory,cpu`；读取旧数组时缺少的位追加到末尾。`collapsedHidden` 可隐藏该位；`memory` / `cpu` 插件未安装、停用或对应采集关闭时不成项、位置保留。显示时分别以内存、CPU 使用率百分比展示，点击打开 `plugin:memory` 页。新增只读命令 `get_system_snapshot(request)`（request 为 `{ cpu, memory, network, disk, processes }`，只读取为 true 的项；返回 `{ cpuPercent, memory, network, disks, processes, sampledAt }`，其中 `network` 为 `{ downloadBytesPerSec, uploadBytesPerSec } | null`，首次 CPU / 网速为 null）和 `get_monitor_summary(request)`（request 为 `{ cpu, memory }`；返回 `{ cpuPercent, memory, sampledAt }`）。后端只在收到请求时读取（CPU / 网速为相邻样本差值，间隔小于 500 ms 复用上次速率），不新增后台线程、事件或凭据。内存过高提示为本地前端规则：已用内存连续两次 10 秒采样 ≥ 90% 时在收起岛显示约 10 秒（悬停停留，点击打开 `plugin:memory`），< 85% 重置连续计数，30 分钟内最多提示一次；不写入消息页未读。`get_memory_snapshot` 与 `open_task_manager` 保留原有契约；`fly-island-memory` 字段扩展见上表。
+系统监控（2026-12-31，原内存监控）：`fly-island-settings.collapsedLayout` 新增 slot `cpu`，完整默认顺序末尾为 `…offWorkCountdown,memory,cpu`；读取旧数组时缺少的位追加到末尾。`collapsedHidden` 可隐藏该位；`memory` / `cpu` 槽位在插件未安装、停用或所选指标的 `collect` 关闭时不成项、位置保留。`fly-island-memory.slotMetrics` 决定两个槽位分别显示 `cpu`、`memory` 或 `network`（默认 `memory` 位显示内存、`cpu` 位显示 CPU）；网速位显示下载速率（`↓1.0 MB/s`，首次读数显示 `↓—`）。点击槽位打开 `plugin:memory` 页。新增只读命令 `get_system_snapshot(request)`（request 为 `{ cpu, memory, network, disk, processes }`，只读取为 true 的项；返回 `{ cpuPercent, memory, network, disks, processes, sampledAt }`，其中 `network` 为 `{ downloadBytesPerSec, uploadBytesPerSec } | null`，首次 CPU / 网速为 null）和 `get_monitor_summary(request)`（request 为 `{ cpu, memory, network }`，`network` 可缺省为 false；返回 `{ cpuPercent, memory, network, sampledAt }`）。后端只在收到请求时读取（CPU / 网速为相邻样本差值，间隔小于 500 ms 复用上次速率），不新增后台线程、事件或凭据。内存过高提示为本地前端规则：已用内存连续两次 10 秒采样 ≥ 90% 时在收起岛显示约 10 秒（悬停停留，点击打开 `plugin:memory`），< 85% 重置连续计数，30 分钟内最多提示一次；不写入消息页未读。`get_memory_snapshot` 与 `open_task_manager` 保留原有契约；`fly-island-memory` 字段扩展见上表。
+
+## 场景配置（2026-12-31）
+
+- 新 localStorage key `fly-island-scenarios` 保存场景列表、当前场景与可选的「下一个场景」全局快捷键；字段格式见上表。场景只保存设置、快捷键与插件启用状态等偏好，不包含消息、待办、剪贴板内容、凭据或插件安装包。- 新增命令 `set_scenario_shortcut(shortcut)`（空字符串注销，否则校验并注册；返回标准化标签）；新增事件 `scenario-next`（全局快捷键在 `scenario_hotkey.rs` 的消息窗口触发，发往主窗口）与 `tray-next-scenario`（托盘「下一个场景」项触发，发往主窗口）。主窗口收到任一事件后切换到列表中的下一个场景（无当前场景时从第一个开始；无场景时不动作）。
+- 托盘菜单新增一项 `next-scenario`，文字随界面语言变化：下一个场景 / Next scenario / Siguiente escenario / 次のシーン / 다음 시나리오。新设置页类别 `scenarios`（设置侧栏基础组，`SettingsFocusSection` 可请求该页）；`fly-island-settings` 字段不变。
+- 应用场景（设置页、搜索窗口或主窗口/托盘/快捷键）会以合并方式写入 `fly-island-settings`（快照缺少的字段保留当前值）、写入快照记录的额外偏好 key 并更新 `activeId`；不修改消息、待办、剪贴板等个人数据。
+
+## 快捷键总表与快捷动作（2026-12-31）
+
+- 新 localStorage key `fly-island-quick-actions` 保存用户自定义快捷动作数组（最多 20 个，字段见上表）：`kind` 为 `open-path`（文件、文件夹或网址）、`open-page`（岛内页面 id：`todo` / `music` / `clipboard` / `messages` / `agents` / `translation` / `shelf`）、`open-settings`（设置类别）或 `scenario`（场景 id）；`shortcut` 默认空，不保存脚本或凭据。
+- 新增命令 `set_quick_action_shortcuts(items)`，`items` 为 `[{ id, shortcut }]`；空快捷键忽略，其余用与其它全局快捷键相同的校验规则注册，失败时恢复上一组注册并返回错误。新增事件 `quick-action-shortcut`（`quick_action_hotkey.rs` 的消息窗口触发，载荷为动作 id，发往主窗口）；新增事件 `quick-action-open-page`（载荷 `{ page }`）和 `quick-action-open-settings`（载荷 `{ category }`，搜索窗口等非主窗口用于请主窗口打开页面/设置页）。主窗口收到 `quick-action-shortcut` 后按当前动作表执行对应动作；搜索面板的「快捷操作」组直接执行动作或发出上述事件。
+- 新设置页类别 `shortcuts`（设置侧栏基础组，位于场景与外观之间）：集中展示并编辑剪贴板、翻译、音乐、搜索、场景快捷键和快捷动作；截图、录屏、窗口置顶快捷键只读展示，仍在其各自插件页编辑；Agent 审批快捷键固定只读展示。`fly-island-settings` 字段不变。
 
 ## 窗口与搜索入口（2026-12-31）
 
@@ -117,7 +129,9 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 | `fly-island-weather-cache`（`{ latitude, longitude, temperature, code, observedAt, fetchedAt }`；temperature 为摄氏数值，code 为 WMO 整数，时间均为 Unix 毫秒；只显示坐标匹配且观测/获取均未超过三小时的数据） | `features/weather/storage.ts` |
 | `fly-island-weather-forecast`（`{ latitude, longitude, fetchedAt, forecast: { current, hourly, daily, utcOffsetSeconds } }`：15 天预报缓存；`fetchedAt` 为 Unix 毫秒，`hourly` 最多 48 条，`daily` 最多 15 天，日期与时刻均为城市本地 ISO 字符串，降雨提醒使用返回的 UTC 偏移；只读取坐标匹配且字段齐全的数据） | `features/weather/storage.ts` |
 | `fly-island-centered-clock`（`{ showTime, showDate, showSeconds, showWeekday, hourCycle, dateFirst, dateFormat }`；格式值容错归一化，默认显示 24 小时制时间；停用或卸载时保留） | `features/centered-clock/storage.ts` |
-| `fly-island-memory`（`{ intervalMs, collect, show, alertEnabled }`：系统监控自动刷新间隔 2000 / 5000 / 10000 毫秒之一（缺失或非法按 5000）；`collect` / `show` 为 `cpu`、`memory`、`network`、`disk`、`processes` 五个布尔值（缺失或非布尔按开）；`alertEnabled` 布尔（缺失按开）；停用或卸载保留偏好） | `features/memory-monitor/storage.ts` |
+| `fly-island-memory`（`{ intervalMs, collect, show, slotMetrics, alertEnabled }`：系统监控自动刷新间隔 2000 / 5000 / 10000 毫秒之一（缺失或非法按 5000）；`collect` / `show` 为 `cpu`、`memory`、`network`、`disk`、`processes` 五个布尔值（缺失或非布尔按开）；`slotMetrics` 为 `{ memory, cpu }`，每项取 `cpu` / `memory` / `network`，默认 `{ memory: "memory", cpu: "cpu" }`（非法或缺失按默认）；`alertEnabled` 布尔（缺失按开）；停用或卸载保留偏好） | `features/memory-monitor/storage.ts` |
+| `fly-island-scenarios`（`{ scenarioShortcut, activeId, scenarios: [{ id, name, settings, extras }] }`：最多 8 个场景，名称 1–20 字符；`scenarioShortcut` 默认空；`activeId` 为当前场景 id 或 null；`settings` 为保存时的 `fly-island-settings` 对象；`extras` 仅保存 `fly-island-memory`、`fly-island-native-plugins`、`fly-island-native-plugins-disabled`、`fly-island-translation-settings`、`fly-island-music-shortcuts`、`fly-island-screenshot-settings`、`fly-island-window-topmost` 的原始字符串） | `features/scenarios/storage.ts` |
+| `fly-island-quick-actions`（数组，最多 20 项；每项 `{ id, name, kind, target, shortcut }`：名称 1–20 字符；`kind` 为 `open-path` / `open-page` / `open-settings` / `scenario`；`target` 为路径/网址、岛内页面 id、设置类别或场景 id；`shortcut` 默认空；不保存脚本、凭据或个人数据） | `features/quick-actions/storage.ts` |
 | `fly-island-wechat-message-preview-enabled`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
 | `fly-island-wechat-hide-minimized-taskbar`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
 | `fly-island-translation-settings` 的 `direction` 字段和 `translate_text` 命令参数接受 `原文语言/目标语言`（如 `fr/ja`、`auto/zh-TW`），并保留旧 `auto` 与固定方向值 | `features/translation/storage.ts` |

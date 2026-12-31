@@ -48,6 +48,11 @@ export type MemoryMonitorText = {
   notAvailable: string;
   metricUnavailable: string;
   cpuSlotLabel: (percent: number) => string;
+  networkSlotLabel: (rate: string) => string;
+  slotsTitle: string;
+  slotsHint: string;
+  slotMemory: string;
+  slotCpu: string;
   alertText: (percent: number) => string;
   alertLabel: (used: string, total: string, percent: number) => string;
 };
@@ -101,6 +106,11 @@ export const zhCN: MemoryMonitorText = {
   notAvailable: "—",
   metricUnavailable: "暂不可读",
   cpuSlotLabel: (percent) => `CPU 使用率 ${percent}%`,
+  networkSlotLabel: (rate) => `网速 下载 ${rate}`,
+  slotsTitle: "岛上槽位",
+  slotsHint: "选择收起岛两个监控位各自显示的内容。对应项目的「采集」关闭时该位暂不显示，位置仍保留；可在「外观 → 岛上的排列」拖动或隐藏。",
+  slotMemory: "监控位 1",
+  slotCpu: "监控位 2",
   alertText: (percent) => `内存占用过高 · ${percent}%`,
   alertLabel: (used, total, percent) => `内存占用过高：已用 ${used}，共 ${total}（${percent}%）。点击打开系统监控`,
 };
@@ -154,6 +164,11 @@ export const en: MemoryMonitorText = {
   notAvailable: "—",
   metricUnavailable: "Not available",
   cpuSlotLabel: (percent) => `CPU usage ${percent}%`,
+  networkSlotLabel: (rate) => `Network download ${rate}`,
+  slotsTitle: "Island slots",
+  slotsHint: "Choose what each of the two collapsed-island monitor slots shows. A slot hides while that metric's Collect switch is off but keeps its layout place; drag or hide the slots under Appearance → Island arrangement.",
+  slotMemory: "Monitor slot 1",
+  slotCpu: "Monitor slot 2",
   alertText: (percent) => `High memory · ${percent}%`,
   alertLabel: (used, total, percent) => `High memory usage: ${used} used of ${total} (${percent}%). Press to open System Monitor`,
 };

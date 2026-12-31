@@ -18,7 +18,8 @@ const SEARCH_WINDOW_OPENED_EVENT: &str = "search-window-opened";
 const WINDOW_LABEL: &str = "search";
 const MAIN_WINDOW_LABEL: &str = "main";
 const WINDOW_WIDTH: f64 = 540.0;
-const WINDOW_HEIGHT: f64 = 420.0;
+/// The compact window: one search field plus the hint line. The frontend grows it with results.
+const INITIAL_HEIGHT: f64 = 128.0;
 /// Logical distance from the top of the island's stage window to just below its collapsed bar
 /// (stage padding 24 + collapsed height 38 + a small gap).
 const SEARCH_TOP_OFFSET: f64 = 72.0;
@@ -55,13 +56,11 @@ fn place(window: &WebviewWindow, app: &AppHandle) -> Result<(), String> {
         .ok_or_else(|| "No monitor is available for search.".to_string())?;
     let scale = monitor.scale_factor();
     let work = monitor.work_area();
-    let logical_height = ((work.size.height as f64 / scale) - SEARCH_TOP_OFFSET - 24.0)
-        .clamp(220.0, WINDOW_HEIGHT);
-    window
-        .set_size(Size::Logical(LogicalSize::new(WINDOW_WIDTH, logical_height)))
-        .map_err(|error| error.to_string())?;
+    let height = (INITIAL_HEIGHT * scale).round() as i32;
     let width = (WINDOW_WIDTH * scale).round() as i32;
-    let height = (logical_height * scale).round() as i32;
+    window
+        .set_size(Size::Logical(LogicalSize::new(WINDOW_WIDTH, INITIAL_HEIGHT)))
+        .map_err(|error| error.to_string())?;
     let island_bounds = island
         .as_ref()
         .and_then(|window| window.outer_position().ok().zip(window.outer_size().ok()));

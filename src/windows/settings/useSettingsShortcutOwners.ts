@@ -9,6 +9,8 @@ import { collectShortcutOwners } from "./shortcutConflicts";
 import { useNativePlugins } from "../../features/plugins/native";
 import { useWindowTopmostPreferences } from "../../features/window-topmost/preferences";
 import { useScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
+import { useScenarioData } from "../../features/scenarios/useScenarioData";
+import { useQuickActions } from "../../features/quick-actions/useQuickActions";
 
 /** Each shortcut page supplies the live settings it already uses; labels stay in this window layer. */
 export function useSettingsShortcutOwners(settings: IslandSettings, clipboard: ClipboardHistorySettings, translation: TranslationSettings, music: MusicShortcuts) {
@@ -18,6 +20,8 @@ export function useSettingsShortcutOwners(settings: IslandSettings, clipboard: C
   const nativePlugins = useNativePlugins();
   const screenshotEnabled = nativePlugins.screenshot;
   const topmost = useWindowTopmostPreferences();
+  const scenarioData = useScenarioData();
+  const quickActions = useQuickActions();
   const owners = collectShortcutOwners({
     clipboard: { id: "clipboard", label: t.settings.clipboard.shortcut, shortcut: clipboard.shortcut, enabled: clipboard.enabled && clipboard.shortcutEnabled },
     translation: { id: "translation", label: t.settings.shortcuts.openTranslation, shortcut: translation.shortcut, enabled: settings.translationEnabled && translation.shortcutEnabled },
@@ -31,5 +35,9 @@ export function useSettingsShortcutOwners(settings: IslandSettings, clipboard: C
   }
   if (nativePlugins["window-topmost"] && topmost.shortcut) owners.push({ id: "window-topmost", label: t.settings.plugins.market.items["window-topmost"].name, shortcut: topmost.shortcut });
   if (settings.searchShortcut) owners.push({ id: "search", label: t.search.shortcutLabel, shortcut: settings.searchShortcut });
+  if (scenarioData.data.scenarioShortcut) owners.push({ id: "scenario", label: t.scenarios.shortcutLabel, shortcut: scenarioData.data.scenarioShortcut });
+  for (const action of quickActions.actions) {
+    if (action.shortcut) owners.push({ id: `quick-action:${action.id}`, label: action.name, shortcut: action.shortcut });
+  }
   return owners;
 }

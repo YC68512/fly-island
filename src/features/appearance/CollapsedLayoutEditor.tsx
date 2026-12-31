@@ -73,9 +73,9 @@ export function CollapsedLayoutEditor({
     () => [...(agentStatusEnabled ? [] : ["agents" as const]), ...(installed.clockWeather ? [] : CLOCK_WEATHER_SLOTS),
       ...(installed.battery ? [] : ["battery" as const]),
       ...(installed.centeredClock ? [] : ["centeredClock" as const]), ...(installed.offWorkCountdown ? [] : ["offWorkCountdown" as const]),
-      ...(installed.memory && monitor.collect.memory ? [] : ["memory" as const]),
-      ...(installed.memory && monitor.collect.cpu ? [] : ["cpu" as const])],
-    [agentStatusEnabled, installed, monitor.collect.cpu, monitor.collect.memory],
+      ...(installed.memory && monitor.collect[monitor.slotMetrics.memory] ? [] : ["memory" as const]),
+      ...(installed.memory && monitor.collect[monitor.slotMetrics.cpu] ? [] : ["cpu" as const])],
+    [agentStatusEnabled, installed, monitor.collect, monitor.slotMetrics],
   );
   const arrangement = useMemo<SlotArrangement>(() => ({
     shown: visibleCollapsedSlots(settings.collapsedLayout, settings.collapsedHidden).filter((slot) => !absent.includes(slot)),
@@ -91,7 +91,7 @@ export function CollapsedLayoutEditor({
   const on = { ...slotsOn(settings), clock: enabled.clockWeather && clockWeather.settings.showClock && (!centeredClockActive || hidden.includes("centeredClock")),
     weather: enabled.clockWeather && clockWeather.settings.showWeather && clockWeather.settings.location !== null,
     battery: enabled.battery, centeredClock: centeredClockActive, offWorkCountdown: enabled.offWorkCountdown && offWork.settings.showCountdown,
-    memory: enabled.memory && monitor.collect.memory, cpu: enabled.memory && monitor.collect.cpu };
+    memory: enabled.memory && monitor.collect[monitor.slotMetrics.memory], cpu: enabled.memory && monitor.collect[monitor.slotMetrics.cpu] };
   const isDefault = settings.collapsedLayout.join() === COLLAPSED_SLOTS.join() && settings.collapsedHidden.length === 0;
 
   // A slot moved with the keys between the island and the box is a new button: keep it focused.

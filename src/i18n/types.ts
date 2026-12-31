@@ -18,6 +18,8 @@ import type { ExternalStorageText } from "./sections/externalStorage";
 import type { EyeCareText } from "./sections/eyeCare";
 import type { MemoryMonitorText } from "./sections/memoryMonitor";
 import type { SearchText } from "./sections/search";
+import type { ScenarioText } from "./sections/scenarios";
+import type { QuickActionsText } from "./sections/quickActions";
 import type { OffWorkCountdownText } from "./sections/offWorkCountdown";
 import type { ForecastText } from "./sections/forecast";
 import type { PluginPanelText } from "./sections/pluginPanel";
@@ -68,6 +70,10 @@ export type Translations = {
   memoryMonitor: MemoryMonitorText;
   /** The search panel and the search entry's settings rows. */
   search: SearchText;
+  /** Saved scenarios and their settings page. */
+  scenarios: ScenarioText;
+  /** User-defined quick actions shown in search and on optional shortcuts. */
+  quickActions: QuickActionsText;
   /** The off-work countdown plugin's panel, collapsed readout and settings. */
   offWorkCountdown: OffWorkCountdownText;
 

@@ -2,6 +2,8 @@ import { ko as screenshotScroll } from "../sections/screenshotScroll.ts";
 import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
 import { ko as searchText } from "../sections/search.ts";
+import { ko as scenarioText } from "../sections/scenarios.ts";
+import { ko as quickActionsText } from "../sections/quickActions.ts";
 import type { Translations } from "../types";
 
 const ko: Translations = {
@@ -1006,10 +1008,17 @@ const ko: Translations = {
     notAvailable: "—",
     metricUnavailable: "읽을 수 없음",
     cpuSlotLabel: (percent) => `CPU 사용률 ${percent}%`,
+    networkSlotLabel: (rate) => `네트워크 다운로드 ${rate}`,
+    slotsTitle: "섬 슬롯",
+    slotsHint: "접힌 섬의 모니터 슬롯 두 개에 표시할 내용을 선택합니다. 해당 항목의 「수집」이 꺼져 있는 동안 슬롯이 숨겨지지만 배치 위치는 유지됩니다. 「외관 → 섬 배치」에서 드래그하거나 숨길 수 있습니다.",
+    slotMemory: "모니터 슬롯 1",
+    slotCpu: "모니터 슬롯 2",
     alertText: (percent) => `메모리 과다 · ${percent}%`,
     alertLabel: (used, total, percent) => `메모리 과다: ${used} 사용 / 총 ${total} (${percent}%). 클릭하여 시스템 모니터 열기`,
   },
   search: searchText,
+  scenarios: scenarioText,
+  quickActions: quickActionsText,
   offWorkCountdown: {
     title: "조금만 참아, 퇴근해",
     collapsed: "퇴근 후",
@@ -1360,6 +1369,7 @@ const ko: Translations = {
         agents: "AI Agent",
       },
       general: "일반",
+      scenarios: "시나리오",
       appearance: "외관",
       shortcuts: "단축키",
       messages: "메시지",
@@ -1957,8 +1967,8 @@ const ko: Translations = {
             battery: "노트북 배터리",
             centeredClock: "중앙 시계",
             offWorkCountdown: "퇴근 카운트다운",
-            cpu: "CPU",
-            memory: "시스템 모니터",
+            cpu: "모니터 슬롯 2",
+            memory: "모니터 슬롯 1",
           },
           textSample: "샘플 작업",
           moveLabel: (name) => `"${name}" 이동: 드래그하거나 왼쪽 및 오른쪽 화살표 키를 누릅니다. 아래쪽 화살표를 누르면 섬 밖으로 나옵니다.`,

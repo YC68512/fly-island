@@ -63,7 +63,7 @@
         "title": "fly-island",
         "url": "index.html?window=search",
         "width": 540,
-        "height": 420,
+        "height": 128,
         "decorations": false,
         "transparent": true,
         "resizable": false,

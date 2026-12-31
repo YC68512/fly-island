@@ -2,6 +2,8 @@ import { ja as screenshotScroll } from "../sections/screenshotScroll.ts";
 import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
 import { ja as searchText } from "../sections/search.ts";
+import { ja as scenarioText } from "../sections/scenarios.ts";
+import { ja as quickActionsText } from "../sections/quickActions.ts";
 import type { Translations } from "../types";
 
 const ja: Translations = {
@@ -1006,10 +1008,17 @@ const ja: Translations = {
     notAvailable: "—",
     metricUnavailable: "取得できません",
     cpuSlotLabel: (percent) => `CPU 使用率 ${percent}%`,
+    networkSlotLabel: (rate) => `ネットワーク受信 ${rate}`,
+    slotsTitle: "島のスロット",
+    slotsHint: "展開していない島の 2 つの監視スロットに表示する内容を選びます。その項目の「収集」がオフの間はスロットが隠れますが、配置位置は保持されます。「外観 → 島の配置」でドラッグまたは非表示にできます。",
+    slotMemory: "監視スロット 1",
+    slotCpu: "監視スロット 2",
     alertText: (percent) => `メモリ過多 · ${percent}%`,
     alertLabel: (used, total, percent) => `メモリ過多：使用 ${used}、合計 ${total}（${percent}%）。クリックでシステムモニターを開く`,
   },
   search: searchText,
+  scenarios: scenarioText,
+  quickActions: quickActionsText,
   offWorkCountdown: {
     title: "ちょっと待ってください、仕事はお休みしてください",
     collapsed: "勤務はお休みです",
@@ -1360,6 +1369,7 @@ const ja: Translations = {
         agents: "AI Agent",
       },
       general: "一般",
+      scenarios: "シーン",
       appearance: "外観",
       shortcuts: "ショートカット",
       messages: "メッセージ",
@@ -1957,8 +1967,8 @@ const ja: Translations = {
             battery: "ノートPCバッテリー",
             centeredClock: "中央時計",
             offWorkCountdown: "退勤までのカウントダウン",
-            cpu: "CPU",
-            memory: "システムモニター",
+            cpu: "監視スロット 2",
+            memory: "監視スロット 1",
           },
           textSample: "サンプルタスク",
           moveLabel: (name) => `「${name}」を移動: ドラッグするか、左右の矢印キーを押します。下矢印を押すと島から外れます`,

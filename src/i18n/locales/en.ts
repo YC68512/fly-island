@@ -19,6 +19,8 @@ import * as fileShelf from "../sections/fileShelf.ts";
 import * as eyeCare from "../sections/eyeCare.ts";
 import * as memoryMonitor from "../sections/memoryMonitor.ts";
 import * as search from "../sections/search.ts";
+import * as scenarios from "../sections/scenarios.ts";
+import * as quickActions from "../sections/quickActions.ts";
 import * as offWorkCountdown from "../sections/offWorkCountdown.ts";
 import * as forecast from "../sections/forecast.ts";
 import * as pluginPanel from "../sections/pluginPanel.ts";
@@ -60,6 +62,8 @@ const en: Translations = {
   externalStorage: externalStorage.en,
   memoryMonitor: memoryMonitor.en,
   search: search.en,
+  scenarios: scenarios.en,
+  quickActions: quickActions.en,
   offWorkCountdown: offWorkCountdown.en,
 
   screenshot: screenshot.en,

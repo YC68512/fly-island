@@ -1,5 +1,5 @@
 import {
-  BatteryMedium, ClipboardList, Clock3, CloudSun, Info, Languages, ListTodo, MessageCircle,
+  BatteryMedium, ClipboardList, Clock3, CloudSun, Info, Keyboard, Languages, Layers, ListTodo, MessageCircle,
   MessagesSquare, Music, Palette, Puzzle, ScanLine, SlidersHorizontal, type LucideIcon,
 } from "lucide-react";
 import { NotebookBatteryIcon } from "../../features/battery/NotebookBatteryIcon";
@@ -12,6 +12,8 @@ import type { SettingsCategory, StaticSettingsCategory } from "./categories";
  */
 export const LEGACY_SIDEBAR_ICONS: Readonly<Record<StaticSettingsCategory, LucideIcon>> = {
   general: SlidersHorizontal,
+  scenarios: Layers,
+  shortcuts: Keyboard,
   appearance: Palette,
   todos: ListTodo,
   music: Music,

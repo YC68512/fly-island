@@ -19,6 +19,8 @@ import { WindowTopmostSettingsPage } from "./WindowTopmostSettingsPage";
 import { ScreenshotPluginSettings } from "./ScreenshotPluginSettings";
 import { OffWorkCountdownSettingsPage } from "./OffWorkCountdownSettingsPage";
 import { MemoryMonitorSettings } from "../../features/memory-monitor/MemoryMonitorSettings";
+import { ScenarioSettingsPage } from "../../features/scenarios/ScenarioSettingsPage";
+import { ShortcutsSettingsPage } from "./ShortcutsSettingsPage";
 import { ExternalStorageSettingsGroup } from "../../features/external-storage";
 import { BatterySettings } from "../../features/battery/BatterySettings";
 import { isPluginSettingsFocus, SETTINGS_FOCUS_STORAGE_KEY, takeFocusRequest } from "./storage";
@@ -137,6 +139,17 @@ export function SettingsPanel({
           <AppearanceSettingsPage settings={settings} onSettingsChange={setSettings} standalone={standalone} onPreview={onPreview} liveBarState={liveBarState}
             messagesOn={qqNotifications.snapshot.enabled || wechatReminders.snapshot.enabled} />
         )}
+        {entry === "scenarios" && (
+          <ScenarioSettingsPage
+            settings={settings}
+            onSettingsChange={(next) => {
+              setSettings(next);
+              const preview = appearancePreviewMode(settings, next);
+              if (preview) onPreview(preview);
+            }}
+          />
+        )}
+        {entry === "shortcuts" && <ShortcutsSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {entry === "todos" && (
           <TodosSettingsPage
             settings={settings}
