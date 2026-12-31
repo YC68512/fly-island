@@ -30,6 +30,16 @@
   font: inherit;
 }
 
+.search-window [data-tauri-drag-region] {
+  cursor: grab;
+  user-select: none;
+}
+
+.search-window__input {
+  cursor: text;
+  user-select: text;
+}
+
 .search-window button {
   cursor: pointer;
 }

@@ -57,6 +57,9 @@ try {
   const input = document.querySelector<HTMLInputElement>(".search-window__input")!;
   check(Boolean(input), "搜索窗口有输入框");
   check(text().includes("输入关键词开始搜索"), "空输入时显示提示");
+  check(document.querySelector(".search-window__field")?.hasAttribute("data-tauri-drag-region")
+    && document.querySelector(".search-window__hint")?.hasAttribute("data-tauri-drag-region"),
+  "搜索条区域和提示行可拖动窗口");
 
   const type = async (value: string) => {
     await act(async () => {

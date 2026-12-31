@@ -304,9 +304,9 @@ export function SearchWindow() {
 
   return (
     <div className="search-stage">
-      <div className="search-window" role="dialog" aria-label={t.search.title} ref={cardRef}>
-        <div className="search-window__field">
-          <SearchIcon className="search-window__mark" size={17} strokeWidth={1.8} absoluteStrokeWidth aria-hidden="true" />
+      <div className="search-window" role="dialog" aria-label={t.search.title} ref={cardRef} data-tauri-drag-region>
+        <div className="search-window__field" data-tauri-drag-region>
+          <SearchIcon className="search-window__mark" size={17} strokeWidth={1.8} absoluteStrokeWidth aria-hidden="true" data-tauri-drag-region />
           <input
             ref={inputRef}
             className="search-window__input"
@@ -334,14 +334,14 @@ export function SearchWindow() {
         {appsError && needle && <p className="search-window__note">{appsError}</p>}
 
         {!needle ? (
-          <p className="search-window__hint">{t.search.emptyHint}</p>
+          <p className="search-window__hint" data-tauri-drag-region>{t.search.emptyHint}</p>
         ) : flat.length === 0 ? (
-          <p className="search-window__empty">{t.search.noResults}</p>
+          <p className="search-window__empty" data-tauri-drag-region>{t.search.noResults}</p>
         ) : (
-          <div id="search-results" className="search-window__results" role="listbox" aria-label={t.search.title}>
+          <div id="search-results" className="search-window__results" role="listbox" aria-label={t.search.title} data-tauri-drag-region>
             {groups.map((group) => (
               <section key={group.key} className="search-window__group">
-                <h2 className="search-window__group-title">{group.label}</h2>
+                <h2 className="search-window__group-title" data-tauri-drag-region>{group.label}</h2>
                 <ul className="search-window__list">
                   {group.items.map((item) => {
                     const index = flat.indexOf(item);
