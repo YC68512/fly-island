@@ -55,3 +55,8 @@ export function onSearchWindowFocusChanged(handler: (focused: boolean) => void) 
 export function resizeSearchWindow(height: number) {
   return getCurrentWindow().setSize(new LogicalSize(540, height));
 }
+
+/** Moves the search window while the pointer is held on a non-interactive part of the card. */
+export function dragSearchWindow() {
+  return getCurrentWindow().startDragging();
+}

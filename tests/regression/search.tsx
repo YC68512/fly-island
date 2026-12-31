@@ -57,9 +57,15 @@ try {
   const input = document.querySelector<HTMLInputElement>(".search-window__input")!;
   check(Boolean(input), "搜索窗口有输入框");
   check(text().includes("输入关键词开始搜索"), "空输入时显示提示");
-  check(document.querySelector(".search-window__field")?.hasAttribute("data-tauri-drag-region")
-    && document.querySelector(".search-window__hint")?.hasAttribute("data-tauri-drag-region"),
-  "搜索条区域和提示行可拖动窗口");
+  const dragCalls = () => calls.filter((call) => call.command.includes("start_dragging")).length;
+  const dragBeforeHint = dragCalls();
+  await act(async () => {
+    document.querySelector(".search-window__hint")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+  });
+  check(dragCalls() > dragBeforeHint, "提示行按下可拖动窗口");
+  const dragBeforeInput = dragCalls();
+  await act(async () => { input.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 })); });
+  check(dragCalls() === dragBeforeInput, "输入框按下不触发拖动");
 
   const type = async (value: string) => {
     await act(async () => {

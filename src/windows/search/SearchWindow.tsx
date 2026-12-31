@@ -12,6 +12,7 @@ import { loadTodos } from "../../features/todos/storage";
 import { copyClipboardItem, getClipboardHistory, type ClipboardHistoryItem } from "../../features/clipboard/api";
 import {
   copySearchText,
+  dragSearchWindow,
   hideSearchWindow,
   listStartMenuApps,
   listenSearchWindowOpened,
@@ -282,6 +283,15 @@ export function SearchWindow() {
     void item.run().catch(() => setError(t.search.openFailed));
   };
 
+  /** Drag from anywhere on the card except inputs, buttons and clickable result rows. */
+  const beginWindowDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const target = event.target as Element;
+    if (target.closest("input, button, textarea, a, .search-window__row")) return;
+    event.preventDefault();
+    void dragSearchWindow().catch(() => undefined);
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || composing.current) return;
     if (event.key === "Escape") {
@@ -304,9 +314,9 @@ export function SearchWindow() {
 
   return (
     <div className="search-stage">
-      <div className="search-window" role="dialog" aria-label={t.search.title} ref={cardRef} data-tauri-drag-region>
-        <div className="search-window__field" data-tauri-drag-region>
-          <SearchIcon className="search-window__mark" size={17} strokeWidth={1.8} absoluteStrokeWidth aria-hidden="true" data-tauri-drag-region />
+      <div className="search-window" role="dialog" aria-label={t.search.title} ref={cardRef} onPointerDown={beginWindowDrag}>
+        <div className="search-window__field">
+          <SearchIcon className="search-window__mark" size={17} strokeWidth={1.8} absoluteStrokeWidth aria-hidden="true" />
           <input
             ref={inputRef}
             className="search-window__input"
@@ -334,14 +344,14 @@ export function SearchWindow() {
         {appsError && needle && <p className="search-window__note">{appsError}</p>}
 
         {!needle ? (
-          <p className="search-window__hint" data-tauri-drag-region>{t.search.emptyHint}</p>
+          <p className="search-window__hint">{t.search.emptyHint}</p>
         ) : flat.length === 0 ? (
-          <p className="search-window__empty" data-tauri-drag-region>{t.search.noResults}</p>
+          <p className="search-window__empty">{t.search.noResults}</p>
         ) : (
-          <div id="search-results" className="search-window__results" role="listbox" aria-label={t.search.title} data-tauri-drag-region>
+          <div id="search-results" className="search-window__results" role="listbox" aria-label={t.search.title}>
             {groups.map((group) => (
               <section key={group.key} className="search-window__group">
-                <h2 className="search-window__group-title" data-tauri-drag-region>{group.label}</h2>
+                <h2 className="search-window__group-title">{group.label}</h2>
                 <ul className="search-window__list">
                   {group.items.map((item) => {
                     const index = flat.indexOf(item);
