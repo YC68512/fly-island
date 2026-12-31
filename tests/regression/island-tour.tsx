@@ -364,7 +364,7 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
       });
     }
     const savedLayout = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").collapsedLayout as string[] | undefined;
-    check(savedLayout?.filter((slot) => slot !== "centeredClock" && slot !== "offWorkCountdown").join() === "music,pulse,todoIcon,text,mail,shelf,agents,clock,weather,battery" && collapsedBarOrder().replace("island__todo-icon,", "").startsWith("music-wave-button,island__agent-light,island__text-slot"),
+    check(savedLayout?.filter((slot) => slot !== "centeredClock" && slot !== "offWorkCountdown" && slot !== "memory").join() === "music,pulse,todoIcon,text,mail,shelf,agents,clock,weather,battery" && collapsedBarOrder().replace("island__todo-icon,", "").startsWith("music-wave-button,island__agent-light,island__text-slot"),
       `岛上的排列：音乐波形移到文字左边，收起的岛也跟着变（${collapsedBarOrder()}）`);
     await click(".settings-sidebar__item[data-category='general']");
     const lockSwitch = () => [...document.querySelectorAll<HTMLElement>(".settings-row")]

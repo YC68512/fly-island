@@ -978,6 +978,7 @@ const ja: Translations = {
     openTaskManagerHint: "すべてのプロセスと詳細を表示します。",
     openTaskManagerFailed: "タスク マネージャーを開けませんでした",
     readOnlyNote: "読み取り専用モニターです。メモリを消去・解放したり、プロセスを変更したりしません。メモリを解放する場合はタスク マネージャーを使用してください。",
+    slotLabel: (percent) => `メモリ使用率 ${percent}%`,
   },
   offWorkCountdown: {
     title: "ちょっと待ってください、仕事はお休みしてください",
@@ -1926,6 +1927,7 @@ const ja: Translations = {
             battery: "ノートPCバッテリー",
             centeredClock: "中央時計",
             offWorkCountdown: "退勤までのカウントダウン",
+            memory: "メモリ監視",
           },
           textSample: "サンプルタスク",
           moveLabel: (name) => `「${name}」を移動: ドラッグするか、左右の矢印キーを押します。下矢印を押すと島から外れます`,

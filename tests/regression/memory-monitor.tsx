@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { I18nProvider, LOCALE_STORAGE_KEY, TRANSLATIONS } from "../../src/i18n";
 import { MemoryMonitorSettings } from "../../src/features/memory-monitor/MemoryMonitorSettings";
+import { CollapsedMemoryButton } from "../../src/features/memory-monitor/CollapsedMemoryButton";
 import { MEMORY_MONITOR_KEY } from "../../src/features/memory-monitor/storage";
 
 Object.assign(globalThis, { isTauri: true, IS_REACT_ACT_ENVIRONMENT: true });
@@ -73,6 +74,20 @@ try {
 
   await act(async () => buttonNamed(t.openTaskManager)!.click());
   check(taskManagers === 1, "打开任务管理器按钮调用原生命令");
+
+  const collapsed = document.createElement("div");
+  document.body.append(collapsed);
+  const collapsedRoot = createRoot(collapsed);
+  let opened = 0;
+  await act(async () => {
+    collapsedRoot.render(<I18nProvider><CollapsedMemoryButton active onOpen={() => { opened += 1; }} /></I18nProvider>);
+  });
+  await settle(30);
+  const readout = collapsed.querySelector<HTMLButtonElement>(".island__memory-button");
+  check(readout?.textContent?.includes("50%") && readout.getAttribute("aria-label") === t.slotLabel(50),
+    "收起岛显示内存使用率百分比");
+  await act(async () => readout!.click());
+  check(opened === 1, "点击收起岛内存读数打开内存监控");
   document.documentElement.dataset.testResult = "passed";
 } catch (error) {
   results.textContent += `FAIL ${String(error)}\n`;

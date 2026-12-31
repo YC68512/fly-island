@@ -34,6 +34,8 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 
 收起岛排列新增 `centeredClock` 和 `offWorkCountdown`。旧布局缺少时，把居中时钟加在文字位后，下班倒计时加在末尾。两项均可保存到 `collapsedHidden`，插件安装、启用及页面入口独立保存。
 
+内存监控（2026-12-31）：`fly-island-settings.collapsedLayout` 新增 slot `memory`，完整默认顺序末尾为 `…battery,offWorkCountdown,memory`；读取旧数组时缺少的位追加到末尾。`collapsedHidden` 可隐藏该位。`memory` 插件未安装或停用时不成项、位置保留；显示时以内存使用率百分比展示，点击打开设置的 `plugin:memory` 页。沿用 `fly-island-memory` 设置 key，无新增存储 key、命令或事件。
+
 `fly-island-settings.messagePreviewSeconds` 为岛上通知停留时长，3–30 的整数秒，默认 5；旧记录缺失或非法值回退到 5。
 
 图标栏入口显示（2026-12-08）：同一 `fly-island-settings` 保存 `translationShowInBar`（新安装 false / 旧配置缺字段 true）、`fileShelfBarMode`（`always` / `whenFiles`，新安装 whenFiles / 旧配置缺字段 always）、`batteryHideWhenFullInBar`（新安装 true / 旧配置缺字段 false）和 `weatherShowInBar`（新安装 false / 旧配置缺字段 true）。已有合法值原样保留，随配置导出、恢复。电池原 `batteryHideWhenFull` 仍独立控制收起态读数，不改变旧值；天气原 `showWeather` 仍控制整个天气功能。

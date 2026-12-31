@@ -20,6 +20,8 @@ export type MemoryMonitorText = {
   openTaskManagerHint: string;
   openTaskManagerFailed: string;
   readOnlyNote: string;
+  /** The collapsed island's short readout's accessible name. */
+  slotLabel: (percent: number) => string;
 };
 
 export const zhCN: MemoryMonitorText = {
@@ -44,6 +46,7 @@ export const zhCN: MemoryMonitorText = {
   openTaskManagerHint: "查看全部进程和更多详情。",
   openTaskManagerFailed: "打开任务管理器失败",
   readOnlyNote: "只读监控：不会清理或释放内存，也不会修改任何进程。需要释放内存时请使用任务管理器。",
+  slotLabel: (percent) => `内存使用率 ${percent}%`,
 };
 
 export const en: MemoryMonitorText = {
@@ -68,4 +71,5 @@ export const en: MemoryMonitorText = {
   openTaskManagerHint: "See all processes and more detail.",
   openTaskManagerFailed: "Could not open Task Manager",
   readOnlyNote: "Read-only monitor: it does not clear or free memory and changes nothing in any process. Use Task Manager when you want to free memory.",
+  slotLabel: (percent) => `Memory usage ${percent}%`,
 };

@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { AudioLines, Inbox, Mail } from "lucide-react";
+import { AudioLines, Inbox, Mail, MemoryStick } from "lucide-react";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton";
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
@@ -36,6 +36,7 @@ function slotsOn(settings: IslandSettings): Record<CollapsedSlot, boolean> {
     music: settings.musicEnabled,
     agents: true, clock: false, weather: false,
     battery: true, centeredClock: false, offWorkCountdown: false,
+    memory: false,
   };
 }
 
@@ -68,7 +69,8 @@ export function CollapsedLayoutEditor({
   const absent = useMemo<readonly CollapsedSlot[]>(
     () => [...(agentStatusEnabled ? [] : ["agents" as const]), ...(installed.clockWeather ? [] : CLOCK_WEATHER_SLOTS),
       ...(installed.battery ? [] : ["battery" as const]),
-      ...(installed.centeredClock ? [] : ["centeredClock" as const]), ...(installed.offWorkCountdown ? [] : ["offWorkCountdown" as const])],
+      ...(installed.centeredClock ? [] : ["centeredClock" as const]), ...(installed.offWorkCountdown ? [] : ["offWorkCountdown" as const]),
+      ...(installed.memory ? [] : ["memory" as const])],
     [agentStatusEnabled, installed],
   );
   const arrangement = useMemo<SlotArrangement>(() => ({
@@ -84,7 +86,8 @@ export function CollapsedLayoutEditor({
   const { shown, hidden } = drag.current;
   const on = { ...slotsOn(settings), clock: enabled.clockWeather && clockWeather.settings.showClock && (!centeredClockActive || hidden.includes("centeredClock")),
     weather: enabled.clockWeather && clockWeather.settings.showWeather && clockWeather.settings.location !== null,
-    battery: enabled.battery, centeredClock: centeredClockActive, offWorkCountdown: enabled.offWorkCountdown && offWork.settings.showCountdown };
+    battery: enabled.battery, centeredClock: centeredClockActive, offWorkCountdown: enabled.offWorkCountdown && offWork.settings.showCountdown,
+    memory: enabled.memory };
   const isDefault = settings.collapsedLayout.join() === COLLAPSED_SLOTS.join() && settings.collapsedHidden.length === 0;
 
   // A slot moved with the keys between the island and the box is a new button: keep it focused.
@@ -128,6 +131,7 @@ export function CollapsedLayoutEditor({
     battery: <BatteryReadout level={BATTERY_SAMPLE} value="72%" readoutStyle={settings.batteryReadoutStyle} />,
     centeredClock: "12:34",
     offWorkCountdown: "01:23:45",
+    memory: <><MemoryStick size={13} strokeWidth={1.6} absoluteStrokeWidth />54%</>,
   };
   const slotClass = (slot: CollapsedSlot) => [
     "collapsed-layout__slot",

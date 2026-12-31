@@ -978,6 +978,7 @@ const ko: Translations = {
     openTaskManagerHint: "모든 프로세스와 자세한 정보를 봅니다.",
     openTaskManagerFailed: "작업 관리자를 열 수 없습니다",
     readOnlyNote: "읽기 전용 모니터: 메모리를 지우거나 해제하지 않으며 어떤 프로세스도 변경하지 않습니다. 메모리를 해제하려면 작업 관리자를 사용하세요.",
+    slotLabel: (percent) => `메모리 사용률 ${percent}%`,
   },
   offWorkCountdown: {
     title: "조금만 참아, 퇴근해",
@@ -1926,6 +1927,7 @@ const ko: Translations = {
             battery: "노트북 배터리",
             centeredClock: "중앙 시계",
             offWorkCountdown: "퇴근 카운트다운",
+            memory: "메모리 모니터",
           },
           textSample: "샘플 작업",
           moveLabel: (name) => `"${name}" 이동: 드래그하거나 왼쪽 및 오른쪽 화살표 키를 누릅니다. 아래쪽 화살표를 누르면 섬 밖으로 나옵니다.`,

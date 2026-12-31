@@ -30,6 +30,9 @@ import type { WeChatRemindersController } from "../../features/messages/wechat/W
 import type { TelegramNotificationsController } from "../../features/messages/telegram/useTelegramNotifications";
 import { CollapsedClock, CollapsedWeatherButton, RainAlertPopup, useClockWeather, useCurrentWeather, type RainAlert } from "../../features/weather";
 import { CollapsedCenteredClock, useCenteredClock } from "../../features/centered-clock";
+import { CollapsedMemoryButton } from "../../features/memory-monitor/CollapsedMemoryButton";
+import { useNativePlugins } from "../../features/plugins";
+import { openSettingsWindow } from "../settings/api";
 import { useTranslation } from "../../i18n";
 import { TodoCountdown } from "../../features/todos/TodoCountdown";
 import { CollapsedCountdown, useWorkCountdownSettings } from "../../features/off-work-countdown";
@@ -148,6 +151,7 @@ export function IslandCollapsedBar({
 }: IslandCollapsedBarProps) {
   const t = useTranslation();
   const offWork = useWorkCountdownSettings();
+  const memoryEnabled = useNativePlugins().memory;
   const clockWeather = useClockWeather();
   const centeredClock = useCenteredClock();
   const centeredClockVisible = centeredClock.installed && collapsedLayout.includes("centeredClock")
@@ -350,6 +354,14 @@ export function IslandCollapsedBar({
       >
         {agentSessionCount}
       </button>
+    ),
+    memory: memoryEnabled && collapsedLayout.includes("memory") && (
+      <CollapsedMemoryButton
+        active={!isExpanded && !isTucked}
+        drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }}
+        wasDragged={() => didDragRef.current}
+        onOpen={() => openSettingsWindow("plugin:memory")}
+      />
     ),
   };
 

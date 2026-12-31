@@ -978,6 +978,7 @@ const es: Translations = {
     openTaskManagerHint: "Ver todos los procesos y más detalles.",
     openTaskManagerFailed: "No se pudo abrir el Administrador de tareas",
     readOnlyNote: "Monitor de solo lectura: no borra ni libera memoria y no modifica ningún proceso. Usa el Administrador de tareas cuando quieras liberar memoria.",
+    slotLabel: (percent) => `Uso de memoria ${percent}%`,
   },
   offWorkCountdown: {
     title: "Aguanta ahí, fuera del trabajo",
@@ -1926,6 +1927,7 @@ const es: Translations = {
             battery: "Batería del portátil",
             centeredClock: "Reloj centrado",
             offWorkCountdown: "Cuenta atrás de la jornada",
+            memory: "Monitor de memoria",
           },
           textSample: "Tarea de muestra",
           moveLabel: (name) => `Mover "${name}": arrastre o presione las teclas de flecha izquierda y derecha; la flecha hacia abajo lo saca de la isla`,

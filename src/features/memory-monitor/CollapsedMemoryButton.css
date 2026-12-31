@@ -1,0 +1,23 @@
+/* The collapsed island's memory readout: a memory icon and the used percentage. */
+.island__memory-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.island__memory-button:focus-visible {
+  outline: 2px solid var(--color-focus-ring-soft);
+  border-radius: var(--corner-sm);
+}
+
+.island__memory-value {
+  white-space: nowrap;
+}

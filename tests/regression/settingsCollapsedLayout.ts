@@ -120,4 +120,10 @@ export async function checkCollapsedLayout(check: (condition: unknown, message: 
   check(hiddenOrder() === "offWorkCountdown" && saved().collapsedHidden?.includes("offWorkCountdown"),
     "Dragging the countdown to the hidden box saves only its layout visibility");
   await act(async () => { setNativePluginInstalled("offWorkCountdown", false); setNativePluginInstalled("centeredClock", false); });
+  await act(async () => { setNativePluginInstalled("memory", true); });
+  check(order().endsWith(",memory"), "已安装的内存监控进入岛上的排列");
+  await drag("memory", centre(box()));
+  check(hiddenOrder() === "memory" && saved().collapsedHidden?.includes("memory"),
+    "内存监控也可拖出岛上并保存隐藏状态");
+  await act(async () => { setNativePluginInstalled("memory", false); });
 }
