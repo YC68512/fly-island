@@ -16,6 +16,7 @@ import type { FileShelfText } from "./sections/fileShelf";
 import type { DeviceBatteryText } from "./sections/deviceBattery";
 import type { ExternalStorageText } from "./sections/externalStorage";
 import type { EyeCareText } from "./sections/eyeCare";
+import type { MemoryMonitorText } from "./sections/memoryMonitor";
 import type { OffWorkCountdownText } from "./sections/offWorkCountdown";
 import type { ForecastText } from "./sections/forecast";
 import type { PluginPanelText } from "./sections/pluginPanel";
@@ -62,6 +63,8 @@ export type Translations = {
   /** The weather page: now, what to wear and the next two weeks. */
   forecast: ForecastText;
   externalStorage: ExternalStorageText;
+  /** The built-in memory monitor's read-only page. */
+  memoryMonitor: MemoryMonitorText;
   /** The off-work countdown plugin's panel, collapsed readout and settings. */
   offWorkCountdown: OffWorkCountdownText;
 

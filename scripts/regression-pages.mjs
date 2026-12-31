@@ -143,6 +143,7 @@ export const PAGES = [
   "plugins-placement.html?test=1&features=enabled",
   "zcode-api-key-settings.html",
   "zcode-api-key-settings.html?lang=en",
+  "memory-monitor.html",
   "plugin-panel.html?features=enabled",
   "device-battery.html",
   "device-battery.html?lang=en&theme=light",

@@ -20,6 +20,7 @@ mod release_flags;
 mod messenger_activation;
 mod notification_diagnostics;
 mod mail;
+mod memory_monitor;
 mod qq_notifications;
 mod notification_capture;
 mod telegram_notifications;
@@ -185,6 +186,7 @@ pub fn run() {
             ; weather
             ; screenshot
             ; holidays
+            ; memory_monitor
             ; notification_capture
             ; window_topmost
         ))

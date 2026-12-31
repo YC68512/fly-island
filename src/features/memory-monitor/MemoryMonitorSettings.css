@@ -1,0 +1,33 @@
+.memory-monitor__meter {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: var(--color-white-a10);
+  border-radius: var(--radius-pill);
+}
+
+.memory-monitor__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: inherit;
+  transition: width 0.2s ease;
+}
+
+.memory-monitor__value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.memory-monitor__error {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--color-error-text);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-monitor__fill {
+    transition: none;
+  }
+}
