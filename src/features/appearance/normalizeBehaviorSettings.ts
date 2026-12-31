@@ -90,6 +90,8 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     collapsedLayout: normalizeCollapsedLayout(settings?.collapsedLayout),
     collapsedHidden: normalizeCollapsedHidden(settings?.collapsedHidden),
     ...normalizePageBarSettings(settings),
+    searchShortcut: typeof settings?.searchShortcut === "string" ? settings.searchShortcut.trim() : DEFAULT_SETTINGS.searchShortcut,
+    searchBarVisible: settings?.searchBarVisible !== false,
     translationShowInBar: settings?.translationShowInBar !== false,
     fileShelfBarMode: oneOf(["always", "whenFiles"] as const, settings?.fileShelfBarMode, DEFAULT_SETTINGS.fileShelfBarMode),
     batteryHideWhenFullInBar: settings?.batteryHideWhenFullInBar === true,

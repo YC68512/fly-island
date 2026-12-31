@@ -64,7 +64,7 @@ function Fixture() {
       pageBar={{ bar: order, drawer: [], hasDrawer: false, onReorder: changeOrder, onMove: () => {} }}
       pageButtonStyle={style} showTitle={false} isDetached={false} agentVisualState="idle"
       agentStatusLabel="Agent" qqNotificationCount={2} wechatPending={false} officePending={null} onPageChange={changePage} onCollapse={() => changeExpanded(false)}
-      onOpenSettings={() => {}} onOpenMessages={() => changePage("qq")} onOpenTranslator={() => changePage("translation")} onResetPosition={() => {}}
+      onOpenSettings={() => {}} onOpenMessages={() => changePage("qq")} onOpenTranslator={() => changePage("translation")} searchBarVisible={false} onOpenSearch={() => {}} onResetPosition={() => {}}
       minimizesToTray={false} onMinimize={() => {}} />
     {page === "todo" && visibleTodo && <div className="todo-item"><span /><span>检测到新版本</span><UpdateTodoAction /></div>}
   </>;

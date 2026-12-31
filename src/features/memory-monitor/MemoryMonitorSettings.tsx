@@ -1,65 +1,115 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton";
 import { SettingsRow } from "../../components/settings/SettingsRow";
 import { SettingsSelect } from "../../components/settings/SettingsSelect";
+import { SettingsSwitch } from "../../components/settings/SettingsSwitch";
+import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { useTranslation } from "../../i18n";
-import { openTaskManager, type MemorySnapshot } from "./api";
-import { formatMemoryBytes, memoryShare } from "./format";
+import { openTaskManager } from "./api";
+import { SystemMetrics } from "./SystemMetrics";
 import {
   loadMemoryMonitorSettings,
   MEMORY_INTERVALS,
+  MONITOR_FEATURES,
   normalizeMemoryMonitorSettings,
   saveMemoryMonitorSettings,
   type MemoryInterval,
-  type MemoryMonitorSettings as MemorySettings,
+  type MemoryMonitorSettings as MonitorSettings,
+  type MonitorFeature,
 } from "./storage";
-import { useMemorySnapshot } from "./useMemorySnapshot";
+import { useSystemSnapshot } from "./useSystemSnapshot";
 import "./MemoryMonitorSettings.css";
 
-function percentOf(snapshot: MemorySnapshot, bytes: number) {
-  return memoryShare(bytes, snapshot.totalBytes);
+function FeatureRow({ title, collect, show, onCollect, onShow }: {
+  title: string;
+  collect: boolean;
+  show: boolean;
+  onCollect: (checked: boolean) => void;
+  onShow: (checked: boolean) => void;
+}) {
+  const t = useTranslation().memoryMonitor;
+  const collectId = useId();
+  const showId = useId();
+  return (
+    <SettingsRow
+      title={title}
+      control={
+        <div className="memory-monitor__switches">
+          <span className="memory-monitor__toggle">
+            <label htmlFor={collectId}>{t.collect}</label>
+            <SettingsSwitch id={collectId} size="small" checked={collect} onChange={onCollect} />
+          </span>
+          <span className={`memory-monitor__toggle${collect ? "" : " memory-monitor__toggle--off"}`}>
+            <label htmlFor={showId}>{t.show}</label>
+            <SettingsSwitch id={showId} size="small" checked={show} disabled={!collect} onChange={onShow} />
+          </span>
+        </div>
+      }
+    />
+  );
 }
 
 /**
- * Read-only physical memory monitor: usage totals, the processes using the most working set and
- * a way into Task Manager. It never clears or frees memory, and reads only while the page is open.
+ * Read-only System Monitor page: per-item collect / show switches, the high-memory alert and the
+ * metrics collected from Windows. Nothing frees memory, and reads only happen while the page is open.
  */
 export function MemoryMonitorSettings() {
   const t = useTranslation().memoryMonitor;
-  const [settings, setSettings] = useState<MemorySettings>(loadMemoryMonitorSettings);
+  const [settings, setSettings] = useState<MonitorSettings>(loadMemoryMonitorSettings);
   const [taskManagerError, setTaskManagerError] = useState("");
-  const { snapshot, error, loading, refresh } = useMemorySnapshot(settings.intervalMs);
+  const { snapshot, error, loading, refresh } = useSystemSnapshot(settings);
 
-  const changeInterval = (intervalMs: MemoryInterval) => {
-    const next = normalizeMemoryMonitorSettings({ intervalMs });
-    saveMemoryMonitorSettings(next);
-    setSettings(next);
+  const apply = (next: MonitorSettings) => {
+    const normalized = normalizeMemoryMonitorSettings(next);
+    saveMemoryMonitorSettings(normalized);
+    setSettings(normalized);
   };
+  const changeInterval = (intervalMs: MemoryInterval) => apply({ ...settings, intervalMs });
+  const changeCollect = (feature: MonitorFeature, value: boolean) =>
+    apply({ ...settings, collect: { ...settings.collect, [feature]: value } });
+  const changeShow = (feature: MonitorFeature, value: boolean) =>
+    apply({ ...settings, show: { ...settings.show, [feature]: value } });
   const openTaskManagerWindow = () => {
     setTaskManagerError("");
     void openTaskManager().catch(() => setTaskManagerError(t.openTaskManagerFailed));
   };
-  const usedPercent = snapshot ? Math.min(100, Math.max(0, Math.round(snapshot.usedPercent))) : 0;
+  const labels: Record<MonitorFeature, string> = {
+    cpu: t.featureCpu,
+    memory: t.featureMemory,
+    network: t.featureNetwork,
+    disk: t.featureDisk,
+    processes: t.featureProcesses,
+  };
 
   return (
     <>
-      <SettingsGroup title={t.usageTitle} footer={t.readOnlyNote}>
-        <SettingsRow
-          title={t.used}
-          description={snapshot ? t.totalHint(formatMemoryBytes(snapshot.totalBytes)) : undefined}
-          control={snapshot ? <span className="memory-monitor__value">{t.usedValue(formatMemoryBytes(snapshot.usedBytes), usedPercent)}</span> : undefined}
-        >
-          <div className="memory-monitor__meter" role="progressbar" aria-label={t.usageLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={usedPercent}>
-            <span className="memory-monitor__fill" style={{ width: `${usedPercent}%` }} />
-          </div>
-        </SettingsRow>
-        <SettingsRow
-          title={t.available}
-          control={snapshot ? <span className="memory-monitor__value">{formatMemoryBytes(snapshot.availableBytes)}</span> : undefined}
+      <SettingsGroup title={t.featuresTitle} footer={t.featuresHint}>
+        {MONITOR_FEATURES.map((feature) => (
+          <FeatureRow
+            key={feature}
+            title={labels[feature]}
+            collect={settings.collect[feature]}
+            show={settings.show[feature]}
+            onCollect={(value) => changeCollect(feature, value)}
+            onShow={(value) => changeShow(feature, value)}
+          />
+        ))}
+      </SettingsGroup>
+
+      <SettingsGroup title={t.alertTitle}>
+        <SettingsToggleRow
+          title={t.alertToggle}
+          description={settings.collect.memory ? t.alertHint : t.alertDisabledHint}
+          checked={settings.alertEnabled}
+          disabled={!settings.collect.memory}
+          onChange={(alertEnabled) => apply({ ...settings, alertEnabled })}
         />
-        {!snapshot && !error && <SettingsRow title={t.loading} />}
+      </SettingsGroup>
+
+      <SettingsGroup title={t.dataTitle} footer={t.readOnlyNote}>
         {error && <SettingsRow title={t.unavailable} description={t.unavailableHint} />}
+        {!snapshot && !error && <SettingsRow title={t.loading} />}
         <SettingsRow
           title={t.interval}
           description={t.intervalDescription(settings.intervalMs / 1000)}
@@ -76,18 +126,6 @@ export function MemoryMonitorSettings() {
           title={t.refresh}
           control={<SettingsLinkButton disabled={loading} onClick={() => void refresh()}>{loading ? t.refreshing : t.refresh}</SettingsLinkButton>}
         />
-      </SettingsGroup>
-
-      <SettingsGroup title={t.processesTitle} footer={t.processesHint}>
-        {snapshot && snapshot.processes.length > 0 ? snapshot.processes.map((process) => (
-          <SettingsRow
-            key={process.name}
-            title={process.name}
-            control={<span className="memory-monitor__value">{`${formatMemoryBytes(process.workingSetBytes)} · ${percentOf(snapshot, process.workingSetBytes)}`}</span>}
-          />
-        )) : (
-          <SettingsRow title={t.noProcesses} />
-        )}
         <SettingsRow
           title={t.openTaskManager}
           description={t.openTaskManagerHint}
@@ -95,6 +133,8 @@ export function MemoryMonitorSettings() {
         />
         {taskManagerError && <p className="memory-monitor__error" role="alert">{taskManagerError}</p>}
       </SettingsGroup>
+
+      <SystemMetrics settings={settings} snapshot={snapshot} />
     </>
   );
 }

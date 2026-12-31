@@ -1,4 +1,5 @@
 import { readString, writeJson, writeString } from "../../lib/storage.ts";
+import { settingsCategoryFor, type SettingsCategory } from "./categories.ts";
 import type { PanelPreviewMode } from "./panelPreview";
 export { parsePanelPreview } from "./panelPreview.ts";
 export type { PanelPreviewMode } from "./panelPreview";
@@ -40,8 +41,8 @@ export function saveTrayVisible(visible: boolean): boolean {
 // Main island -> settings window request to reveal a section; survives the window being created.
 export const SETTINGS_FOCUS_STORAGE_KEY = "fly-island-settings-focus";
 
-export type SettingsFocusSection = "savePath" | "translation" | "music" | "mail" | "updates" | "plugins" | "devices" | "shelf"
-  | "agents" | "agentConnect" | "agentAlerts" | "sounds" | "agentApprovals" | `plugin:${string}`;
+/** A settings page (category) or one of the older named sections still used by island links. */
+export type SettingsFocusSection = SettingsCategory | "savePath" | "mail" | "updates" | "shelf" | "agentConnect" | "agentAlerts" | "sounds" | "agentApprovals";
 
 export function isPluginSettingsFocus(value: unknown): value is `plugin:${string}` {
   return typeof value === "string" && /^plugin:[a-z][a-z0-9.-]{0,99}$/.test(value);
@@ -64,11 +65,14 @@ export function takeFocusRequest(): SettingsFocusSection | null {
       requestedAt?: unknown;
     };
 
-    return (request.section === "savePath" || request.section === "translation" || request.section === "music" || request.section === "mail" || request.section === "updates" || request.section === "plugins" || request.section === "devices" || request.section === "shelf" ||
-      request.section === "agents" || request.section === "agentConnect" || request.section === "agentAlerts" || request.section === "sounds" || request.section === "agentApprovals" || isPluginSettingsFocus(request.section)) &&
-      typeof request.requestedAt === "number" &&
-      Date.now() - request.requestedAt < FOCUS_REQUEST_MAX_AGE_MS
-      ? request.section
+    const section = request.section;
+    const valid = typeof section === "string" && (
+      section === "savePath"
+      || section === "agentConnect" || section === "agentAlerts" || section === "sounds" || section === "agentApprovals"
+      || settingsCategoryFor(section) !== null
+    );
+    return valid && typeof request.requestedAt === "number" && Date.now() - request.requestedAt < FOCUS_REQUEST_MAX_AGE_MS
+      ? section as SettingsFocusSection
       : null;
   } catch {
     return null;

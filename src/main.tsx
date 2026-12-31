@@ -19,6 +19,7 @@ import { initHolidayOverrides } from "./features/todos/calendar-marks/holidayOve
 
 const windowKind = new URLSearchParams(window.location.search).get("window");
 const TranslationWindow = React.lazy(() => import("./windows/translation/TranslationWindow").then((module) => ({ default: module.TranslationWindow })));
+const SearchWindow = React.lazy(() => import("./windows/search/SearchWindow").then((module) => ({ default: module.SearchWindow })));
 const SettingsWindow = React.lazy(() => import("./windows/settings/SettingsWindow").then((module) => ({ default: module.SettingsWindow })));
 const EyeCareWindow = React.lazy(() => import("./windows/eye-care/EyeCareWindow").then((module) => ({ default: module.EyeCareWindow })));
 const ClipboardWindow = React.lazy(() => import("./windows/clipboard/ClipboardWindow").then((module) => ({ default: module.ClipboardWindow })));
@@ -96,6 +97,8 @@ async function mountApp() {
           <EyeCareWindow />
         ) : windowKind === "translation" ? (
           <TranslationWindow />
+        ) : windowKind === "search" ? (
+          <SearchWindow />
         ) : windowKind === "settings" ? (
           <SettingsWindow />
         ) : windowKind === "clipboard" ? (

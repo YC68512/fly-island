@@ -1,3 +1,22 @@
+.memory-monitor__switches {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.memory-monitor__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.memory-monitor__toggle--off {
+  opacity: 0.55;
+}
+
 .memory-monitor__meter {
   height: 6px;
   margin-top: 8px;

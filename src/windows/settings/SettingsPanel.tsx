@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
 import { AppearanceSettingsPage } from "./AppearanceSettingsPage";
-import { DEFAULT_SETTINGS_CATEGORY, settingsGroups, type SettingsCategory } from "./categories";
+import { DEFAULT_SETTINGS_CATEGORY, settingsCategoryFor, settingsGroups, type SettingsCategory } from "./categories";
 import { GeneralSettingsPage } from "./GeneralSettingsPage";
 import { AgentSettingsPage } from "./AgentSettingsPage";
 import { ClipboardSettingsPage } from "./ClipboardSettingsPage";
@@ -193,6 +193,7 @@ export function SettingsPanel({
   // A part of the island (or the translation window) asked for one of the pages.
   const focusRequestedSection = useCallback(() => {
     const section = takeFocusRequest();
+    if (!section) return;
     if (section === "savePath") focusSavePath();
     if (section === "translation") changeCategory("translation");
     if (section === "music") changeCategory("music");
@@ -221,6 +222,12 @@ export function SettingsPanel({
         clearSearch();
         revealSetting({ category: "agents", kind: "group", title: tool.id, anchor: pluginToolAnchor(tool) });
       } else changeCategory(section);
+    }
+    // Any other settings page a link or the search panel asked for (general, appearance, todos…).
+    if (!isPluginSettingsFocus(section) && !["savePath", "translation", "music", "devices", "mail", "updates", "plugins", "agents",
+      "agentConnect", "agentAlerts", "sounds", "agentApprovals", "shelf"].includes(section)) {
+      const category = settingsCategoryFor(section);
+      if (category) changeCategory(category);
     }
   }, [changeCategory, clearSearch, focusSavePath, t.settings.categories.shelf, t.settings.agent.tools, revealSetting, placed, settings]);
 

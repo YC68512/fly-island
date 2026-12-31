@@ -5,6 +5,7 @@ import { useRef, type CSSProperties, type ReactNode, type TransitionEvent } from
 import type { AgentSession } from "../../features/agent-status/session";
 import type { BatteryAlert } from "../../features/device-battery/lowBattery";
 import type { QuotaAlert } from "../../features/agent-status/quotaAlerts";
+import type { MemoryAlert } from "../../features/memory-monitor/alert";
 import type { RainAlert } from "../../features/weather";
 import type { AgentVisualState } from "../../features/agent-status/status";
 import type { CollapsedItem, CollapsedSlot, IslandCornerShape, IslandShape, Material, PageButtonStyle, TuckStyle } from "../../features/appearance/types";
@@ -114,6 +115,7 @@ type IslandShellProps = {
   /** Claude's or Codex's usage reaching the alert level, or resetting. */
   quotaAlert?: QuotaAlert | null;
   batteryAlert?: BatteryAlert | null; rainAlert?: RainAlert | null;
+  memoryAlert?: MemoryAlert | null; onDismissMemoryAlert?: () => void;
   onOpenPage: (page: IslandPage) => void;
   onWindowDragStart: (source?: IslandDragSource) => void;
   onCollapse: () => void;
@@ -122,6 +124,8 @@ type IslandShellProps = {
   onMinimize: () => void;
   /** Null while translation is switched off, which hides its button. */
   onOpenTranslator: (() => void) | null;
+  /** The search icon at the end of the header icon bar and its opener. */
+  searchBarVisible: boolean; onOpenSearch: () => void;
   /** One line from the selection shortcut, shown on the collapsed island, or null. */
   onOpenSettings: () => void;
   /** Right click on the collapsed island: tucks it to the edge like the minus button (tuckRules.ts). */
@@ -194,7 +198,7 @@ export function IslandShell({
   agentStatusLabel,
   features,
   shelfCount,
-  quotaAlert = null, batteryAlert = null, rainAlert = null,
+  quotaAlert = null, batteryAlert = null, rainAlert = null, memoryAlert = null, onDismissMemoryAlert,
   onOpenPage,
   onWindowDragStart,
   onCollapse,
@@ -202,6 +206,7 @@ export function IslandShell({
   minimizesToTray,
   onMinimize,
   onOpenTranslator,
+  searchBarVisible, onOpenSearch,
   onOpenSettings,
   onContextTuck,
   onReveal,
@@ -217,7 +222,7 @@ export function IslandShell({
   const isLiquidGlass = material === "liquidGlass";
   const isPreparing = useIslandPreparing(isExpanded);
   const islandRef = useRef<HTMLElement>(null);
-  const wheelSwitches = !isExpanded && !isTucked && !preview && !quotaAlert && !batteryAlert && !lyricsPreview;
+  const wheelSwitches = !isExpanded && !isTucked && !preview && !quotaAlert && !batteryAlert && !memoryAlert && !lyricsPreview;
   useCollapsedWheelSwitch(islandRef, wheelSwitches ? onSwitchCollapsedItem ?? null : null);
   const tuckMorphClass = useTuckMorph(isTucked, tuckStyle);
   const contentRef = usePageFadeIn<HTMLDivElement>(page, mode);
@@ -346,6 +351,7 @@ export function IslandShell({
             showMusic={features.music}
             shelfCount={shelfCount}
             quotaAlert={quotaAlert} batteryAlert={batteryAlert} rainAlert={rainAlert}
+            memoryAlert={memoryAlert} onDismissMemoryAlert={onDismissMemoryAlert}
             agentVisualState={agentVisualState}
             onOpenPage={onOpenPage}
             onOpenMessages={onOpenMessages}
@@ -380,6 +386,7 @@ export function IslandShell({
               onOpenSettings={onOpenSettings}
               onOpenMessages={onOpenMessages}
               onOpenTranslator={onOpenTranslator}
+              searchBarVisible={searchBarVisible} onOpenSearch={onOpenSearch}
               onResetPosition={onResetPosition}
               minimizesToTray={minimizesToTray}
               onMinimize={onMinimize}

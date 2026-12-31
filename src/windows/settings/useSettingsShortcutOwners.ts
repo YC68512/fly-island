@@ -30,5 +30,6 @@ export function useSettingsShortcutOwners(settings: IslandSettings, clipboard: C
     owners.push({ id: "screenshot-recording", label: recordingText(locale).shortcut, shortcut: screenshot.recordingShortcut });
   }
   if (nativePlugins["window-topmost"] && topmost.shortcut) owners.push({ id: "window-topmost", label: t.settings.plugins.market.items["window-topmost"].name, shortcut: topmost.shortcut });
+  if (settings.searchShortcut) owners.push({ id: "search", label: t.search.shortcutLabel, shortcut: settings.searchShortcut });
   return owners;
 }

@@ -1,6 +1,7 @@
 import { ko as screenshotScroll } from "../sections/screenshotScroll.ts";
 import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
+import { ko as searchText } from "../sections/search.ts";
 import type { Translations } from "../types";
 
 const ko: Translations = {
@@ -979,7 +980,36 @@ const ko: Translations = {
     openTaskManagerFailed: "작업 관리자를 열 수 없습니다",
     readOnlyNote: "읽기 전용 모니터: 메모리를 지우거나 해제하지 않으며 어떤 프로세스도 변경하지 않습니다. 메모리를 해제하려면 작업 관리자를 사용하세요.",
     slotLabel: (percent) => `메모리 사용률 ${percent}%`,
+    featuresTitle: "모니터링 항목",
+    collect: "수집",
+    show: "표시",
+    featuresHint: "「수집」을 끄면 해당 항목을 전혀 읽지 않습니다. 「표시」를 끄면 이 페이지에서만 숨기고 계속 수집합니다(섬 표시나 메모리 과다 알림에 사용).",
+    featureCpu: "CPU",
+    featureMemory: "메모리",
+    featureNetwork: "네트워크",
+    featureDisk: "디스크",
+    featureProcesses: "프로세스 목록",
+    alertTitle: "메모리 과다 알림",
+    alertToggle: "메모리 과다 알림",
+    alertHint: "메모리 사용률이 두 번 연속 90%를 넘으면 접힌 섬에 표시합니다. 85% 아래로 내려가면 초기화되며 30분에 최대 한 번 알립니다.",
+    alertDisabledHint: "먼저 메모리 「수집」을 켜세요.",
+    dataTitle: "데이터 및 새로 고침",
+    noVisibleMetrics: "항목의 「수집」과 「표시」를 켜면 여기에 표시됩니다.",
+    noDisks: "표시할 디스크가 없습니다",
+    cpuTitle: "CPU 사용률",
+    cpuUsageLabel: "CPU 사용률",
+    networkTitle: "네트워크 속도",
+    download: "다운로드",
+    upload: "업로드",
+    disksTitle: "디스크 공간",
+    diskUsage: (free, total, percent) => `남은 공간 ${free} / 총 ${total} · ${percent}% 사용`,
+    notAvailable: "—",
+    metricUnavailable: "읽을 수 없음",
+    cpuSlotLabel: (percent) => `CPU 사용률 ${percent}%`,
+    alertText: (percent) => `메모리 과다 · ${percent}%`,
+    alertLabel: (used, total, percent) => `메모리 과다: ${used} 사용 / 총 ${total} (${percent}%). 클릭하여 시스템 모니터 열기`,
   },
+  search: searchText,
   offWorkCountdown: {
     title: "조금만 참아, 퇴근해",
     collapsed: "퇴근 후",
@@ -1544,8 +1574,8 @@ const ko: Translations = {
             description: "구성 가능한 근무일과 급여를 통해 퇴근 시간, 주말, 월급날, 섬 휴일까지의 카운트다운을 확인하세요.",
           },
           memory: {
-            name: "메모리 모니터",
-            description: "설정에서 물리 메모리 사용량과 사용량이 많은 프로세스를 확인하고 자동 새로 고침 및 작업 관리자를 열 수 있습니다.",
+            name: "시스템 모니터",
+            description: "설정에서 CPU, 메모리, 네트워크, 디스크 사용량과 사용량이 많은 프로세스를 확인하고 자동 새로 고침, 메모리 과다 알림, 작업 관리자 열기를 지원합니다.",
           },
           dingtalk: {
             name: "딩톡",
@@ -1927,7 +1957,8 @@ const ko: Translations = {
             battery: "노트북 배터리",
             centeredClock: "중앙 시계",
             offWorkCountdown: "퇴근 카운트다운",
-            memory: "메모리 모니터",
+            cpu: "CPU",
+            memory: "시스템 모니터",
           },
           textSample: "샘플 작업",
           moveLabel: (name) => `"${name}" 이동: 드래그하거나 왼쪽 및 오른쪽 화살표 키를 누릅니다. 아래쪽 화살표를 누르면 섬 밖으로 나옵니다.`,

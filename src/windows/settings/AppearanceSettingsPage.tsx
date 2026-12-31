@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
+import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { useTranslation } from "../../i18n";
 import { CollapsedDimensionRows } from "../../features/appearance/CollapsedDimensionRows";
 import { CollapsedIslandSection } from "../../features/appearance/CollapsedIslandSection";
@@ -85,6 +86,12 @@ export function AppearanceSettingsPage({
       <SettingsGroup title={text.pageBar.bar}>
         <PageButtonsRow {...rows} />
         <PageBarOrderRows {...rows} state={barState} />
+        <SettingsToggleRow
+          title={t.search.barVisible}
+          description={t.search.barVisibleHint}
+          checked={settings.searchBarVisible}
+          onChange={(searchBarVisible) => updateAppearance({ ...settings, searchBarVisible })}
+        />
       </SettingsGroup>
       <CollapsedIslandSection {...rows} />
       <SettingsGroup title={t.settings.expand.tuckTitle}>

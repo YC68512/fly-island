@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { AudioLines, Inbox, Mail, MemoryStick } from "lucide-react";
+import { AudioLines, Cpu, Inbox, Mail, MemoryStick } from "lucide-react";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton";
 import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
@@ -9,6 +9,7 @@ import { WeatherIcon, useClockWeather } from "../weather";
 import { BatteryReadout } from "../battery/BatteryReadout";
 import { useCenteredClock } from "../centered-clock";
 import { useNativePluginStates } from "../plugins";
+import { useMemoryMonitorSettings } from "../memory-monitor/useMemoryMonitorSettings";
 import { useWorkCountdownSettings } from "../off-work-countdown";
 import { TodoNotebookIcon } from "../todos/icons";
 import { placeCollapsedLayout, visibleCollapsedSlots } from "./collapsedLayout";
@@ -37,6 +38,7 @@ function slotsOn(settings: IslandSettings): Record<CollapsedSlot, boolean> {
     agents: true, clock: false, weather: false,
     battery: true, centeredClock: false, offWorkCountdown: false,
     memory: false,
+    cpu: false,
   };
 }
 
@@ -63,6 +65,7 @@ export function CollapsedLayoutEditor({
   const centeredClock = useCenteredClock();
   const centeredClockActive = centeredClock.installed && (centeredClock.settings.showTime || centeredClock.settings.showDate);
   const { installed, enabled } = useNativePluginStates();
+  const monitor = useMemoryMonitorSettings();
   const offWork = useWorkCountdownSettings();
   // Unavailable slots keep their saved places so the layout is restored when they come back.
   const { agentStatusEnabled } = settings;
@@ -70,8 +73,9 @@ export function CollapsedLayoutEditor({
     () => [...(agentStatusEnabled ? [] : ["agents" as const]), ...(installed.clockWeather ? [] : CLOCK_WEATHER_SLOTS),
       ...(installed.battery ? [] : ["battery" as const]),
       ...(installed.centeredClock ? [] : ["centeredClock" as const]), ...(installed.offWorkCountdown ? [] : ["offWorkCountdown" as const]),
-      ...(installed.memory ? [] : ["memory" as const])],
-    [agentStatusEnabled, installed],
+      ...(installed.memory && monitor.collect.memory ? [] : ["memory" as const]),
+      ...(installed.memory && monitor.collect.cpu ? [] : ["cpu" as const])],
+    [agentStatusEnabled, installed, monitor.collect.cpu, monitor.collect.memory],
   );
   const arrangement = useMemo<SlotArrangement>(() => ({
     shown: visibleCollapsedSlots(settings.collapsedLayout, settings.collapsedHidden).filter((slot) => !absent.includes(slot)),
@@ -87,7 +91,7 @@ export function CollapsedLayoutEditor({
   const on = { ...slotsOn(settings), clock: enabled.clockWeather && clockWeather.settings.showClock && (!centeredClockActive || hidden.includes("centeredClock")),
     weather: enabled.clockWeather && clockWeather.settings.showWeather && clockWeather.settings.location !== null,
     battery: enabled.battery, centeredClock: centeredClockActive, offWorkCountdown: enabled.offWorkCountdown && offWork.settings.showCountdown,
-    memory: enabled.memory };
+    memory: enabled.memory && monitor.collect.memory, cpu: enabled.memory && monitor.collect.cpu };
   const isDefault = settings.collapsedLayout.join() === COLLAPSED_SLOTS.join() && settings.collapsedHidden.length === 0;
 
   // A slot moved with the keys between the island and the box is a new button: keep it focused.
@@ -132,6 +136,7 @@ export function CollapsedLayoutEditor({
     centeredClock: "12:34",
     offWorkCountdown: "01:23:45",
     memory: <><MemoryStick size={13} strokeWidth={1.6} absoluteStrokeWidth />54%</>,
+    cpu: <><Cpu size={13} strokeWidth={1.6} absoluteStrokeWidth />23%</>,
   };
   const slotClass = (slot: CollapsedSlot) => [
     "collapsed-layout__slot",

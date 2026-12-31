@@ -44,7 +44,7 @@ pub(super) fn aggregate(entries: impl IntoIterator<Item = (String, u64)>) -> Vec
     processes
 }
 
-fn current_unix_millis() -> i64 {
+pub(super) fn current_unix_millis() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_millis() as i64)

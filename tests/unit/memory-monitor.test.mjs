@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatMemoryBytes, memoryShare } from "../../src/features/memory-monitor/format.ts";
+import { formatMemoryBytes, formatRate, memoryShare, usedPercentOf } from "../../src/features/memory-monitor/format.ts";
 import {
   DEFAULT_MEMORY_MONITOR_SETTINGS,
   loadMemoryMonitorSettings,
@@ -43,6 +43,26 @@ test("process shares are percentages of the total with one decimal", () => {
   assert.equal(memoryShare(-5, 100), "0.0%");
 });
 
+test("network rates are formatted from bytes per second and missing values stay a dash", () => {
+  assert.equal(formatRate(0), "0 B/s");
+  assert.equal(formatRate(512), "512 B/s");
+  assert.equal(formatRate(1024), "1.0 KB/s");
+  assert.equal(formatRate(1024 ** 2), "1.0 MB/s");
+  assert.equal(formatRate(1.5 * 1024 ** 3), "1.5 GB/s");
+  assert.equal(formatRate(null), "—");
+  assert.equal(formatRate(Number.NaN), "—");
+  assert.equal(formatRate(-1), "—");
+});
+
+test("disk usage percentage comes from the used share and clamps bad numbers", () => {
+  assert.equal(usedPercentOf(100, 40), 60);
+  assert.equal(usedPercentOf(100, 100), 0);
+  assert.equal(usedPercentOf(100, 0), 100);
+  assert.equal(usedPercentOf(0, 0), 0);
+  assert.equal(usedPercentOf(100, 200), 0);
+  assert.equal(usedPercentOf(100, -50), 100);
+});
+
 test("the refresh interval only accepts the offered choices and defaults to 5 seconds", () => {
   assert.equal(normalizeMemoryMonitorSettings(undefined).intervalMs, 5000);
   assert.equal(normalizeMemoryMonitorSettings({ intervalMs: 2000 }).intervalMs, 2000);
@@ -52,10 +72,35 @@ test("the refresh interval only accepts the offered choices and defaults to 5 se
   assert.equal(normalizeMemoryMonitorSettings({ intervalMs: "5000" }).intervalMs, DEFAULT_MEMORY_MONITOR_SETTINGS.intervalMs);
 });
 
-test("the chosen interval round-trips through storage and corrupt data falls back", (t) => {
+test("collection, display and alert switches default on and read saved booleans only", () => {
+  const defaults = normalizeMemoryMonitorSettings(undefined);
+  assert.deepEqual(defaults.collect, { cpu: true, memory: true, network: true, disk: true, processes: true });
+  assert.deepEqual(defaults.show, { cpu: true, memory: true, network: true, disk: true, processes: true });
+  assert.equal(defaults.alertEnabled, true);
+
+  // Old payloads with only an interval keep every new switch on.
+  const old = normalizeMemoryMonitorSettings({ intervalMs: 2000 });
+  assert.deepEqual(old.collect, defaults.collect);
+  assert.deepEqual(old.show, defaults.show);
+  assert.equal(old.alertEnabled, true);
+
+  const partial = normalizeMemoryMonitorSettings({
+    collect: { cpu: false, memory: "no", processes: false },
+    show: { disk: false },
+    alertEnabled: false,
+  });
+  assert.deepEqual(partial.collect, { cpu: false, memory: true, network: true, disk: true, processes: false });
+  assert.deepEqual(partial.show, { cpu: true, memory: true, network: true, disk: false, processes: true });
+  assert.equal(partial.alertEnabled, false);
+});
+
+test("the chosen settings round-trip through storage and corrupt data falls back", (t) => {
   const values = mockStorage(t, [[MEMORY_MONITOR_KEY, "{broken"]]);
-  assert.equal(loadMemoryMonitorSettings().intervalMs, 5000);
-  assert.equal(saveMemoryMonitorSettings({ intervalMs: 10000 }), true);
-  assert.equal(values.get(MEMORY_MONITOR_KEY), '{"intervalMs":10000}');
-  assert.equal(loadMemoryMonitorSettings().intervalMs, 10000);
+  assert.deepEqual(loadMemoryMonitorSettings(), DEFAULT_MEMORY_MONITOR_SETTINGS);
+  assert.equal(saveMemoryMonitorSettings({ ...DEFAULT_MEMORY_MONITOR_SETTINGS, intervalMs: 10000 }), true);
+  const saved = loadMemoryMonitorSettings();
+  assert.equal(saved.intervalMs, 10000);
+  assert.deepEqual(saved.collect, DEFAULT_MEMORY_MONITOR_SETTINGS.collect);
+  assert.equal(saved.alertEnabled, true);
+  assert.equal(values.has(MEMORY_MONITOR_KEY), true);
 });

@@ -1,24 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getMemorySnapshot, type MemorySnapshot } from "./api";
+import { getSystemSnapshot, type SystemSnapshot } from "./api";
+import type { MemoryMonitorSettings } from "./storage";
+
+function requestFor(settings: MemoryMonitorSettings) {
+  const { collect } = settings;
+  return {
+    cpu: collect.cpu,
+    memory: collect.memory,
+    network: collect.network,
+    disk: collect.disk,
+    processes: collect.processes,
+  };
+}
 
 /**
- * Keeps a memory snapshot fresh while the page is open and the window is visible. Nothing is
- * polled while hidden or after the page unmounts; a manual refresh can be asked for at any time.
+ * Keeps a system snapshot fresh while the page is open and the window is visible. Only the
+ * metrics whose collection is on are requested; nothing is polled while hidden or unmounted.
  */
-export function useMemorySnapshot(intervalMs: number) {
-  const [snapshot, setSnapshot] = useState<MemorySnapshot | null>(null);
+export function useSystemSnapshot(settings: MemoryMonitorSettings) {
+  const [snapshot, setSnapshot] = useState<SystemSnapshot | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const generation = useRef(0);
-  const pending = useRef(false);
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  });
 
   const refresh = useCallback(async () => {
-    if (pending.current) return;
-    pending.current = true;
     const version = generation.current;
     setLoading(true);
     try {
-      const next = await getMemorySnapshot();
+      const next = await getSystemSnapshot(requestFor(settingsRef.current));
       if (version === generation.current) {
         setSnapshot(next);
         setError("");
@@ -26,11 +39,11 @@ export function useMemorySnapshot(intervalMs: number) {
     } catch (failure) {
       if (version === generation.current) setError(String(failure));
     } finally {
-      pending.current = false;
       if (version === generation.current) setLoading(false);
     }
   }, []);
 
+  const { intervalMs, collect } = settings;
   useEffect(() => {
     const version = ++generation.current;
     void refresh();
@@ -46,7 +59,7 @@ export function useMemorySnapshot(intervalMs: number) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [intervalMs, refresh]);
+  }, [intervalMs, collect.cpu, collect.memory, collect.network, collect.disk, collect.processes, refresh]);
 
   return { snapshot, error, loading, refresh };
 }

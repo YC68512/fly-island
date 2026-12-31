@@ -34,7 +34,14 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 
 收起岛排列新增 `centeredClock` 和 `offWorkCountdown`。旧布局缺少时，把居中时钟加在文字位后，下班倒计时加在末尾。两项均可保存到 `collapsedHidden`，插件安装、启用及页面入口独立保存。
 
-内存监控（2026-12-31）：`fly-island-settings.collapsedLayout` 新增 slot `memory`，完整默认顺序末尾为 `…battery,offWorkCountdown,memory`；读取旧数组时缺少的位追加到末尾。`collapsedHidden` 可隐藏该位。`memory` 插件未安装或停用时不成项、位置保留；显示时以内存使用率百分比展示，点击打开设置的 `plugin:memory` 页。沿用 `fly-island-memory` 设置 key，无新增存储 key、命令或事件。
+系统监控（2026-12-31，原内存监控）：`fly-island-settings.collapsedLayout` 新增 slot `cpu`，完整默认顺序末尾为 `…offWorkCountdown,memory,cpu`；读取旧数组时缺少的位追加到末尾。`collapsedHidden` 可隐藏该位；`memory` / `cpu` 插件未安装、停用或对应采集关闭时不成项、位置保留。显示时分别以内存、CPU 使用率百分比展示，点击打开 `plugin:memory` 页。新增只读命令 `get_system_snapshot(request)`（request 为 `{ cpu, memory, network, disk, processes }`，只读取为 true 的项；返回 `{ cpuPercent, memory, network, disks, processes, sampledAt }`，其中 `network` 为 `{ downloadBytesPerSec, uploadBytesPerSec } | null`，首次 CPU / 网速为 null）和 `get_monitor_summary(request)`（request 为 `{ cpu, memory }`；返回 `{ cpuPercent, memory, sampledAt }`）。后端只在收到请求时读取（CPU / 网速为相邻样本差值，间隔小于 500 ms 复用上次速率），不新增后台线程、事件或凭据。内存过高提示为本地前端规则：已用内存连续两次 10 秒采样 ≥ 90% 时在收起岛显示约 10 秒（悬停停留，点击打开 `plugin:memory`），< 85% 重置连续计数，30 分钟内最多提示一次；不写入消息页未读。`get_memory_snapshot` 与 `open_task_manager` 保留原有契约；`fly-island-memory` 字段扩展见上表。
+
+## 窗口与搜索入口（2026-12-31）
+
+- 新窗口 label `search`，前端 `?window=search`；按需创建、默认隐藏，按岛所在显示器顶部中央（岛下方）定位；同时加入 capability `windows` 列表。
+- 搜索图标固定在展开岛图标栏末尾、收纳盒按钮之后，不进入 `pageOrder` / `pageDrawer`、不参与拖动排序、不占 `barMaxIcons` 名额；`fly-island-settings.searchBarVisible`（布尔，默认 true）控制是否显示。
+- `fly-island-settings` 新增 `searchShortcut`（字符串，默认空，空表示不注册快捷键）；`searchBarVisible` 见上。
+- 新命令：`open_search_window()`（窗口可见时隐藏，否则显示）、`hide_search_window()`、`set_search_shortcut(shortcut)`（空字符串注销，否则校验并注册，返回标准化标签）、`list_start_menu_apps()`（返回 `[{ id, name }]`，id 为 `.lnk` 完整路径）、`open_start_menu_app(id)`（仅允许当前开始菜单枚举中的 id）、`copy_search_text(text)`。新事件：`search-window-opened`（搜索窗口显示时广播，供主窗口收起展开岛）与 `search-open-todo`（搜索窗口 → `main`，载荷 `{ id }`；主窗口打开待办页）。搜索窗口本身不保存查询或历史。
 
 `fly-island-settings.messagePreviewSeconds` 为岛上通知停留时长，3–30 的整数秒，默认 5；旧记录缺失或非法值回退到 5。
 
@@ -110,7 +117,7 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 | `fly-island-weather-cache`（`{ latitude, longitude, temperature, code, observedAt, fetchedAt }`；temperature 为摄氏数值，code 为 WMO 整数，时间均为 Unix 毫秒；只显示坐标匹配且观测/获取均未超过三小时的数据） | `features/weather/storage.ts` |
 | `fly-island-weather-forecast`（`{ latitude, longitude, fetchedAt, forecast: { current, hourly, daily, utcOffsetSeconds } }`：15 天预报缓存；`fetchedAt` 为 Unix 毫秒，`hourly` 最多 48 条，`daily` 最多 15 天，日期与时刻均为城市本地 ISO 字符串，降雨提醒使用返回的 UTC 偏移；只读取坐标匹配且字段齐全的数据） | `features/weather/storage.ts` |
 | `fly-island-centered-clock`（`{ showTime, showDate, showSeconds, showWeekday, hourCycle, dateFirst, dateFormat }`；格式值容错归一化，默认显示 24 小时制时间；停用或卸载时保留） | `features/centered-clock/storage.ts` |
-| `fly-island-memory`（`{ intervalMs }`：内存监控自动刷新间隔，2000 / 5000 / 10000 毫秒之一；缺失或非法值按 5000；停用或卸载保留偏好） | `features/memory-monitor/storage.ts` |
+| `fly-island-memory`（`{ intervalMs, collect, show, alertEnabled }`：系统监控自动刷新间隔 2000 / 5000 / 10000 毫秒之一（缺失或非法按 5000）；`collect` / `show` 为 `cpu`、`memory`、`network`、`disk`、`processes` 五个布尔值（缺失或非布尔按开）；`alertEnabled` 布尔（缺失按开）；停用或卸载保留偏好） | `features/memory-monitor/storage.ts` |
 | `fly-island-wechat-message-preview-enabled`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
 | `fly-island-wechat-hide-minimized-taskbar`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
 | `fly-island-translation-settings` 的 `direction` 字段和 `translate_text` 命令参数接受 `原文语言/目标语言`（如 `fr/ja`、`auto/zh-TW`），并保留旧 `auto` 与固定方向值 | `features/translation/storage.ts` |
@@ -215,7 +222,7 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 - `open_wechat` / `open_wechat_conversation` 失败时返回错误码 `wechat-open:not-installed`、`wechat-open:no-main-window`、`wechat-open:restore-failed`、`wechat-open:launch-failed`，由前端翻译成中英文提示；微信未运行时这两个命令会尝试启动它（会话命令随后返回 `false`）。
 - 应用数据目录的 `wechat-accessibility.json` 记录 `{ pid, started_at }`，用于重新校验进程并恢复岛屿临时开启的微信辅助功能标志。
 
-- 窗口 label：`main`、`translation`、`settings`、`clipboard`（3.1.0 新增）；前端分发参数为 `?window=translation`、`?window=settings`、`?window=clipboard`。
+- 窗口 label：`main`、`translation`、`settings`、`clipboard`（3.1.0 新增）、`search`（2026-12-31 新增）；前端分发参数为 `?window=translation`、`?window=settings`、`?window=clipboard`、`?window=search`。
 - Tauri 命令：以 `lib.rs` 中 `generate_handler!` 列表为准，命令名即 Rust 函数名。
 - 应用标识 `com.flyisland.app`，凭据服务名 `com.flyisland.app.qq-mail`、`com.flyisland.app.translation`、`com.flyisland.app.workbuddy-web`（WorkBuddy 登录 Cookie 副本，用户名 `cookies-active` 的 JSON 为 `{ bank: "Primary" | "Alternate", chunks: 1..8 }`，两组分别使用 `cookies-<0..7>` 和 `cookies-alt-<0..7>`，缺少索引时读取旧版 `cookies-<0..7>`。各段连接后为 Cookie JSON 数组，可选 `same_site` 取值 `Strict`、`Lax` 或 `None`，缺省兼容旧副本）、`com.flyisland.app.zcode-coding-plan`（用户名 `usage`，保存 Z Code Coding Plan 平台与 API Key）。
 - 注册表值：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下的 `Fly Island`。
@@ -237,7 +244,7 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 - Z Code Coding Plan API Key（2026-11-20）：新增 `get_zcode_api_key_settings()`、`save_zcode_api_key_settings(platform, api_key)` 和 `clear_zcode_api_key()`。平台取值为 `bigmodel` / `zai`；`api_key: null` 只更新平台，清除 Key 保留平台。设置与 Key 存 Windows 凭据管理器 `com.flyisland.app.zcode-coding-plan` / `usage`，返回字段 `maskedKey`（Rust `masked_key`）在没有 Key 时为 `null`，有 Key 时显示 `····` 加后四位，四位及以下只显示 `····`。Key 优先于 Z Code 桌面登录；未配置 Key 时仍走原凭据路径。设置页保存或清除后查询额度并广播 `zcode-usage-changed`，载荷为 `AgentUsage | null`，岛屿用来即时更新额度环。
 - WorkBuddy 会话（2026-11-13）：`list_agent_sessions` 的 `provider` 新增 `workbuddy`；`focus_agent_window`、`agent_sessions_in_front` 接受 `workbuddy`，既有参数和返回结构不变。`fly-island-settings` 兼容新增 `agentShowWorkbuddy`（缺失时为 true），旧数据迁移额度环时 WorkBuddy 跟随此开关。无新增命令、事件或 localStorage key。
 - 百度搭子（DuMate）会话（2026-12-08）：`list_agent_sessions` 的 `provider` 新增 `dumate`；`focus_agent_window`、`agent_sessions_in_front` 接受 `dumate`，既有参数和返回结构不变。`fly-island-settings` 兼容新增 `agentShowDumate`（缺失时为 true）。DuMate 不受 `native` 参数门控：它只读本地库、不需要用户先安装钩子，所以每次扫描都会读取。2026-12-26 起从 DuMate `todo` 表填充会话摘要既有的 `todos` 字段（无新增字段、命令、事件或 localStorage key）。
-- 内存监控插件（2026-12-27）：内置插件 id `memory`，独立设置页 `plugin:memory`，不占收起岛显示位。新增只读命令 `get_memory_snapshot()`，返回 `{ totalBytes, availableBytes, usedBytes, usedPercent, processes: [{ name, workingSetBytes }], sampledAt }`：物理内存来自 `GlobalMemoryStatusEx`，进程工作集按进程名不区分大小写合并后取前 8。`open_task_manager()` 打开 Windows 任务管理器。不清理或释放内存、不需要管理员权限、没有新增事件；本地设置 key `fly-island-memory` 见上表。本应用命令，不需要额外插件或核心权限。
+- 系统监控插件（原内存监控，内置 id `memory`，2026-12-27）：独立设置页 `plugin:memory`；收起岛 `memory` / `cpu` 两个槽位默认在布局末尾、插件未安装或对应采集关闭时不显示。保留只读命令 `get_memory_snapshot()`，返回 `{ totalBytes, availableBytes, usedBytes, usedPercent, processes: [{ name, workingSetBytes }], sampledAt }`，物理内存来自 `GlobalMemoryStatusEx`，进程工作集按进程名不区分大小写合并后取前 8。`open_task_manager()` 打开 Windows 任务管理器。2026-12-31 新增的 `get_system_snapshot`、`get_monitor_summary`、采集 / 显示开关、内存过高提示和 `cpu` 槽位见本文件前面的「系统监控」与「窗口与搜索入口」条目。不清理或释放内存、不需要管理员权限；本应用命令，不额外申请权限。
 - 岛屿设置 `fly-island-settings` 的 `gameDoNotDisturb`（布尔，默认 true）2026-11-11 重新可以设置（通用 → 岛屿 → 游戏模式）：只有明确存为 false 才关；`gameAutoTuck` 仍按默认 false 读取。字段名和类型不变，没有新 key。
 - 岛屿设置读取时忽略旧的 `ctrlWheelPages` 字段。顶栏滚轮切页由 `headerWheelPages` 独立控制。
 - `headerWheelPages` 和 `scheduledTodoReminders` 都是 `fly-island-settings` 里的可选布尔字段，缺失时关闭。待办的 `remindAt` 是可选的 Unix 毫秒时间戳，计划待办进入今日列表时随任务转移，提醒后清除。Markdown 仍保存任务、完成状态和笔记。

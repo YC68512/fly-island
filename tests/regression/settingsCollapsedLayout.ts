@@ -121,9 +121,13 @@ export async function checkCollapsedLayout(check: (condition: unknown, message: 
     "Dragging the countdown to the hidden box saves only its layout visibility");
   await act(async () => { setNativePluginInstalled("offWorkCountdown", false); setNativePluginInstalled("centeredClock", false); });
   await act(async () => { setNativePluginInstalled("memory", true); });
-  check(order().endsWith(",memory"), "已安装的内存监控进入岛上的排列");
+  check(order().includes("memory") && order().includes("cpu") && order().endsWith(",memory,cpu"),
+    "已安装的系统监控进入岛上的排列（内存与 CPU 两项）");
   await drag("memory", centre(box()));
   check(hiddenOrder() === "memory" && saved().collapsedHidden?.includes("memory"),
-    "内存监控也可拖出岛上并保存隐藏状态");
+    "系统监控的内存位也可拖出岛上并保存隐藏状态");
+  await drag("cpu", centre(box()));
+  check(hiddenOrder() === "memory,cpu" && saved().collapsedHidden?.includes("cpu"),
+    "系统监控的 CPU 位也可拖出岛上并保存隐藏状态");
   await act(async () => { setNativePluginInstalled("memory", false); });
 }

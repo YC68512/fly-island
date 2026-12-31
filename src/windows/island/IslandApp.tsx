@@ -50,6 +50,8 @@ import { useIslandShelf } from "./useIslandShelf";
 import { useIslandHover } from "./useIslandHover";
 import { useIdleUpdateInstall } from "../../features/updater/useIdleUpdateInstall";
 import { useIslandTranslation } from "./useIslandTranslation";
+import { useIslandSearch } from "./useIslandSearch";
+import { useIslandMemoryAlert } from "./useIslandMemoryAlert";
 import { useMessageView } from "./useMessageView";
 import { useSettingsPageHeight } from "./useSettingsPageHeight";
 import { useIslandMemoryPressure } from "./useIslandMemoryPressure";
@@ -142,11 +144,12 @@ export function IslandApp() {
     forecastLocation,
     mode === "collapsed" && !isTucked && !game.quiet && !hasMessagePreview && !quotaAlert && !batteryAlert,
   );
+  const { alert: memoryAlert, dismiss: dismissMemoryAlert } = useIslandMemoryAlert({ mode, isTucked, quiet: game.quiet, hasMessagePreview, blocked: Boolean(quotaAlert || batteryAlert || rainAlert) });
   // Eye Care's break time opens the island when the screen time is up and keeps it open.
   usePluginAlerts(features, openIslandPage, collapseIsland, game.quiet);
   useExternalStorageAlerts(features, game.quiet, mode, page, openIslandPage);
   const collapsed = mode === "collapsed" && !isTucked;
-  const previewAllowed = !game.quiet && !hasMessagePreview && !quotaAlert && !batteryAlert && !rainAlert;
+  const previewAllowed = !game.quiet && !hasMessagePreview && !quotaAlert && !batteryAlert && !rainAlert && !memoryAlert;
   const lyricsPreview = previewAllowed && navigation.previewMode === "lyrics" && settings.musicEnabled;
   const todoIconPreview = previewAllowed && navigation.previewMode === "todoIcon";
   const widthPreview = previewAllowed ? previewCollapsedWidth(navigation.previewRequest, settings) : undefined;
@@ -169,7 +172,7 @@ export function IslandApp() {
         activeIds: settings.todoEnabled ? activeTodoIds : [], timers: settings.todoEnabled ? timers : [],
         // The extra is the source icon and the spacing round the sender's dot, or the code's button.
         notice: collapsed && preview ? { text: collapsedMessageText(preview, t.messages), extraWidth: preview.otpCode ? 140 : 30 } : null,
-        alertText: quotaAlert ? quotaAlertText(quotaAlert, t.agent.quota) : batteryAlert ? t.deviceBattery.lowAlert(batteryAlert.name, batteryAlert.percent) : rainAlert ? rainAlertText(rainAlert, t.forecast, t.settings.plugins.clockWeather.conditions) : null },
+        alertText: quotaAlert ? quotaAlertText(quotaAlert, t.agent.quota) : batteryAlert ? t.deviceBattery.lowAlert(batteryAlert.name, batteryAlert.percent) : rainAlert ? rainAlertText(rainAlert, t.forecast, t.settings.plugins.clockWeather.conditions) : memoryAlert ? t.memoryMonitor.alertText(memoryAlert.usedPercent) : null },
     );
   const collapsedCover = collapsedItem === "lyrics" ? cover : null;
   const notice = useMessageNotice(preview, settings, { mode, isTucked, quiet: game.quiet, collapsedIslandWidth: collapsedWidthTarget });
@@ -259,8 +262,8 @@ export function IslandApp() {
     quiet: game.quiet,
     browserOnIslandMonitor: game.browserOnIslandMonitor,
     hasMessagePreview,
-    hasAlert: Boolean(quotaAlert || batteryAlert || rainAlert),
-    namesAgent: settings.showCollapsedText && collapsedItem === "agent" && !quotaAlert && !batteryAlert,
+    hasAlert: Boolean(quotaAlert || batteryAlert || rainAlert || memoryAlert),
+    namesAgent: settings.showCollapsedText && collapsedItem === "agent" && !quotaAlert && !batteryAlert && !memoryAlert,
     openEnabledPage,
   });
 
@@ -272,6 +275,7 @@ export function IslandApp() {
   );
 
   const { openTranslator, shortcutAvailable } = useIslandTranslation(settings.translationEnabled, features.translation, mode, page, openIslandPage, collapseIsland);
+  const { openSearch } = useIslandSearch({ shortcut: settings.searchShortcut, mode, collapseIsland, openTodo: () => openIslandPage("todo") });
   const pageBar = useIslandPageBar(settings, setSettings, features, {
     translationShortcutAvailable: shortcutAvailable,
     shelfCount: fileShelf.items.length, battery: battery.snapshot, collapsedWeatherVisible: statusFit.weather,
@@ -340,9 +344,7 @@ export function IslandApp() {
         agentStatusLabel={agentStatusLabel}
         features={features}
         shelfCount={settings.shelfEnabled && settings.shelfShowCount ? fileShelf.items.length : null}
-        quotaAlert={quotaAlert}
-        batteryAlert={batteryAlert}
-        rainAlert={rainAlert}
+        quotaAlert={quotaAlert} batteryAlert={batteryAlert} rainAlert={rainAlert} memoryAlert={memoryAlert} onDismissMemoryAlert={dismissMemoryAlert}
         onOpenPage={openEnabledPage}
         onWindowDragStart={startIslandDrag}
         onCollapse={collapseIsland}
@@ -350,6 +352,7 @@ export function IslandApp() {
         minimizesToTray={settings.minimizeAction === "tray"}
         onMinimize={settings.minimizeAction === "tray" ? minimizeIsland : minimizeToEdge}
         onOpenTranslator={settings.translationEnabled ? openTranslator : null}
+        searchBarVisible={settings.searchBarVisible} onOpenSearch={openSearch}
         onOpenSettings={openSettings}
         onContextTuck={minimizeToEdge}
         onReveal={tuckedHover.hoverTucked}

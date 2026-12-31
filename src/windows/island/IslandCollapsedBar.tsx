@@ -30,7 +30,7 @@ import type { WeChatRemindersController } from "../../features/messages/wechat/W
 import type { TelegramNotificationsController } from "../../features/messages/telegram/useTelegramNotifications";
 import { CollapsedClock, CollapsedWeatherButton, RainAlertPopup, useClockWeather, useCurrentWeather, type RainAlert } from "../../features/weather";
 import { CollapsedCenteredClock, useCenteredClock } from "../../features/centered-clock";
-import { CollapsedMemoryButton } from "../../features/memory-monitor/CollapsedMemoryButton";
+import { CollapsedCpuButton, CollapsedMemoryButton, MemoryAlertPopup, formatMemoryBytes, useMemoryMonitorSettings, type MemoryAlert } from "../../features/memory-monitor";
 import { useNativePlugins } from "../../features/plugins";
 import { openSettingsWindow } from "../settings/api";
 import { useTranslation } from "../../i18n";
@@ -95,6 +95,8 @@ type IslandCollapsedBarProps = {
   /** Claude's or Codex's usage reaching the alert level, or resetting; it takes the place of the text while shown. */
   quotaAlert?: QuotaAlert | null;
   batteryAlert?: BatteryAlert | null; rainAlert?: RainAlert | null;
+  /** High physical memory usage on the collapsed island; takes the place of the summary text. */
+  memoryAlert?: MemoryAlert | null; onDismissMemoryAlert?: () => void;
   /** A todo round reaching its reminder before the end; it takes the place of the text while shown. */
   agentVisualState: AgentVisualState;
   onOpenPage: (page: IslandPage) => void;
@@ -144,6 +146,7 @@ export function IslandCollapsedBar({
   showMusic,
   shelfCount,
   quotaAlert = null, batteryAlert = null, rainAlert = null,
+  memoryAlert = null, onDismissMemoryAlert,
   agentVisualState,
   onOpenPage,
   onOpenMessages, onPreviewViewed,
@@ -151,11 +154,13 @@ export function IslandCollapsedBar({
 }: IslandCollapsedBarProps) {
   const t = useTranslation();
   const offWork = useWorkCountdownSettings();
-  const memoryEnabled = useNativePlugins().memory;
+  const nativePlugins = useNativePlugins(), monitorSettings = useMemoryMonitorSettings();
+  const memoryEnabled = nativePlugins.memory && monitorSettings.collect.memory;
+  const cpuEnabled = nativePlugins.memory && monitorSettings.collect.cpu;
   const clockWeather = useClockWeather();
   const centeredClock = useCenteredClock();
   const centeredClockVisible = centeredClock.installed && collapsedLayout.includes("centeredClock")
-    && collapsedItem === "centeredClock" && !preview && !quotaAlert && !batteryAlert;
+    && collapsedItem === "centeredClock" && !preview && !quotaAlert && !batteryAlert && !memoryAlert;
   const centerClock = isCenteredClockPosition(collapsedOrder);
   const clock = centeredClockVisible && <CollapsedCenteredClock className={centerClock ? "island__centered-clock" : ""}
     settings={centeredClock.settings} active={!isExpanded && !isTucked} />;
@@ -206,7 +211,7 @@ export function IslandCollapsedBar({
   };
 
   const reader = Boolean(noticeReader && preview && !isExpanded && !isTucked);
-  const contentKey = quotaAlert || batteryAlert || rainAlert ? "alert" : (showCollapsedText ? collapsedItem : null) ?? "idle";
+  const contentKey = quotaAlert || batteryAlert || rainAlert || memoryAlert ? "alert" : (showCollapsedText ? collapsedItem : null) ?? "idle";
 
   // The text and the status icons, placed in the order Settings → Appearance arranged.
   const slots: Record<CollapsedSlot, ReactNode> = {
@@ -228,9 +233,9 @@ export function IslandCollapsedBar({
     ),
     clock: clockWeatherVisible && <CollapsedClock active={!isExpanded && !isTucked} />,
     centeredClock: !centerClock && clock,
-    offWorkCountdown: offWork.installed && offWork.settings.showCountdown && !preview && !quotaAlert && !batteryAlert
+    offWorkCountdown: offWork.installed && offWork.settings.showCountdown && !preview && !quotaAlert && !batteryAlert && !memoryAlert
       && <CollapsedCountdown active={!isExpanded && !isTucked} onOpen={() => onOpenPage("offWorkCountdown")} />,
-    todoIcon: todoBadge && !preview && !quotaAlert && !batteryAlert && (
+    todoIcon: todoBadge && !preview && !quotaAlert && !batteryAlert && !memoryAlert && (
       <button type="button" className="island__todo-icon"
         aria-label={todoBadge.count === 0 ? t.island.allTodosDone : t.island.pendingTodos(todoBadge.count)} onClick={() => onOpenPage("todo")}>
         <TodoNotebookIcon settings={todoBadge.settings} count={todoBadge.count} />
@@ -248,6 +253,7 @@ export function IslandCollapsedBar({
           type="button"
           aria-label={preview
             ? t.messages.openPreview(messagePreviewText(preview, t.messages), t.messages.sourceLabels[preview.source])
+            : memoryAlert ? t.memoryMonitor.alertLabel(formatMemoryBytes(memoryAlert.usedBytes), formatMemoryBytes(memoryAlert.totalBytes), memoryAlert.usedPercent)
             : t.messages.expand(todoBadge && collapsedTaskTitle && !quotaAlert && !batteryAlert && !rainAlert
               ? `${collapsedLabel} · ${t.island.pendingTodos(todoBadge.count)}` : collapsedLabel)}
           aria-expanded={preview ? undefined : isExpanded}
@@ -258,7 +264,7 @@ export function IslandCollapsedBar({
               if (preview) {
                 openPreview(preview);
               } else {
-                onOpenPage(rainAlert ? "forecast" : batteryAlert ? "plugin:device-battery" : page);
+                onOpenPage(rainAlert ? "forecast" : batteryAlert ? "plugin:device-battery" : memoryAlert ? "plugin:memory" : page);
               }
             }
           }}
@@ -267,7 +273,7 @@ export function IslandCollapsedBar({
           <CollapsedMessageContent preview={preview} enabled={!isExpanded && !isTucked} contentKey={contentKey}>
             {quotaAlert ? (
               <QuotaAlertPopup alert={quotaAlert} />
-            ) : batteryAlert ? <BatteryAlertPopup alert={batteryAlert} /> : rainAlert ? <RainAlertPopup alert={rainAlert} /> : <>
+            ) : batteryAlert ? <BatteryAlertPopup alert={batteryAlert} /> : rainAlert ? <RainAlertPopup alert={rainAlert} /> : memoryAlert ? <MemoryAlertPopup alert={memoryAlert} onDismiss={onDismissMemoryAlert ?? (() => undefined)} /> : <>
             {collapsedCover && showCollapsedText && <img className="collapsed-cover" src={collapsedCover} alt="" draggable={false} />}
             {showCollapsedText && brandText !== null && collapsedItem !== "centeredClock" && (
               <span className="island__brand">{brandText}</span>
@@ -355,14 +361,8 @@ export function IslandCollapsedBar({
         {agentSessionCount}
       </button>
     ),
-    memory: memoryEnabled && collapsedLayout.includes("memory") && (
-      <CollapsedMemoryButton
-        active={!isExpanded && !isTucked}
-        drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }}
-        wasDragged={() => didDragRef.current}
-        onOpen={() => openSettingsWindow("plugin:memory")}
-      />
-    ),
+    memory: memoryEnabled && collapsedLayout.includes("memory") && <CollapsedMemoryButton active={!isExpanded && !isTucked} drag={drag} wasDragged={() => didDragRef.current} onOpen={() => openSettingsWindow("plugin:memory")} />,
+    cpu: cpuEnabled && collapsedLayout.includes("cpu") && <CollapsedCpuButton active={!isExpanded && !isTucked} drag={drag} wasDragged={() => didDragRef.current} onOpen={() => openSettingsWindow("plugin:memory")} />,
   };
 
   const textIndex = collapsedOrder.indexOf("text");

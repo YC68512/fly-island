@@ -57,7 +57,7 @@ export type CollapsedItem = "agent" | "lyrics" | "todo" | "centeredClock";
  * the new-mail badge, files on the shelf, the music waveform, running Agent sessions (or the tuck
  * dot). Icons before the text sit on its left.
  */
-export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "mail" | "shelf" | "music" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown" | "memory";
+export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "mail" | "shelf" | "music" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown" | "memory" | "cpu";
 /** The page dots in the expanded island's header, which the user can drag into any order. */
 export type BuiltinPageDot = "todo" | "music" | "clipboard" | "shelf" | "translation" | "battery" | "offWorkCountdown" | "history" | "forecast" | "qq";
 export type PluginPageDot = `plugin:${string}`;
@@ -301,6 +301,10 @@ export type IslandSettings = BatteryPreferences & {
   /** null leaves the number of permanent page buttons unrestricted. */
   barMaxIcons: number | null;
   pageDrawer: PageDot[];
+  /** Optional global shortcut that opens the search panel; empty means none. */
+  searchShortcut: string;
+  /** Show the search icon at the end of the header icon bar; the island page buttons never include it. */
+  searchBarVisible: boolean;
   /** Quick translation can rely on its global shortcut instead of a header button. */
   translationShowInBar: boolean;
   fileShelfBarMode: "always" | "whenFiles";

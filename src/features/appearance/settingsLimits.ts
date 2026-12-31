@@ -98,7 +98,7 @@ export function normalizeExpandedScale(value: unknown) {
 /** The collapsed island's items, in their default order: a running agent, then lyrics, then todos. */
 export const COLLAPSED_ITEMS: readonly CollapsedItem[] = ["agent", "lyrics", "todo", "centeredClock"];
 /** The collapsed island's layout as it always was: the light and the text, then the icons on its right. */
-export const COLLAPSED_SLOTS: readonly CollapsedSlot[] = ["pulse", "todoIcon", "text", "centeredClock", "mail", "shelf", "music", "agents", "clock", "weather", "battery", "offWorkCountdown", "memory"];
+export const COLLAPSED_SLOTS: readonly CollapsedSlot[] = ["pulse", "todoIcon", "text", "centeredClock", "mail", "shelf", "music", "agents", "clock", "weather", "battery", "offWorkCountdown", "memory", "cpu"];
 /** The original draggable dots; plugins and the message button followed these in older profiles. */
 export const PAGE_DOTS: readonly BuiltinPageDot[] = ["todo", "music", "clipboard", "shelf", "translation", "battery", "offWorkCountdown", "history", "forecast"];
 

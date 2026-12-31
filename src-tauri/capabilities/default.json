@@ -5,6 +5,7 @@
   "windows": [
     "main",
     "translation",
+    "search",
     "settings",
     "clipboard",
     "screenshot",

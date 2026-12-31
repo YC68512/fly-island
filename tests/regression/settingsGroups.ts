@@ -139,7 +139,7 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(titles(rowsOf(panel, "文字")).join() === "字体,字号", "Appearance: the text group holds the font and its size");
     // The island shape row joins the front of the corners group once the capsule ships (islandShape.ts).
     check(titles(rowsOf(panel, "圆角")).join() === "展开圆角,收起圆角,圆角形状,贴边圆角", "Appearance: every corner setting is in one group");
-    check(titles(rowsOf(panel, "图标栏")).join() === "页面按钮,图标栏最多显示", "Appearance: expanded page buttons and their maximum count share their own group after the collapsed arrangement");
+    check(titles(rowsOf(panel, "图标栏")).join() === "页面按钮,图标栏最多显示,在图标栏显示搜索", "Appearance: expanded page buttons and their maximum count share their own group after the collapsed arrangement");
     const layoutSlots = () => [...panel.querySelectorAll<HTMLElement>(".collapsed-layout [data-slot]")].map((slot) => slot.dataset.slot);
     const originalAgentIndex = layoutSlots().indexOf("agents");
     const settingsBefore = localStorage.getItem("fly-island-settings")!;

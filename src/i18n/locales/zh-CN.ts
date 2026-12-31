@@ -18,6 +18,7 @@ import * as clipboard from "../sections/clipboard.ts";
 import * as fileShelf from "../sections/fileShelf.ts";
 import * as eyeCare from "../sections/eyeCare.ts";
 import * as memoryMonitor from "../sections/memoryMonitor.ts";
+import * as search from "../sections/search.ts";
 import * as offWorkCountdown from "../sections/offWorkCountdown.ts";
 import * as forecast from "../sections/forecast.ts";
 import * as pluginPanel from "../sections/pluginPanel.ts";
@@ -61,6 +62,7 @@ const zhCN: Translations = {
   forecast: forecast.zhCN,
   externalStorage: externalStorage.zhCN,
   memoryMonitor: memoryMonitor.zhCN,
+  search: search.zhCN,
   offWorkCountdown: offWorkCountdown.zhCN,
 
   screenshot: screenshot.zhCN,

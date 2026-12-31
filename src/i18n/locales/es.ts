@@ -1,6 +1,7 @@
 import { es as screenshotScroll } from "../sections/screenshotScroll.ts";
 import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
+import { es as searchText } from "../sections/search.ts";
 import type { Translations } from "../types";
 
 const es: Translations = {
@@ -979,7 +980,36 @@ const es: Translations = {
     openTaskManagerFailed: "No se pudo abrir el Administrador de tareas",
     readOnlyNote: "Monitor de solo lectura: no borra ni libera memoria y no modifica ningún proceso. Usa el Administrador de tareas cuando quieras liberar memoria.",
     slotLabel: (percent) => `Uso de memoria ${percent}%`,
+    featuresTitle: "Elementos de monitorización",
+    collect: "Recopilar",
+    show: "Mostrar",
+    featuresHint: "Si «Recopilar» está desactivado, esa métrica no se lee en absoluto; si «Mostrar» está desactivado, solo se oculta en esta página y se sigue recopilando (para la isla o el aviso de memoria alta).",
+    featureCpu: "CPU",
+    featureMemory: "Memoria",
+    featureNetwork: "Red",
+    featureDisk: "Disco",
+    featureProcesses: "Lista de procesos",
+    alertTitle: "Aviso de memoria alta",
+    alertToggle: "Aviso de memoria alta",
+    alertHint: "Se muestra en la isla plegada cuando el uso de memoria supera el 90% en dos lecturas seguidas; se restablece por debajo del 85% y avisa como máximo una vez cada 30 minutos.",
+    alertDisabledHint: "Activa primero «Recopilar» para la memoria.",
+    dataTitle: "Datos y actualización",
+    noVisibleMetrics: "Activa «Recopilar» y «Mostrar» en un elemento para verlo aquí.",
+    noDisks: "No hay discos para mostrar",
+    cpuTitle: "Uso de CPU",
+    cpuUsageLabel: "Uso de CPU",
+    networkTitle: "Velocidad de red",
+    download: "Descarga",
+    upload: "Subida",
+    disksTitle: "Espacio en disco",
+    diskUsage: (free, total, percent) => `${free} libres de ${total} · ${percent}% usado`,
+    notAvailable: "—",
+    metricUnavailable: "No disponible",
+    cpuSlotLabel: (percent) => `Uso de CPU ${percent}%`,
+    alertText: (percent) => `Memoria alta · ${percent}%`,
+    alertLabel: (used, total, percent) => `Memoria alta: ${used} usados de ${total} (${percent}%). Pulsa para abrir el Monitor del sistema`,
   },
+  search: searchText,
   offWorkCountdown: {
     title: "Aguanta ahí, fuera del trabajo",
     collapsed: "fuera del trabajo en",
@@ -1544,8 +1574,8 @@ const es: Translations = {
             description: "Consulta la cuenta atrás para faltar al trabajo, fin de semana, día de pago y festivos en la isla, con días laborables y salario configurables.",
           },
           memory: {
-            name: "Monitor de memoria",
-            description: "Consulta en Ajustes el uso de la memoria física y los procesos que más usan, con actualización automática y acceso al Administrador de tareas.",
+            name: "Monitor del sistema",
+            description: "Consulta en Ajustes el uso de CPU, memoria, red y disco, y los procesos que más usan, con actualización automática, aviso de memoria alta y acceso al Administrador de tareas.",
           },
           dingtalk: {
             name: "DingTalk",
@@ -1927,7 +1957,8 @@ const es: Translations = {
             battery: "Batería del portátil",
             centeredClock: "Reloj centrado",
             offWorkCountdown: "Cuenta atrás de la jornada",
-            memory: "Monitor de memoria",
+            cpu: "CPU",
+            memory: "Monitor del sistema",
           },
           textSample: "Tarea de muestra",
           moveLabel: (name) => `Mover "${name}": arrastre o presione las teclas de flecha izquierda y derecha; la flecha hacia abajo lo saca de la isla`,

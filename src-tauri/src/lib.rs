@@ -22,6 +22,7 @@ mod notification_diagnostics;
 mod mail;
 mod memory_monitor;
 mod qq_notifications;
+mod search;
 mod notification_capture;
 mod telegram_notifications;
 mod settings_window;
@@ -103,6 +104,7 @@ pub fn run() {
             tray::build_tray(app)?;
             clipboard_history::init(app.handle());
             translation::init(app.handle());
+            search::init(app.handle());
             if let Err(error) = file_shelf::init(app.handle()) {
                 eprintln!("failed to initialize the file shelf: {error}");
             }
@@ -189,6 +191,7 @@ pub fn run() {
             ; memory_monitor
             ; notification_capture
             ; window_topmost
+            ; search
         ))
         .build(context)
         .map(|app| {

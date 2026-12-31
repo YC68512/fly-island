@@ -58,6 +58,21 @@
         "shadow": false
       },
       {
+        "label": "search",
+        "create": false,
+        "title": "fly-island",
+        "url": "index.html?window=search",
+        "width": 540,
+        "height": 420,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false
+      },
+      {
         "label": "settings",
         "create": false,
         "title": "fly-island",

@@ -1,6 +1,7 @@
 import { ja as screenshotScroll } from "../sections/screenshotScroll.ts";
 import * as externalStorage from "../sections/externalStorage.ts";
 import { aiTools } from "../sections/settings/aiTools.ts";
+import { ja as searchText } from "../sections/search.ts";
 import type { Translations } from "../types";
 
 const ja: Translations = {
@@ -979,7 +980,36 @@ const ja: Translations = {
     openTaskManagerFailed: "タスク マネージャーを開けませんでした",
     readOnlyNote: "読み取り専用モニターです。メモリを消去・解放したり、プロセスを変更したりしません。メモリを解放する場合はタスク マネージャーを使用してください。",
     slotLabel: (percent) => `メモリ使用率 ${percent}%`,
+    featuresTitle: "監視項目",
+    collect: "取得",
+    show: "表示",
+    featuresHint: "「取得」をオフにするとその項目はまったく読み取りません。「表示」をオフにするとこのページでのみ非表示になり、取得は続けます（島の表示やメモリ過多の通知に使用）。",
+    featureCpu: "CPU",
+    featureMemory: "メモリ",
+    featureNetwork: "ネットワーク",
+    featureDisk: "ディスク",
+    featureProcesses: "プロセス一覧",
+    alertTitle: "メモリ過多の通知",
+    alertToggle: "メモリ過多の通知",
+    alertHint: "メモリ使用率が 2 回連続で 90% を超えると折りたたんだ島に表示します。85% を下回るとリセットされ、30 分に最大 1 回通知します。",
+    alertDisabledHint: "先にメモリの「取得」をオンにしてください。",
+    dataTitle: "データと更新",
+    noVisibleMetrics: "項目の「取得」と「表示」をオンにするとここに表示されます。",
+    noDisks: "表示できるディスクはありません",
+    cpuTitle: "CPU 使用率",
+    cpuUsageLabel: "CPU 使用率",
+    networkTitle: "ネットワーク速度",
+    download: "ダウンロード",
+    upload: "アップロード",
+    disksTitle: "ディスク容量",
+    diskUsage: (free, total, percent) => `空き ${free} / 合計 ${total} · ${percent}% 使用`,
+    notAvailable: "—",
+    metricUnavailable: "取得できません",
+    cpuSlotLabel: (percent) => `CPU 使用率 ${percent}%`,
+    alertText: (percent) => `メモリ過多 · ${percent}%`,
+    alertLabel: (used, total, percent) => `メモリ過多：使用 ${used}、合計 ${total}（${percent}%）。クリックでシステムモニターを開く`,
   },
+  search: searchText,
   offWorkCountdown: {
     title: "ちょっと待ってください、仕事はお休みしてください",
     collapsed: "勤務はお休みです",
@@ -1544,8 +1574,8 @@ const ja: Translations = {
             description: "設定可能な勤務日と給与を使用して、島の休日、週末、給料日、休日へのカウントダウンを確認します。",
           },
           memory: {
-            name: "メモリ監視",
-            description: "設定で物理メモリの使用量と使用量の多いプロセスを確認。自動更新とタスク マネージャーを開くボタン付き。",
+            name: "システムモニター",
+            description: "設定で CPU、メモリ、ネットワーク、ディスクの使用量と使用量の多いプロセスを確認。自動更新、メモリ過多の通知、タスク マネージャーを開くボタン付き。",
           },
           dingtalk: {
             name: "ディントーク",
@@ -1927,7 +1957,8 @@ const ja: Translations = {
             battery: "ノートPCバッテリー",
             centeredClock: "中央時計",
             offWorkCountdown: "退勤までのカウントダウン",
-            memory: "メモリ監視",
+            cpu: "CPU",
+            memory: "システムモニター",
           },
           textSample: "サンプルタスク",
           moveLabel: (name) => `「${name}」を移動: ドラッグするか、左右の矢印キーを押します。下矢印を押すと島から外れます`,

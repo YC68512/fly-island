@@ -1,7 +1,8 @@
 import type { PointerEventHandler } from "react";
 import { MemoryStick } from "lucide-react";
 import { useTranslation } from "../../i18n";
-import { useIslandMemory } from "./useIslandMemory";
+import { isMemoryHigh } from "./alert";
+import { useMonitorSummary } from "./useMonitorSummary";
 import "./CollapsedMemoryButton.css";
 
 type DragHandlers = {
@@ -13,7 +14,7 @@ type DragHandlers = {
 
 /**
  * The collapsed island's memory readout: the used percentage with a memory icon. Pressing it
- * opens the memory monitor page; dragging it moves the window like the other status slots.
+ * opens the System Monitor page; dragging it moves the window like the other status slots.
  */
 export function CollapsedMemoryButton({ active, drag, wasDragged, onOpen }: {
   active: boolean;
@@ -22,11 +23,13 @@ export function CollapsedMemoryButton({ active, drag, wasDragged, onOpen }: {
   onOpen: () => void;
 }) {
   const t = useTranslation();
-  const snapshot = useIslandMemory(active);
-  const percent = snapshot ? Math.min(100, Math.max(0, Math.round(snapshot.usedPercent))) : null;
+  const summary = useMonitorSummary(active, { cpu: false, memory: true });
+  const memory = summary?.memory ?? null;
+  const percent = memory ? Math.min(100, Math.max(0, Math.round(memory.usedPercent))) : null;
+  const high = isMemoryHigh(percent);
   const label = percent === null ? t.memoryMonitor.loading : t.memoryMonitor.slotLabel(percent);
   return (
-    <button className="island__memory-button" type="button"
+    <button className={`island__memory-button${high ? " island__memory-button--high" : ""}`} type="button"
       aria-label={label}
       data-tip={t.settings.plugins.market.items.memory.name}
       {...drag}

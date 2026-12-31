@@ -6,7 +6,7 @@ import { isPluginBarPage } from "../../features/appearance/barRegistry";
 import type { PageBarControls } from "../../features/appearance/barLayout";
 import { usePageButtonLabels } from "../../features/appearance/usePageButtonLabels";
 import type { PageButtonStyle, PageDot } from "../../features/appearance/types";
-import { Bot, CircleDot, CircleMinus, RotateCcw, Settings } from "lucide-react";
+import { Bot, CircleDot, CircleMinus, RotateCcw, Search, Settings } from "lucide-react";
 import type { AgentVisualState } from "../../features/agent-status/status";
 import { useCommunityInvite } from "../../features/updater/useCommunityInvite";
 import { useUpdatePending } from "../../features/updater/useUpdatePending";
@@ -44,6 +44,9 @@ type IslandHeaderProps = {
   onOpenMessages: (source: MessageSource) => void;
   /** Opens translation (its island page or its own window); null when translation is off. */
   onOpenTranslator: (() => void) | null;
+  /** The search icon at the very end of the icon bar, after the drawer button. */
+  searchBarVisible: boolean;
+  onOpenSearch: () => void;
   onResetPosition: () => void;
   /** False when minimizing tucks the island to the top edge instead. */
   minimizesToTray: boolean;
@@ -122,6 +125,8 @@ export function IslandHeader({
   onOpenSettings,
   onOpenMessages,
   onOpenTranslator,
+  searchBarVisible,
+  onOpenSearch,
   onResetPosition,
   minimizesToTray,
   onMinimize,
@@ -230,6 +235,9 @@ export function IslandHeader({
           data-page-button-current={labeled && drawerActive ? "" : undefined}
           onClick={(event) => { event.stopPropagation(); if (!wasDotDragged()) drawer.toggle(event.detail === 0); }}
           onKeyDown={(event) => { if (drawer.open && event.key === "ArrowDown") { event.preventDefault(); drawer.focusFirst(); } }} />}
+        {searchBarVisible && <IslandPageButton idForPage="search" kind="search" Icon={Search}
+          label={t.search.title} styleMode={pageButtonStyle} active={false}
+          onClick={(event) => { event.stopPropagation(); drawer.close(); onOpenSearch(); }} />}
         {labeled && collapseTarget}
       </div>
       {drawer.mounted && <PageDrawerPopover open={drawer.open} triggerRef={drawer.triggerRef} popupRef={drawer.popupRef}

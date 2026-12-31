@@ -51,7 +51,9 @@ WorkBuddy 官方授权与账单解析在 `workbuddy_official.rs`，登录任务�
 
 Z Code 的 Coding Plan 额度由 `agent_status/zcode_usage.rs` 查询，优先读取 Windows 凭据管理器中的手动 API Key 配置（`zcode_api_key.rs`），未配置时回退到 Z Code 桌面版登录凭据；设置页只拿到 Key 是否存在与掩码。额度缓存在原生内存中，Key 或平台变更时清除。
 
-内置的只读内存监控由 `memory_monitor/` 提供 `get_memory_snapshot` 和 `open_task_manager` 命令：`win32/system_memory.rs` 读取物理内存总量与可用量，`win32/process_usage.rs` 读取各进程工作集，`memory_monitor/snapshot.rs` 按进程名合并后取前 8 项。不清理或释放内存、不需要管理员权限；前端 `features/memory-monitor/` 在设置窗口的 `plugin:memory` 页按所选间隔（2000 / 5000 / 10000 毫秒）轮询，页面隐藏或卸载后停止；收起岛的 `memory` 位由 `CollapsedMemoryButton` 显示使用率百分比（10 秒读取一次，只在收起显示时轮询），点击打开设置的内存监控页。
+内置的只读系统监控由 `memory_monitor/` 提供 `get_memory_snapshot`、`get_system_snapshot`、`get_monitor_summary` 和 `open_task_manager` 命令：`win32/system_memory.rs` 读取物理内存总量与可用量，`win32/process_usage.rs` 读取各进程工作集，`win32/cpu_usage.rs`、`win32/network_usage.rs`、`win32/disk_usage.rs` 分别读取 CPU 时间、网卡累计字节与固定盘容量，`memory_monitor/snapshot.rs` 按进程名合并后取前 8 项，`memory_monitor/monitor.rs` 按请求只读取开启的项目并保存相邻样本用于 CPU / 网速差值（`samples.rs` 为可单测的纯计算）。不清理或释放内存、不需要管理员权限、不启动后台线程；前端 `features/memory-monitor/` 在设置窗口的 `plugin:memory` 页按所选间隔（2000 / 5000 / 10000 毫秒）请求快照，页面隐藏或卸载后停止；收起岛的 `memory` 与 `cpu` 位由叶子按钮显示百分比（共用 10 秒一次的轻量摘要读取，只在显示时轮询），点击打开设置的系统监控页；内存过高提示在同一摘要读取上按 90% / 连续两次 / 85% 重置 / 30 分钟冷却的本地规则显示在收起岛。
+
+搜索窗口由原生 `search/` 按需创建（`?window=search`，位于岛所在显示器顶部中央的岛下方）：`search/mod.rs` 管理窗口显示、定位与命令，`search/hotkey.rs` 保管可选全局快捷键（默认不绑定），`search/apps.rs` 只读枚举用户与公共开始菜单的 `.lnk` 并在启动前校验路径，启动走 `win32/shell_open.rs`；`win32/` 新增 `cpu_usage.rs`、`network_usage.rs`、`disk_usage.rs`。前端 `features/search/` 提供 IPC、匹配排序（`ranking.ts`）与算术解析（`calculator.ts`），`windows/search/` 组合搜索面板（应用、设置页、待办、剪贴板、计算），不建索引、不保存历史。
 
 Antigravity 的额度仍由 `agent_status/antigravity_quota.rs` 向本机语言服务器查询，`antigravity_quota_windows.rs` 解析 `RetrieveUserQuotaSummary` 的真实 5 小时／每周窗口，`antigravity_quota_cache.rs` 在岛屿自己的缓存目录保存成功快照，关闭来源应用或重启岛屿后沿用原始时间与模型窗口。前端 `QuotaRings.tsx` 负责上下弧与独立悬停区域，`AgentProviderMark.tsx` 使用 `assets/brands/marks/` 的无底板品牌标志；会话列表的 `AgentProviderIcon.tsx` 继续使用原始应用磁贴。
 

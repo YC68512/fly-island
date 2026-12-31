@@ -1,5 +1,6 @@
-/* The collapsed island's memory readout: a memory icon and the used percentage. */
-.island__memory-button {
+/* The collapsed island's CPU and memory readouts: icon and percentage. */
+.island__memory-button,
+.island__cpu-button {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -13,11 +14,18 @@
   cursor: pointer;
 }
 
-.island__memory-button:focus-visible {
+.island__memory-button:focus-visible,
+.island__cpu-button:focus-visible {
   outline: 2px solid var(--color-focus-ring-soft);
   border-radius: var(--corner-sm);
 }
 
-.island__memory-value {
+.island__memory-value,
+.island__cpu-value {
   white-space: nowrap;
+}
+
+/* High memory warning: the same orange the island uses for low battery / quota warnings. */
+.island__memory-button--high {
+  color: color-mix(in srgb, #c46a00 calc(var(--is-light) * 100%), #ff9f0a);
 }

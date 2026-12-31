@@ -64,12 +64,12 @@ export async function checkIslandTourPageButtons({ mount, click, settle, check, 
     panel.style.width = "226px";
     await settle(100);
     check(row.dataset.pageLabelMode === "icons" && visibleNames(row).length === 0 && rowFits(row, actions)
-      && row.querySelectorAll("[data-page-button] svg").length === 7,
-    `${locale} 继续缩窄后七个图标都保留`);
+      && row.querySelectorAll("[data-page-button] svg").length === 8,
+    `${locale} 继续缩窄后八个图标都保留`);
     panel.style.removeProperty("--island-font-scale");
     panel.style.removeProperty("width");
     await settle(100);
-    verifyFullRow("恢复默认宽度与字号后七个页名全部恢复");
+    verifyFullRow("恢复默认宽度与字号后八个页名全部恢复");
 
     results.textContent = `${messages.join("\n")}\n\n全部 ${messages.length} 项检查通过。`;
     results.dataset.result = "passed";

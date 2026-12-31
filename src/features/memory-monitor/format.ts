@@ -14,3 +14,21 @@ export function memoryShare(bytes: number, total: number): string {
   const value = Math.min(100, Math.max(0, (bytes / total) * 100));
   return `${value.toFixed(1)}%`;
 }
+
+/** A whole percentage for meters; 0 when the total is unknown. */
+export function usedPercentOf(total: number, free: number): number {
+  if (!Number.isFinite(total) || !Number.isFinite(free) || total <= 0) return 0;
+  const used = Math.min(100, Math.max(0, ((total - free) / total) * 100));
+  return Math.round(used);
+}
+
+/** A per-second byte rate as B/s, KB/s, MB/s or GB/s; a missing reading is a dash. */
+export function formatRate(bytesPerSecond: number | null): string {
+  if (bytesPerSecond === null || !Number.isFinite(bytesPerSecond) || bytesPerSecond < 0) return "—";
+  if (bytesPerSecond < 1024) return `${Math.round(bytesPerSecond)} B/s`;
+  const kib = bytesPerSecond / 1024;
+  if (kib < 1024) return `${kib.toFixed(1)} KB/s`;
+  const mib = kib / 1024;
+  if (mib < 1024) return `${mib.toFixed(1)} MB/s`;
+  return `${(mib / 1024).toFixed(1)} GB/s`;
+}

@@ -11,6 +11,7 @@ import { useLaunchAtStartup } from "./useLaunchAtStartup";
 import { ConfigTransferSection } from "../../features/config-transfer/ConfigTransferSection";
 import { TrayIconRow } from "./TrayIconRow";
 import { ClipboardShortcutRows } from "../../features/clipboard/ClipboardShortcutRows";
+import { SearchShortcutRows } from "../../features/search/SearchShortcutRows";
 import { useClipboardSettings } from "../../features/clipboard/useClipboardSettings";
 import { useTranslationSettings } from "../../features/translation/useTranslationSettings";
 import { useMusicShortcuts } from "../../features/media/useMusicShortcuts";
@@ -65,15 +66,20 @@ export function GeneralSettingsPage({
       <SettingsGroup title={t.settings.expand.title}>
         <ExpandRows {...rows} />
       </SettingsGroup>
-      {clipboardSettings.enabled && (
-        <SettingsGroup title={t.settings.categories.shortcuts} footer={t.settings.shortcuts.globalHint}>
+      <SettingsGroup title={t.settings.categories.shortcuts} footer={t.settings.shortcuts.globalHint}>
+        {clipboardSettings.enabled && (
           <ClipboardShortcutRows
             clipboardSettings={clipboardSettings}
             onClipboardSettingsChange={updateClipboardSettings}
             takenBy={takenBy}
           />
-        </SettingsGroup>
-      )}
+        )}
+        <SearchShortcutRows
+          shortcut={settings.searchShortcut}
+          onChange={(searchShortcut) => onSettingsChange({ ...settings, searchShortcut })}
+          takenBy={(shortcut) => findShortcutOwner(shortcut, owners, "search")}
+        />
+      </SettingsGroup>
       <SettingsGroup title={t.settings.position.title} footer={settings.positionLocked ? undefined : t.settings.position.moveHint}>
         <PositionRows {...rows} onResetPosition={requestIslandPositionReset} />
       </SettingsGroup>
