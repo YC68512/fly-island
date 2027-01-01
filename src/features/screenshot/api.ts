@@ -225,6 +225,10 @@ export async function pinFromClipboard(): Promise<string> {
 export async function setPinsHideOnCapture(value: boolean): Promise<void> {
   await invoke("set_screenshot_pin_hide_on_capture", { value });
 }
+/** Mirrors the export watermark switch natively so long-screenshot completion can route through the editor. */
+export async function setScreenshotWatermarkEnabled(value: boolean): Promise<void> {
+  await invoke("set_screenshot_watermark_enabled", { value });
+}
 
 /** Saves the composed PNG under app data and adds it to the file-shelf (收纳盒). */
 export async function copyScreenshotToShelf(pngBase64: string): Promise<string> {

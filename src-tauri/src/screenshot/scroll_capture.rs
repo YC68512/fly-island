@@ -144,7 +144,13 @@ pub(crate) async fn screenshot_scroll_start(
             let mut action = run(&app, &shared, initial, region, capture_id, receive);
             drop(observer);
             if matches!(action, Ok(Action::Complete)) && super::runtime::enabled() {
-                action = copy_document(&shared).map(|()| Action::Complete);
+                // With the export watermark enabled, finish routes through the editor so the copy
+                // goes through the watermarked export path instead of copying the raw original.
+                action = if super::postprocess::watermark_enabled() {
+                    Ok(Action::Edit)
+                } else {
+                    copy_document(&shared).map(|()| Action::Complete)
+                };
             }
             let hidden = tauri::async_runtime::block_on(window::dismiss(overlay, capture_id));
             drop(lease);

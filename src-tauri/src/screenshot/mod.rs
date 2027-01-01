@@ -619,6 +619,7 @@ macro_rules! tauri_commands {
             crate::screenshot::pin_store::set_screenshot_pin_hide_on_capture,
             crate::screenshot::postprocess::screenshot_edit_images,
             crate::screenshot::postprocess::screenshot_watermark_image,
+            crate::screenshot::postprocess::set_screenshot_watermark_enabled,
             crate::screenshot::screenshot_fonts,
             crate::screenshot::screenshot_trace,
             crate::screenshot::screenshot_open,

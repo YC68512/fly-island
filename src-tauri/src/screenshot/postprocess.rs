@@ -3,11 +3,20 @@
 
 use image::{Rgba, RgbaImage};
 use serde::Deserialize;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const MAX_IMAGES: usize = 20;
 const MAX_SIDE: u32 = 16384;
 const MAX_PIXELS: u64 = 80_000_000;
 const WHITE: Rgba<u8> = Rgba([255, 255, 255, 255]);
+static WATERMARK_ENABLED: AtomicBool = AtomicBool::new(false);
+
+pub(super) fn watermark_enabled() -> bool { WATERMARK_ENABLED.load(Ordering::Relaxed) }
+
+#[tauri::command]
+pub(crate) fn set_screenshot_watermark_enabled(value: bool) {
+    WATERMARK_ENABLED.store(value, Ordering::Relaxed);
+}
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]

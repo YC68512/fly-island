@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { loadLocale, TRANSLATIONS } from "../../i18n";
-import { setPinsHideOnCapture, setScreenshotCaptureDelay } from "./api.ts";
+import { setPinsHideOnCapture, setScreenshotCaptureDelay, setScreenshotWatermarkEnabled } from "./api.ts";
 import {
   loadScreenshotSettings,
   normalizeRecordingPreferences,
@@ -13,6 +13,7 @@ function syncNativeDelay(settings: ScreenshotSettings) {
   void setScreenshotCaptureDelay(settings.captureDelaySeconds, TRANSLATIONS[loadLocale()].screenshot.delayCountdown)
     .catch(() => undefined);
   void setPinsHideOnCapture(settings.hidePinsOnCapture).catch(() => undefined);
+  void setScreenshotWatermarkEnabled(settings.watermarkEnabled).catch(() => undefined);
 }
 
 let current: ScreenshotSettings | null = null;
