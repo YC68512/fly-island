@@ -1,4 +1,6 @@
 import { openPath, openUrl } from "@tauri-apps/plugin-opener";
+import { openScreenshotOverlay, pinFromClipboard } from "../screenshot/api";
+import { startCaptureTask } from "../screenshot/api";
 import { applyScenarioEverywhere, loadScenarioData } from "../scenarios/index.ts";
 import { emitQuickActionOpenPage, emitQuickActionOpenSettings } from "./api";
 import type { QuickAction } from "./storage";
@@ -31,6 +33,12 @@ export async function runQuickAction(action: QuickAction, handlers?: QuickAction
     case "scenario": {
       const scenario = loadScenarioData().scenarios.find((item) => item.id === target);
       if (scenario) applyScenarioEverywhere(scenario);
+      return;
+    }
+    case "screenshot": {
+      if (target === "clipboard-pin") await pinFromClipboard();
+      else if (target === "recording") await startCaptureTask("recording");
+      else await openScreenshotOverlay();
       return;
     }
   }

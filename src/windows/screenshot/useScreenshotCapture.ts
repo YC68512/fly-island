@@ -6,6 +6,7 @@ import {
   activateScreenshot,
   copyScreenshotPng,
   copyScreenshotText,
+  copyScreenshotToShelf,
   dismissScreenshot,
   failScreenshot,
   ocrScreenshotPng,
@@ -238,6 +239,9 @@ export function useScreenshotCapture({
     busy.current = id;
     try {
       await copyScreenshotPng(png);
+      if (loadScreenshotSettings().screenshotCopyToShelf) {
+        await copyScreenshotToShelf(png).catch(() => undefined);
+      }
       if (rect) rememberLastRegion(rect, { width: window.innerWidth, height: window.innerHeight });
       onClose(id);
     } catch (error) {
@@ -273,6 +277,23 @@ export function useScreenshotCapture({
       })
       .finally(() => { if (busy.current === id) busy.current = null; });
   }, [compose, onClose, onPinError, rect, t]);
+
+  const toShelf = useCallback(async () => {
+    const id = latest.current;
+    const png = compose();
+    if (!png || busy.current === id) return;
+    busy.current = id;
+    setFailure(null);
+    try {
+      await copyScreenshotToShelf(png);
+      if (rect) rememberLastRegion(rect, { width: window.innerWidth, height: window.innerHeight });
+      onClose(id);
+    } catch (error) {
+      if (latest.current === id) setFailure(`${t.screenshot.shelfFailed}: ${String(error)}`);
+    } finally {
+      if (busy.current === id) busy.current = null;
+    }
+  }, [compose, onClose, rect, t]);
 
   /** 保存改为交给弹窗：先合成 PNG，让用户选路径/尺寸/格式。 */
   const save = useCallback(() => {
@@ -325,6 +346,6 @@ export function useScreenshotCapture({
   return {
     scale, scaleY, physicalRect, fonts, failure, setFailure, ocrBusy,
     translationActive: translation.active, translationBusy: translation.busy, resetTranslation,
-    copy, save, pin, recognize, translateInline, recognizeAndCopy, candidatesAt, close: () => onClose(),
+    copy, save, pin, toShelf, cropRaw, recognize, translateInline, recognizeAndCopy, candidatesAt, close: () => onClose(),
   };
 }

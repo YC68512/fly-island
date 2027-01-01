@@ -19,7 +19,7 @@ mockWindows("screenshot");
 const t = TRANSLATIONS["zh-CN"].screenshot;
 const monitorOrigin = { x: -innerWidth, y: -100 };
 let keepCopyOpen = true;
-let dismissed = 0, activated = 0, copiedText = "", copiedImage = 0;
+let dismissed = 0, activated = 0, copiedText = "", copiedImage = 0, shelfCopy = "";
 mockIPC((command, payload) => {
   const args = (payload ?? {}) as Record<string, unknown>;
   if (command === "screenshot_frame") return takeFrame(payload);
@@ -27,6 +27,8 @@ mockIPC((command, payload) => {
   if (command === "screenshot_dismiss") { dismissed++; return null; }
   if (command === "screenshot_copy_text") { copiedText = String(args.text); return null; }
   if (command === "screenshot_copy_png") { copiedImage++; return keepCopyOpen ? Promise.reject("keep open") : null; }
+  if (command === "screenshot_decode_barcodes") return [{ text: "https://example.com/a", format: "QR Code", centerX: 90, centerY: 60, width: 80, height: 80 }];
+  if (command === "screenshot_copy_to_shelf") { shelfCopy = String(args.pngBase64); return "C:/shelf/shot.png"; }
   if (command === "screenshot_fonts") return ["Segoe UI"];
   if (command === "plugin:window|current_monitor") return { name: "Secondary", scaleFactor: 1,
     position: monitorOrigin, size: { width: innerWidth, height: innerHeight },
@@ -98,7 +100,7 @@ check(bar().getBoundingClientRect().top === 306 && bar().getBoundingClientRect()
   "narrow drag places the toolbar 6px below and clamps it to the left screen edge");
 const toolButtons = [...bar().querySelectorAll<HTMLButtonElement>("button")];
 const toolLabels = [t.shapeRect, t.shapeEllipse, t.toolArrow, t.toolLine, t.toolPolyline, t.toolPen, t.toolNumber, t.toolBlur, t.toolText,
-  t.translate, t.extractText, t.scroll.arm, t.plugin.recording, t.undo, t.save, t.pinToDesktop, t.cancel, t.complete];
+  t.translate, t.extractText, t.scroll.arm, t.plugin.recording, t.undo, t.save, t.pinToDesktop, t.copyToShelf, t.cancel, t.complete];
 check(toolButtons.map((item) => item.getAttribute("aria-label")).join("|") === toolLabels.join("|")
   && bar().querySelectorAll(".screenshot-tool-separator").length === 3, "single row has the specified tool order and three separators");
 check(getComputedStyle(bar()).height === "44px" && toolButtons.every((item) => item.offsetWidth === 30 && item.offsetHeight === 30
@@ -233,6 +235,23 @@ await arm([20, 20]);
 await act(async () => presetButton(t.repeatLast).click());
 check(geometry() === "180px 140px 180px 140px", "repeat last restores the most recently completed selection");
 await key("Escape");
+
+await arm([20, 20]);
+await drag(overlay, 100, 100, 300, 300);
+await act(async () => { await new Promise((resolve) => setTimeout(resolve, 320)); });
+const codeDot = document.querySelector<HTMLButtonElement>(".screenshot-code-dot");
+check(Boolean(codeDot), "confirmation decodes barcodes and draws blue result dots");
+if (codeDot) {
+  await act(async () => { codeDot.click(); });
+  check(document.querySelector(".screenshot-code-card")?.textContent?.includes("https://example.com/a") === true,
+    "clicking a code dot opens its result card");
+  const codeCopy = document.querySelector<HTMLButtonElement>(".screenshot-code-copy");
+  await act(async () => { codeCopy?.click(); await frame(); });
+}
+check(copiedText === "https://example.com/a", "barcode card copies text only after an explicit button click");
+await click(t.copyToShelf);
+await act(async () => { await frame(); await frame(); });
+check(shelfCopy.length > 100 && !selection(), "toolbar button puts the composed PNG into the file shelf and closes");
 
 document.getElementById("results")!.textContent = messages.join("\n");
 document.documentElement.dataset.testResult = messages.some((line) => line.startsWith("FAIL")) ? "failed" : "passed";

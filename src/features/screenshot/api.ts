@@ -178,6 +178,59 @@ export async function ocrScreenshotLines(pngBase64: string): Promise<{ text: str
   return rows.map(([text, x, y, width, height]) => ({ text, x, y, width, height }));
 }
 
+/** Offline QR/barcode result; positions are in the decoded image's pixel coordinates. */
+export type BarcodeHit = { text: string; format: string; centerX: number; centerY: number; width: number; height: number };
+export async function decodeScreenshotBarcodes(pngBase64: string): Promise<BarcodeHit[]> {
+  const rows = await invoke<BarcodeHit[] | null>("screenshot_decode_barcodes", { pngBase64 });
+  return Array.isArray(rows) ? rows : [];
+}
+
+/** OCR line with per-character horizontal centers (image pixels) for character-level proofreading. */
+export type OcrRichLine = { text: string; x: number; y: number; width: number; height: number; charXs: number[] };
+export async function ocrScreenshotRich(pngBase64: string): Promise<OcrRichLine[]> {
+  const rows = await invoke<OcrRichLine[] | null>("screenshot_ocr_rich", { pngBase64 });
+  return Array.isArray(rows) ? rows : [];
+}
+export async function pinOcrRich(label: string): Promise<OcrRichLine[]> {
+  const rows = await invoke<OcrRichLine[] | null>("screenshot_pin_ocr_rich", { label });
+  return Array.isArray(rows) ? rows : [];
+}
+
+/** Persistent pin metadata from pins-index.json (text cards carry `text` instead of an image). */
+export type PinMeta = { text: string | null; opacity: number; topmost: boolean; shadow: boolean; hidden: boolean };
+const EMPTY_PIN_META: PinMeta = { text: null, opacity: 1, topmost: true, shadow: false, hidden: false };
+export async function pinMeta(label: string): Promise<PinMeta> {
+  const meta = await invoke<PinMeta | null>("screenshot_pin_meta", { label });
+  return meta && typeof meta === "object" ? { ...EMPTY_PIN_META, ...meta } : EMPTY_PIN_META;
+}
+export async function updatePin(label: string, patch: { opacity?: number; topmost?: boolean; shadow?: boolean }): Promise<PinMeta | null> {
+  return invoke<PinMeta | null>("screenshot_pin_update", { label, ...patch });
+}
+export async function setPinHidden(label: string, hidden: boolean): Promise<void> {
+  await invoke("screenshot_pin_set_hidden", { label, hidden });
+}
+export async function pinsShowAll(): Promise<void> { await invoke("screenshot_pins_show_all"); }
+export async function pinsHideAll(): Promise<void> { await invoke("screenshot_pins_hide_all"); }
+export async function pinsCloseAll(): Promise<void> { await invoke("screenshot_pins_close_all"); }
+export async function pinCount(): Promise<number> {
+  const value = await invoke<number | null>("screenshot_pin_count");
+  return typeof value === "number" ? value : 0;
+}
+export async function replacePinImage(label: string, pngBase64: string): Promise<void> {
+  await invoke("screenshot_pin_replace_image", { label, pngBase64 });
+}
+export async function pinFromClipboard(): Promise<string> {
+  return invoke<string>("screenshot_pin_from_clipboard");
+}
+export async function setPinsHideOnCapture(value: boolean): Promise<void> {
+  await invoke("set_screenshot_pin_hide_on_capture", { value });
+}
+
+/** Saves the composed PNG under app data and adds it to the file-shelf (收纳盒). */
+export async function copyScreenshotToShelf(pngBase64: string): Promise<string> {
+  return invoke<string>("screenshot_copy_to_shelf", { pngBase64 });
+}
+
 /** 订阅「冻结帧就绪」事件，返回取消订阅函数。 */
 export async function onScreenshotArm(handler: (payload: ArmPayload) => void): Promise<() => void> {
   return listen<ArmPayload>(ARM_EVENT, (event) => handler(event.payload));

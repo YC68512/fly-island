@@ -9,6 +9,10 @@ export type ScreenshotPluginText = {
   saving: string; saveFolder: string; saveFolderHint: string; saveFolderDefault: string; saveFolderChoose: string; saveFolderReset: string;
   crosshair: string; captureDelay: string; captureDelayHint: string; delayOff: string; delaySeconds: (seconds: number) => string;
   toolShortcuts: string;
+  pins: string; pinsHint: string; pinsCount: (count: number) => string;
+  pinsShowAll: string; pinsHideAll: string; pinsCloseAll: string;
+  hidePinsOnCapture: string; hidePinsOnCaptureHint: string;
+  shelfCopy: string; shelfCopyHint: string;
 };
 export const zhCN: ScreenshotPluginText = {
   actions: "截图内操作快捷键", actionsHint: "仅在截图界面生效，例如可将撤销改为 Alt+Z；不占用其他软件的全局快捷键。", actionsConflict: "这个组合已被其他截图操作使用，请换一个。",
@@ -33,6 +37,16 @@ export const zhCN: ScreenshotPluginText = {
   delayOff: "立即",
   delaySeconds: (seconds) => `${seconds} 秒`,
   toolShortcuts: "截图工具按键（截图时生效）",
+  pins: "桌面贴图",
+  pinsHint: "贴图保存在应用数据目录，重启后自动恢复；「关闭」只隐藏贴图，「销毁」才删除文件。",
+  pinsCount: (count) => `已保存 ${count} 张贴图`,
+  pinsShowAll: "显示全部",
+  pinsHideAll: "隐藏全部",
+  pinsCloseAll: "关闭全部",
+  hidePinsOnCapture: "截图时隐藏贴图",
+  hidePinsOnCaptureHint: "截图前先隐藏桌面贴图，截完自动恢复，避免贴图遮挡要截的画面。",
+  shelfCopy: "截图自动放入收纳盒",
+  shelfCopyHint: "每次复制截图时，同时保存一份 PNG 到「文件中转」收纳盒，方便拖进其他窗口。",
 };
 export const en: ScreenshotPluginText = {
   actions: "In-capture shortcuts", actionsHint: "Active only while capturing. For example, use Alt+Z for Undo. These do not reserve system-wide keys.", actionsConflict: "These keys are already used by another capture action. Choose another combination.",
@@ -57,4 +71,14 @@ export const en: ScreenshotPluginText = {
   delayOff: "Immediate",
   delaySeconds: (seconds) => `${seconds} s`,
   toolShortcuts: "Tool keys (while capturing)",
+  pins: "Desktop pins",
+  pinsHint: "Pins are stored in app data and restored on next launch. Close only hides a pin; Destroy deletes its file.",
+  pinsCount: (count) => `${count} saved pin(s)`,
+  pinsShowAll: "Show all",
+  pinsHideAll: "Hide all",
+  pinsCloseAll: "Close all",
+  hidePinsOnCapture: "Hide pins while capturing",
+  hidePinsOnCaptureHint: "Temporarily hides desktop pins before freezing the screen so they never cover the capture.",
+  shelfCopy: "Auto add screenshots to shelf",
+  shelfCopyHint: "Also saves a PNG copy to the file shelf whenever a screenshot is copied.",
 };

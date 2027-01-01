@@ -10,6 +10,10 @@ export type QuickActionsText = {
   kindOpenPage: string;
   kindOpenSettings: string;
   kindScenario: string;
+  kindScreenshot: string;
+  screenshotCapture: string;
+  screenshotClipboardPin: string;
+  screenshotRecording: string;
   targetLabel: string;
   pathPlaceholder: string;
   add: string;
@@ -29,6 +33,10 @@ export const zhCN: QuickActionsText = {
   kindOpenPage: "打开岛内页面",
   kindOpenSettings: "打开设置页",
   kindScenario: "切换场景",
+  kindScreenshot: "截图与钉图",
+  screenshotCapture: "区域截图（自动识码）",
+  screenshotClipboardPin: "剪贴板钉图",
+  screenshotRecording: "开始录屏",
   targetLabel: "目标",
   pathPlaceholder: "例如 https://… 或 D:\\Notes",
   add: "添加快捷动作",
@@ -48,6 +56,10 @@ export const en: QuickActionsText = {
   kindOpenPage: "Open an island page",
   kindOpenSettings: "Open a settings page",
   kindScenario: "Switch scenario",
+  kindScreenshot: "Screenshot & pin",
+  screenshotCapture: "Capture region (auto decode codes)",
+  screenshotClipboardPin: "Pin from clipboard",
+  screenshotRecording: "Start recording",
   targetLabel: "Target",
   pathPlaceholder: "e.g. https://… or D:\\Notes",
   add: "Add quick action",
@@ -67,6 +79,10 @@ export const es: QuickActionsText = {
   kindOpenPage: "Abrir una página de la isla",
   kindOpenSettings: "Abrir una página de ajustes",
   kindScenario: "Cambiar de escenario",
+  kindScreenshot: "Captura y fijación",
+  screenshotCapture: "Capturar región (decodifica códigos)",
+  screenshotClipboardPin: "Fijar desde portapapeles",
+  screenshotRecording: "Iniciar grabación",
   targetLabel: "Destino",
   pathPlaceholder: "p. ej., https://… o D:\\Notas",
   add: "Añadir acción rápida",
@@ -86,6 +102,10 @@ export const ja: QuickActionsText = {
   kindOpenPage: "島のページを開く",
   kindOpenSettings: "設定ページを開く",
   kindScenario: "シーンを切り替える",
+  kindScreenshot: "キャプチャとピン",
+  screenshotCapture: "範囲キャプチャ（コード自動認識）",
+  screenshotClipboardPin: "クリップボードからピン留め",
+  screenshotRecording: "録画を開始",
   targetLabel: "対象",
   pathPlaceholder: "例：https://… または D:\\Notes",
   add: "クイック操作を追加",
@@ -105,6 +125,10 @@ export const ko: QuickActionsText = {
   kindOpenPage: "섬 페이지 열기",
   kindOpenSettings: "설정 페이지 열기",
   kindScenario: "시나리오 전환",
+  kindScreenshot: "캡처 및 고정",
+  screenshotCapture: "영역 캡처(코드 자동 인식)",
+  screenshotClipboardPin: "클립보드에서 고정",
+  screenshotRecording: "녹화 시작",
   targetLabel: "대상",
   pathPlaceholder: "예: https://… 또는 D:\\Notes",
   add: "빠른 작업 추가",

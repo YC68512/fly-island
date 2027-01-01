@@ -1126,6 +1126,7 @@ const ko: Translations = {
       saveFolderHint: "스크린샷, 스크롤 스크린샷, 고정 이미지, 녹화가 기본으로 여기에 저장됩니다. 저장 대화 상자에서 폴더를 선택해도 이 위치가 바뀝니다.",
       saveFolderDefault: "다운로드 폴더(시스템 기본)", saveFolderChoose: "폴더 선택", saveFolderReset: "기본값 사용",
       crosshair: "십자 가이드선 표시", captureDelay: "지연 캡처", captureDelayHint: "전역 단축키와 「지금 캡처」에서 카운트다운 후 화면을 고정합니다. 오른쪽 클릭 메뉴와 드롭다운을 연 채로 찍을 수 있습니다. Esc 또는 카드를 클릭해 취소하세요.", delayOff: "즉시", delaySeconds: (s) => `${s}초`, toolShortcuts: "도구 키(캡처 중)",
+    pins: "데스크톱 고정 이미지", pinsHint: "고정 이미지는 앱 데이터에 저장되고 다음 실행 시 복원됩니다. 「닫기」는 숨기기만 하며 「파괴」하면 파일이 삭제됩니다.", pinsCount: (count) => `저장된 고정 이미지 ${count}개`, pinsShowAll: "모두 표시", pinsHideAll: "모두 숨기기", pinsCloseAll: "모두 닫기", hidePinsOnCapture: "캡처 중 고정 이미지 숨기기", hidePinsOnCaptureHint: "화면을 고정하기 전에 고정 이미지를 숨겨 캡처를 가리지 않게 합니다.", shelfCopy: "캡처를 보관함에 자동으로 넣기", shelfCopyHint: "스크린샷을 복사할 때 PNG도 파일 보관함에 저장합니다.",
     },
     plainLinesHint: "한 줄씩 자동 줄 바꿈 기능 사용",
     copyBilingual: "이중 언어 텍스트 복사",
@@ -1257,6 +1258,8 @@ const ko: Translations = {
     pinMenuDestroy: "파괴하다",
     toolLine: "직선", toolPolyline: "폴리라인", solidCover: "단색", solidColorLabel: "가리기 색상", pickCoverColor: "배경색 추출", solidPickHint: "이미지를 클릭해 가리기 색상을 추출 · Esc 취소", numberLabel: "설명", numberLabelPlaceholder: "짧은 설명 추가", ratioFree: "자유", repeatLast: "마지막 반복", polylineHint: "클릭하여 점 추가 · 더블클릭 또는 Enter로 완료 · Esc 취소",
     delayCountdown: "{n}초 후 캡처 · Esc 또는 클릭하여 취소",
+    copyToShelf: "보관함에 넣기", copyToShelfHint: "파일 보관함에 저장하여 드래그하거나 나중에 사용", shelfFailed: "보관함에 넣지 못했습니다", barcodeResult: "코드 인식 결과", barcodeCopy: "텍스트 복사",
+    pinMenuCopyText: "원본 텍스트 복사", pinMenuOpacityDown: "불투명도 낮추기", pinMenuOpacityUp: "불투명도 높이기", pinHighlight: "강조 표시", pinOpacity: (p) => `불투명도 ${p}%`, copyTable: "표 복사",
   },
   settings: {
     configTransfer: {

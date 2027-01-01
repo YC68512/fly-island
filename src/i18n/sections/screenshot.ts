@@ -129,6 +129,17 @@ export type ScreenshotText = {
   repeatLast: string;
   polylineHint: string;
   delayCountdown: string;
+  copyToShelf: string;
+  copyToShelfHint: string;
+  shelfFailed: string;
+  barcodeResult: string;
+  barcodeCopy: string;
+  pinMenuCopyText: string;
+  pinMenuOpacityDown: string;
+  pinMenuOpacityUp: string;
+  pinHighlight: string;
+  pinOpacity: (percent: number) => string;
+  copyTable: string;
 };
 
 export const zhCN: ScreenshotText = {
@@ -254,6 +265,17 @@ export const zhCN: ScreenshotText = {
   repeatLast: "重复上次",
   polylineHint: "单击添加折点 · 双击或 Enter 完成 · Esc 取消",
   delayCountdown: "{n} 秒后截图 · Esc 或点击取消",
+  copyToShelf: "放入收纳盒",
+  copyToShelfHint: "保存到收纳盒，可拖到其他窗口或稍后取用",
+  shelfFailed: "放入收纳盒失败",
+  barcodeResult: "识别结果",
+  barcodeCopy: "复制文本",
+  pinMenuCopyText: "复制原文",
+  pinMenuOpacityDown: "降低透明度",
+  pinMenuOpacityUp: "提高透明度",
+  pinHighlight: "划重点",
+  pinOpacity: (percent) => `透明度 ${percent}%`,
+  copyTable: "复制表格",
 };
 
 export const en: ScreenshotText = {
@@ -379,4 +401,15 @@ export const en: ScreenshotText = {
   repeatLast: "Repeat last",
   polylineHint: "Click to add points · Double-click or Enter to finish · Esc to cancel",
   delayCountdown: "Capturing in {n}s · Esc or click to cancel",
+  copyToShelf: "Add to shelf",
+  copyToShelfHint: "Save to the file shelf for dragging or later use",
+  shelfFailed: "Could not add to shelf",
+  barcodeResult: "Code result",
+  barcodeCopy: "Copy text",
+  pinMenuCopyText: "Copy text",
+  pinMenuOpacityDown: "Decrease opacity",
+  pinMenuOpacityUp: "Increase opacity",
+  pinHighlight: "Highlight",
+  pinOpacity: (percent) => `Opacity ${percent}%`,
+  copyTable: "Copy table",
 };

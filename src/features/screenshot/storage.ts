@@ -88,6 +88,8 @@ export type ScreenshotSettings = {
   /** 截图 / 长截图 / 贴图 / 录屏另存为默认落到的文件夹；null 表示用系统默认（下载 / 视频）。 */
   saveFolder: string | null;
   recordingCopyToShelf: boolean;
+  screenshotCopyToShelf: boolean;
+  hidePinsOnCapture: boolean;
   recordingPreferences: RecordingPreferences;
   actions: typeof DEFAULT_CAPTURE_ACTIONS;
   shortcut: string; shortcutEnabled: boolean; showMagnifier: boolean; windowSnapping: boolean; showHints: boolean;
@@ -102,6 +104,8 @@ export const DEFAULT_SCREENSHOT_SETTINGS: ScreenshotSettings = {
   recordingFolder: null,
   saveFolder: null,
   recordingCopyToShelf: true,
+  screenshotCopyToShelf: false,
+  hidePinsOnCapture: true,
   recordingPreferences: { ...DEFAULT_RECORDING_PREFERENCES },
   actions: { ...DEFAULT_CAPTURE_ACTIONS },
   shortcutIssue: null, shortcut: "Alt+A", shortcutEnabled: true, showMagnifier: true, windowSnapping: true, showHints: true,
@@ -116,6 +120,8 @@ export function normalizeScreenshotSettings(value: unknown): ScreenshotSettings 
     saveFolder: typeof raw.saveFolder === "string" && raw.saveFolder.trim() && raw.saveFolder.length <= 4096 ? raw.saveFolder : null,
     recordingShortcut: typeof raw.recordingShortcut === "string" && raw.recordingShortcut.length <= 80 ? raw.recordingShortcut.trim() : "",
     recordingCopyToShelf: typeof raw.recordingCopyToShelf === "boolean" ? raw.recordingCopyToShelf : defaults.recordingCopyToShelf,
+    screenshotCopyToShelf: typeof raw.screenshotCopyToShelf === "boolean" ? raw.screenshotCopyToShelf : defaults.screenshotCopyToShelf,
+    hidePinsOnCapture: typeof raw.hidePinsOnCapture === "boolean" ? raw.hidePinsOnCapture : defaults.hidePinsOnCapture,
     recordingPreferences: normalizeRecordingPreferences(raw.recordingPreferences),
     scrollEnabled: typeof raw.scrollEnabled === "boolean" ? raw.scrollEnabled : defaults.scrollEnabled,
     actions: normalizeCaptureActions(raw.actions),

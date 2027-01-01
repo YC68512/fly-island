@@ -28,12 +28,20 @@ paint.fillText("Right column", 400, 150);
 paint.fillText("Bottom paragraph", 60, 830);
 (Reflect.get(window, "__TAURI_INTERNALS__") as { convertFileSrc: (path: string) => string }).convertFileSrc = () => fixture.toDataURL();
 
-let recognized = 0, revealed = 0, destroyed = 0, copied = "";
+let recognized = 0, revealed = 0, destroyed = 0, copied = "", copiedHtml = "", copiedDocument = "", tableMode = false;
 mockIPC((command, payload) => {
   const args = (payload ?? {}) as Record<string, unknown>;
   if (command === "screenshot_pinned_src") return "C:/test/document.png";
+  if (command === "screenshot_copy_document") { copiedHtml = String(args.html); copiedDocument = String(args.text); return null; }
   if (command === "screenshot_pin_ocr_lines") {
     recognized++;
+    if (tableMode) {
+      return [
+        ["编号", 40, 30, 60, 20], ["名称", 220, 30, 60, 20],
+        ["00123", 40, 80, 60, 20], ["A<B", 220, 80, 60, 20],
+        ["00456", 40, 130, 60, 20], ["合计", 220, 130, 60, 20],
+      ];
+    }
     return [
       ["微 信 电 脑 端", 40, 30, 220, 48],
       ["截 图", 270, 32, 120, 46],
@@ -160,6 +168,33 @@ check(!document.querySelector('[role="tooltip"]'), "leaving the close button hid
 
 await act(async () => titleButtons[2].click());
 check(destroyed === 1, "closing the result window releases its temporary image");
+
+// Phase 2: table copy and confusable-character replacement on a fresh window instance.
+await act(async () => root.unmount());
+tableMode = true;
+const tableRoot = createRoot(document.getElementById("root")!);
+await act(async () => tableRoot.render(<StrictMode><I18nProvider><ScreenshotOcrWindow /></I18nProvider></StrictMode>));
+await settle();
+const tableEditor = document.querySelector<HTMLElement>(".shot-ocr-editor")!;
+const tableButton = document.querySelector<HTMLButtonElement>(".shot-ocr-copy-table");
+check(Boolean(tableButton) && tableButton?.textContent === t.copyTable, "table-like OCR lines add a Copy table button");
+if (tableButton) {
+  await act(async () => { tableButton.click(); await settle(); });
+}
+check(copiedDocument.includes("00123\tA<B") && copiedHtml.includes("mso-number-format:'\\@'") && copiedHtml.includes("A&lt;B"),
+  "table copy writes TSV and escaped HTML that keeps leading zeros");
+const ambiguous = [...tableEditor.querySelectorAll<HTMLElement>(".shot-ocr-char")].find((node) => node.textContent === "0");
+check(Boolean(ambiguous), "confusable characters are marked with a dotted span");
+if (ambiguous) {
+  await act(async () => {
+    ambiguous.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }));
+  });
+  const option = document.querySelector<HTMLButtonElement>(".shot-ocr-char-menu button");
+  const replacement = option?.textContent ?? "";
+  await act(async () => { option?.click(); });
+  check(Boolean(option) && ambiguous.textContent === replacement && ambiguous.textContent !== "0",
+    "right-clicking a confusable character replaces it with the chosen look-alike");
+}
 
 document.getElementById("results")!.textContent = messages.join("\n");
 document.documentElement.dataset.testResult = messages.some((line) => line.startsWith("FAIL")) ? "failed" : "passed";

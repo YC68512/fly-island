@@ -8,7 +8,7 @@ import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton
 import { ShortcutRecordButton } from "../../components/controls/ShortcutRecordButton";
 import { ShortcutResetButton } from "../../components/controls/ShortcutResetButton";
 import { useNativePluginStates, setNativePluginEnabled } from "../../features/plugins/native";
-import { configureScreenshotPlugin, screenshotCapabilities, startCaptureTask } from "../../features/screenshot/api";
+import { configureScreenshotPlugin, pinCount, pinsCloseAll, pinsHideAll, pinsShowAll, screenshotCapabilities, startCaptureTask } from "../../features/screenshot/api";
 import { DEFAULT_SCREENSHOT_SETTINGS, CAPTURE_DELAYS, type CaptureDelay, type ScreenshotSettings } from "../../features/screenshot/storage";
 import { SettingsSelect } from "../../components/settings/SettingsSelect";
 import { useScreenshotSettings, updateScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
@@ -43,7 +43,13 @@ export function ScreenshotPluginSettings({ settings, onBack, issue: suppliedIssu
   const [busy, setBusy] = useState(false);
   const [available, setAvailable] = useState(false);
   const [recordingAvailable, setRecordingAvailable] = useState(false);
+  const [pinTotal, setPinTotal] = useState(0);
   const recordArea = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void pinCount().then((count) => { if (alive) setPinTotal(count); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   useEffect(() => {
     let alive = true;
     void screenshotCapabilities().then((caps) => { if (alive) { setAvailable(caps.screenshot); setRecordingAvailable(caps.recording); } }).catch((cause) => { if (alive) setError(String(cause)); });
@@ -156,6 +162,22 @@ export function ScreenshotPluginSettings({ settings, onBack, issue: suppliedIssu
         <SettingsSelect ariaLabel={t.captureDelay} value={String(config.captureDelaySeconds)}
           options={CAPTURE_DELAYS.map((seconds) => ({ value: String(seconds), label: seconds === 0 ? t.delayOff : t.delaySeconds(seconds) }))}
           onChange={(value) => { try { save({ captureDelaySeconds: Number(value) as CaptureDelay }); setError(""); } catch (cause) { setError(String(cause)); } }} />
+      } />
+      <SettingsToggleRow title={t.hidePinsOnCapture} description={t.hidePinsOnCaptureHint} checked={config.hidePinsOnCapture}
+        onChange={(hidePinsOnCapture) => { try { save({ hidePinsOnCapture }); setError(""); } catch (cause) { setError(String(cause)); } }} />
+      <SettingsToggleRow title={t.shelfCopy} description={t.shelfCopyHint} checked={config.screenshotCopyToShelf}
+        onChange={(screenshotCopyToShelf) => { try { save({ screenshotCopyToShelf }); setError(""); } catch (cause) { setError(String(cause)); } }} />
+    </SettingsGroup>
+    <SettingsGroup title={t.pins}>
+      <SettingsRow title={t.pins} description={t.pinsHint} control={
+        <span className="screenshot-plugin-pins-count">{t.pinsCount(pinTotal)}</span>
+      } />
+      <SettingsRow title={t.pinsShowAll} control={
+        <div className="screenshot-plugin-pins-actions">
+          <SettingsLinkButton disabled={busy} onClick={() => void perform(async () => { await pinsShowAll(); setPinTotal(await pinCount()); })}>{t.pinsShowAll}</SettingsLinkButton>
+          <SettingsLinkButton disabled={busy} onClick={() => void perform(async () => { await pinsHideAll(); setPinTotal(await pinCount()); })}>{t.pinsHideAll}</SettingsLinkButton>
+          <SettingsLinkButton disabled={busy} onClick={() => void perform(async () => { await pinsCloseAll(); setPinTotal(0); })}>{t.pinsCloseAll}</SettingsLinkButton>
+        </div>
       } />
     </SettingsGroup>
     <SettingsGroup title={t.extensions}>

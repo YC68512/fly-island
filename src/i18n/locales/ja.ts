@@ -1126,6 +1126,7 @@ const ja: Translations = {
       saveFolderHint: "スクリーンショット、スクロールスクリーンショット、貼り付け画像、録画の保存先は既定でここになります。保存ダイアログでフォルダーを選ぶと、ここも変わります。",
       saveFolderDefault: "ダウンロードフォルダー（システム既定）", saveFolderChoose: "フォルダーを選択してください", saveFolderReset: "既定に戻す",
       crosshair: "十字ガイドラインを表示", captureDelay: "遅延キャプチャ", captureDelayHint: "グローバルショートカットと「今すぐキャプチャ」で、カウントダウン後に画面を固定します。右クリックメニューやドロップダウンを開いたまま撮れます。Esc またはカードをクリックでキャンセルします。", delayOff: "即時", delaySeconds: (s) => `${s} 秒`, toolShortcuts: "ツールキー（キャプチャ中）",
+    pins: "デスクトップピン", pinsHint: "ピンはアプリデータに保存され、次回起動時に復元されます。「閉じる」は非表示のみ、「破壊」でファイルを削除します。", pinsCount: (count) => `${count} 件のピンを保存中`, pinsShowAll: "すべて表示", pinsHideAll: "すべて隠す", pinsCloseAll: "すべて閉じる", hidePinsOnCapture: "キャプチャ時にピンを隠す", hidePinsOnCaptureHint: "画面固定の前にピンを一時的に隠し、キャプチャを隠さないようにします。", shelfCopy: "キャプチャを自動でトレイに追加", shelfCopyHint: "キャプチャをコピーするたびに PNG もファイルトレイに保存します。",
     },
     plainLinesHint: "行ごとに自動折り返し",
     copyBilingual: "バイリンガルテキストをコピーする",
@@ -1257,6 +1258,8 @@ const ja: Translations = {
     pinMenuDestroy: "破壊する",
     toolLine: "直線", toolPolyline: "ポリライン", solidCover: "単色", solidColorLabel: "隠す色", pickCoverColor: "背景色を取得", solidPickHint: "画像をクリックして隠す色を取得 · Esc でキャンセル", numberLabel: "説明", numberLabelPlaceholder: "短い説明を追加", ratioFree: "自由", repeatLast: "前回を繰り返す", polylineHint: "クリックで点を追加 · ダブルクリックまたは Enter で完了 · Esc でキャンセル",
     delayCountdown: "{n} 秒後に撮影 · Esc またはクリックでキャンセル",
+    copyToShelf: "トレイに追加", copyToShelfHint: "ファイルトレイに保存し、ドラッグや後で使えます", shelfFailed: "トレイへの追加に失敗しました", barcodeResult: "コード認識結果", barcodeCopy: "テキストをコピー",
+    pinMenuCopyText: "テキストをコピー", pinMenuOpacityDown: "不透明度を下げる", pinMenuOpacityUp: "不透明度を上げる", pinHighlight: "ハイライト", pinOpacity: (p) => `不透明度 ${p}%`, copyTable: "表をコピー",
   },
   settings: {
     configTransfer: {

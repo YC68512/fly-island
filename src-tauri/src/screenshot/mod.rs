@@ -4,6 +4,8 @@
 //! 每个插件只加自己的命令与界面。
 
 mod capture;
+pub(crate) mod barcode;
+mod ocr_layout;
 pub(crate) mod countdown;
 pub(crate) mod document_api;
 mod document_export;
@@ -30,6 +32,9 @@ mod ocr;
 mod ocr_engine;
 pub(crate) mod ocr_resources;
 pub(crate) mod hotkey;
+pub(crate) mod pin_store;
+mod pin_index;
+mod pin_window;
 pub(crate) mod pin;
 pub(crate) mod window;
 // Tauri 的 #[command] 宏把辅助符号生成在定义模块（pin）里；注册路径需要这里重导出。
@@ -46,7 +51,7 @@ struct PinPlacement {
 /// Computes exact physical window dimensions `(win_w, win_h, glow_phys)` for a pinned image.
 /// Normal screenshots that fit the monitor stay strictly 1:1 physical pixels for razor-sharp rendering;
 /// only oversized captures (e.g. long screenshots taller than the screen) are scaled to 90% of the monitor.
-fn pin_physical_dimensions(
+pub(super) fn pin_physical_dimensions(
     image_w: u32,
     image_h: u32,
     monitor_w: u32,
@@ -73,7 +78,6 @@ fn pin_physical_dimensions(
 /// Register lightweight state only. Installation enables hotkeys; capture resources load on demand.
 pub(crate) fn init(app: &tauri::AppHandle) {
     use tauri::{Emitter as _, Manager};
-    pin::cleanup_stale(app);
     let recording_app = app.clone();
     tauri::async_runtime::spawn_blocking(move || recording::cache::cleanup_stale(&recording_app));
     // 贴图窗口 label → 本地图片路径。窗口 URL 只带 window=pinned-image 一个参数
@@ -94,6 +98,7 @@ pub(crate) fn init(app: &tauri::AppHandle) {
             let _ = app.emit_to(&label, "pin-menu-action", id.strip_prefix("pin:").unwrap_or(id));
         }
     });
+    pin_store::init_store(app);
     hotkey::init(app);
 }
 
@@ -116,6 +121,26 @@ pub async fn screenshot_copy_png(png_base64: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || capture::copy_png_to_clipboard(&bytes))
         .await
         .map_err(|error| format!("复制任务失败：{error}"))?
+}
+
+/// 把截图 PNG 写入应用数据目录下的 screenshots 并加入文件中转收纳盒。
+#[tauri::command]
+pub async fn screenshot_copy_to_shelf(app: tauri::AppHandle, png_base64: String) -> Result<String, String> {
+    use base64::Engine as _;
+    use tauri::Manager;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(png_base64.as_bytes())
+        .map_err(|error| format!("图片数据无法解码：{error}"))?;
+    let dir = app.path().app_data_dir().map_err(|error| format!("找不到应用数据目录：{error}"))?.join("screenshots");
+    let path = tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        std::fs::create_dir_all(&dir).map_err(|error| format!("无法创建截图目录：{error}"))?;
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|v| v.as_nanos()).unwrap_or(0);
+        let path = dir.join(format!("FlyIsland-shot-{stamp}.png"));
+        std::fs::write(&path, &bytes).map_err(|error| format!("无法写入截图：{error}"))?;
+        Ok(path.to_string_lossy().into_owned())
+    }).await.map_err(|error| format!("保存任务失败：{error}"))??;
+    crate::file_shelf::add_file_shelf_paths(vec![path.clone()]).await?;
+    Ok(path)
 }
 
 /// 把标注合成后的 PNG（base64）保存到「图片\fly-island」，返回保存路径。
@@ -185,35 +210,32 @@ pub async fn screenshot_fonts() -> Result<Vec<String>, String> {
 }
 
 /// 按行识别，返回 (文字, x, y, 宽, 高)，坐标是截图区域的像素。
-#[tauri::command]
-pub async fn screenshot_ocr_lines(app: tauri::AppHandle, png_base64: String) -> Result<Vec<(String, i32, i32, i32, i32)>, String> {
+async fn run_ocr_lines(app: &tauri::AppHandle, png_base64: String) -> Result<Vec<ocr_engine::Line>, String> {
     runtime::require_enabled()?;
     use base64::Engine as _;
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(png_base64.as_bytes())
         .map_err(|error| format!("图片数据无法解码：{error}"))?;
-    let dir = resolve_engine_dir(&app);
-    let lines = tauri::async_runtime::spawn_blocking(move || match dir {
+    let dir = resolve_engine_dir(app);
+    tauri::async_runtime::spawn_blocking(move || match dir {
         Some(dir) => ocr_engine::recognize_lines(&bytes, &dir),
-        None => ocr::recognize_lines(&bytes).map(|items| {
-            items
-                .into_iter()
-                .map(|line| ocr_engine::Line {
-                    text: line.text,
-                    x: line.x,
-                    y: line.y,
-                    width: line.width,
-                    height: line.height,
-                })
-                .collect()
-        }),
+        None => ocr::recognize_lines(&bytes).map(|items| items.into_iter().map(Into::into).collect()),
     })
     .await
-    .map_err(|error| format!("识别任务失败：{error}"))??;
-    Ok(lines
-        .into_iter()
-        .map(|line| (line.text, line.x, line.y, line.width, line.height))
-        .collect())
+    .map_err(|error| format!("识别任务失败：{error}"))?
+}
+
+#[tauri::command]
+pub async fn screenshot_ocr_lines(app: tauri::AppHandle, png_base64: String) -> Result<Vec<(String, i32, i32, i32, i32)>, String> {
+    let lines = run_ocr_lines(&app, png_base64).await?;
+    Ok(lines.into_iter().map(|line| (line.text, line.x, line.y, line.width, line.height)).collect())
+}
+
+/// OCR lines with per-character horizontal centers for character selection and proofreading.
+#[tauri::command]
+pub(crate) async fn screenshot_ocr_rich(app: tauri::AppHandle, png_base64: String) -> Result<Vec<ocr_layout::RichLine>, String> {
+    let lines = run_ocr_lines(&app, png_base64).await?;
+    Ok(lines.into_iter().map(|line| ocr_layout::RichLine { text: line.text, x: line.x, y: line.y, width: line.width, height: line.height, char_xs: line.char_xs }).collect())
 }
 /// 内置 OCR 模型的资源目录；还没下载时返回 None，调用方使用系统 OCR（模型由用户在设置中手动下载）。
 fn resolve_engine_dir(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
@@ -244,7 +266,6 @@ pub(crate) async fn screenshot_pin_image(
     window: tauri::WebviewWindow,
 ) -> Result<String, String> {
     use base64::Engine as _;
-    use tauri::{WebviewUrl, WebviewWindowBuilder};
     runtime::require_enabled()?;
     trace("pin: start");
     let bytes = base64::engine::general_purpose::STANDARD
@@ -300,57 +321,28 @@ pub(crate) async fn screenshot_pin_image(
             (f64::from(monitor.position().y) + (f64::from(monitor.size().height) - f64::from(pin_phys_h)) / 2.0).round() as i32,
         )))
     };
-    let placement = PinPlacement { origin: physical_origin, physical_size: target_physical_size };
-    // Register before the WebView loads: its first IPC must already find the image.
-    use tauri::Manager;
-    app.state::<std::sync::Mutex<std::collections::HashMap<String, String>>>()
-        .lock().map_err(|error| error.to_string())?.insert(label.clone(), path.clone());
-    app.state::<std::sync::Mutex<std::collections::HashMap<String, PinPlacement>>>()
-        .lock().map_err(|error| error.to_string())?.insert(label.clone(), placement);
-    // 窗口创建丢到主线程执行，结果用 channel 带回；带 10s 超时，绝不让前端干等。
-    let (sender, receiver) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
-    let app_for_build = app.clone();
-    let label_for_build = label.clone();
-    app.run_on_main_thread(move || {
-        if let Err(error) = runtime::require_enabled() { let _ = sender.send(Err(error)); return; }
-        let builder = WebviewWindowBuilder::new(&app_for_build, &label_for_build, WebviewUrl::App(url.into()))
-            .title("Fly Island")
-            .inner_size(width, height)
-            .decorations(false)
-            .transparent(!is_ocr)
-            .always_on_top(true)
-            .skip_taskbar(true)
-            .resizable(is_ocr)
-            // 贴图光晕由前端 CSS 画，阴影关掉避免重复；提取文字结果窗口保留系统阴影。
-            .shadow(is_ocr)
-            // 先隐藏，等前端图片加载完再 show，避免「空白窗口闪一下再出图」。
-            .visible(false);
-        let builder = if physical_origin.is_none() { builder.center() } else { builder };
-        let result = builder
-            .build()
-            .map(|window| {
-                if let Some((x, y)) = placement.origin {
-                    let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
-                }
-                if let Some((w, h)) = placement.physical_size {
-                    let _ = window.set_size(tauri::PhysicalSize::new(w, h));
-                }
-            })
-            .map_err(|error| format!("无法创建贴图窗口：{error}"));
-        let _ = sender.send(result);
-    })
-    .map_err(|error| format!("无法调度贴图窗口创建：{error}"))?;
-    let built = tauri::async_runtime::spawn_blocking(move || {
-        receiver.recv_timeout(std::time::Duration::from_secs(10))
-    })
-    .await
-    .map_err(|error| format!("贴图任务失败：{error}"))?
-    .map_err(|_| "创建贴图窗口超时".to_string())?;
+    let built = crate::screenshot::pin_window::build_pin_window(
+        app.clone(), label.clone(), path.clone(), url, width, height,
+        physical_origin, target_physical_size, is_ocr, true, false,
+    ).await;
     if let Err(error) = built {
-        let _ = app.state::<std::sync::Mutex<std::collections::HashMap<String, String>>>().lock().map(|mut entries| entries.remove(&label));
-        let _ = app.state::<std::sync::Mutex<std::collections::HashMap<String, PinPlacement>>>().lock().map(|mut entries| entries.remove(&label));
-        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_file(&path);
         return Err(error);
+    }
+    if !is_ocr {
+        use tauri::Manager;
+        let (x, y, w, h) = {
+            let window = app.get_webview_window(&label);
+            window.and_then(|win| {
+                let pos = win.outer_position().ok()?;
+                let size = win.outer_size().ok()?;
+                Some((pos.x, pos.y, size.width, size.height))
+            }).unwrap_or((physical_origin.unwrap_or((0, 0)).0, physical_origin.unwrap_or((0, 0)).1, pin_phys_w, pin_phys_h))
+        };
+        pin_store::register_pin(pin_index::PinRecord {
+            label: label.clone(), path: path.clone(), x, y, width: w, height: h,
+            opacity: 1.0, topmost: true, shadow: false, hidden: false, text: None,
+        });
     }
     trace("pin: window built");
     Ok(label)
@@ -414,6 +406,14 @@ pub(crate) async fn screenshot_pin_menu(
         .map_err(|error| format!("菜单创建失败：{error}"))?;
     let copy = MenuItem::with_id(&app, "pin:copy", if en { "Copy image" } else { "复制图像" }, true, None::<&str>)
         .map_err(|error| format!("菜单创建失败：{error}"))?;
+    let copy_text = MenuItem::with_id(&app, "pin:copy-text", if en { "Copy text" } else { "复制原文" }, true, None::<&str>)
+        .map_err(|error| format!("菜单创建失败：{error}"))?;
+    let highlight = MenuItem::with_id(&app, "pin:highlight", if en { "Highlight" } else { "划重点" }, true, None::<&str>)
+        .map_err(|error| format!("菜单创建失败：{error}"))?;
+    let opacity_down = MenuItem::with_id(&app, "pin:opacity-down", if en { "Decrease opacity" } else { "降低透明度" }, true, None::<&str>)
+        .map_err(|error| format!("菜单创建失败：{error}"))?;
+    let opacity_up = MenuItem::with_id(&app, "pin:opacity-up", if en { "Increase opacity" } else { "提高透明度" }, true, None::<&str>)
+        .map_err(|error| format!("菜单创建失败：{error}"))?;
     let save = MenuItem::with_id(&app, "pin:save", if en { "Save image" } else { "保存图像" }, true, None::<&str>)
         .map_err(|error| format!("菜单创建失败：{error}"))?;
     let sep1 = PredefinedMenuItem::separator(&app).map_err(|error| format!("菜单创建失败：{error}"))?;
@@ -427,7 +427,8 @@ pub(crate) async fn screenshot_pin_menu(
     let destroy = MenuItem::with_id(&app, "pin:destroy", if en { "Destroy" } else { "销毁" }, true, None::<&str>)
         .map_err(|error| format!("菜单创建失败：{error}"))?;
     let menu = Menu::with_items(&app, &[
-        &text, &recognize, &copy, &save, &sep1, &shadow_item, &topmost_item, &sep2, &close, &destroy,
+        &text, &recognize, &copy, &copy_text, &save, &highlight, &sep1, &opacity_down, &opacity_up,
+        &shadow_item, &topmost_item, &sep2, &close, &destroy,
     ]).map_err(|error| format!("菜单创建失败：{error}"))?;
     // 菜单对象必须保活到点击完成，存进托管状态（新菜单会替掉旧的）。
     let state = app.state::<std::sync::Mutex<Option<(String, tauri::menu::Menu<tauri::Wry>)>>>();
@@ -456,7 +457,7 @@ pub(crate) async fn screenshot_copy_document(html: String, text: String) -> Resu
 }
 
 /// 从托管状态取贴图的临时文件路径。
-fn pinned_path(app: &tauri::AppHandle, label: &str) -> Result<std::path::PathBuf, String> {
+pub(super) fn pinned_path(app: &tauri::AppHandle, label: &str) -> Result<std::path::PathBuf, String> {
     use tauri::Manager;
     let state = app.state::<std::sync::Mutex<std::collections::HashMap<String, String>>>();
     let entries = state.lock().map_err(|error| format!("贴图状态不可用：{error}"))?;
@@ -489,12 +490,10 @@ pub(crate) async fn screenshot_pin_save_image(app: tauri::AppHandle, label: Stri
 }
 
 /// 按行识别贴图里的文字，坐标是原图像素；读临时文件，不经过 WebView。
-#[tauri::command]
-pub(crate) async fn screenshot_pin_ocr_lines(app: tauri::AppHandle, label: String) -> Result<Vec<(String, i32, i32, i32, i32)>, String> {
+async fn run_pin_ocr_lines(app: &tauri::AppHandle, label: &str) -> Result<Vec<ocr_engine::Line>, String> {
     runtime::require_enabled()?;
-    use image::GenericImageView as _;
-    let dir = resolve_engine_dir(&app);
-    let path = pinned_path(&app, &label)?;
+    let dir = resolve_engine_dir(app);
+    let path = pinned_path(app, label)?;
     let (lines, zoom) = tauri::async_runtime::spawn_blocking(move || {
         let bytes = std::fs::read(&path).map_err(|error| format!("读取贴图文件失败：{error}"))?;
         // 小图上的字太小、OCR 识别不全：放大到至少 2 倍再识别，坐标最后按比例缩回。
@@ -505,7 +504,7 @@ pub(crate) async fn screenshot_pin_ocr_lines(app: tauri::AppHandle, label: Strin
                 return Ok((lines, 1));
             }
             Ok(img) if img.width() < 1000 => {
-                let (w, h) = img.dimensions();
+                let (w, h) = image::GenericImageView::dimensions(&img);
                 let big = img.resize_exact(w * 2, h * 2, image::imageops::FilterType::Lanczos3);
                 let mut png = Vec::new();
                 big.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
@@ -516,34 +515,37 @@ pub(crate) async fn screenshot_pin_ocr_lines(app: tauri::AppHandle, label: Strin
         };
         let lines = match dir {
             Some(dir) => ocr_engine::recognize_lines(&source, &dir),
-            None => ocr::recognize_lines(&source).map(|items| {
-                items
-                    .into_iter()
-                    .map(|line| ocr_engine::Line {
-                        text: line.text,
-                        x: line.x,
-                        y: line.y,
-                        width: line.width,
-                        height: line.height,
-                    })
-                    .collect()
-            }),
+            None => ocr::recognize_lines(&source).map(|items| items.into_iter().map(Into::into).collect()),
         }
         .map_err(|error| format!("文字识别失败：{error}"))?;
         Ok::<_, String>((lines, zoom))
     })
     .await
     .map_err(|error| format!("识别任务失败：{error}"))??;
-    Ok(lines
-        .into_iter()
-        .map(|line| (line.text, line.x / zoom, line.y / zoom, line.width / zoom, line.height / zoom))
-        .collect())
+    Ok(lines.into_iter().map(|mut line| {
+        line.x /= zoom; line.y /= zoom; line.width /= zoom; line.height /= zoom;
+        line.char_xs = line.char_xs.into_iter().map(|x| x / zoom as f32).collect();
+        line
+    }).collect())
+}
+
+#[tauri::command]
+pub(crate) async fn screenshot_pin_ocr_lines(app: tauri::AppHandle, label: String) -> Result<Vec<(String, i32, i32, i32, i32)>, String> {
+    let lines = run_pin_ocr_lines(&app, &label).await?;
+    Ok(lines.into_iter().map(|line| (line.text, line.x, line.y, line.width, line.height)).collect())
+}
+
+#[tauri::command]
+pub(crate) async fn screenshot_pin_ocr_rich(app: tauri::AppHandle, label: String) -> Result<Vec<ocr_layout::RichLine>, String> {
+    let lines = run_pin_ocr_lines(&app, &label).await?;
+    Ok(lines.into_iter().map(|line| ocr_layout::RichLine { text: line.text, x: line.x, y: line.y, width: line.width, height: line.height, char_xs: line.char_xs }).collect())
 }
 
 /// 关掉一张贴图窗口。
 #[tauri::command]
 pub(crate) async fn screenshot_pin_close(app: tauri::AppHandle, label: String) -> Result<(), String> {
     use tauri::Manager;
+    if pin_store::hide_pin(&app, &label) { return Ok(()); }
     if let Some(window) = app.get_webview_window(&label) {
         window.close().map_err(|error| format!("无法关闭贴图：{error}"))?;
     }
@@ -561,6 +563,7 @@ pub(crate) async fn screenshot_pin_close(app: tauri::AppHandle, label: String) -
 #[tauri::command]
 pub(crate) async fn screenshot_pin_destroy(app: tauri::AppHandle, label: String) -> Result<(), String> {
     use tauri::Manager;
+    let _ = pin_store::forget_pin(&label);
     let path = {
         let state = app.state::<std::sync::Mutex<std::collections::HashMap<String, String>>>();
         let mut entries = state.lock().map_err(|error| format!("贴图状态不可用：{error}"))?;
@@ -585,6 +588,7 @@ macro_rules! tauri_commands {
             crate::screenshot::ocr_resources::install_screenshot_ocr,
             crate::screenshot::screenshot_copy_png,
             crate::screenshot::screenshot_save_png,
+            crate::screenshot::screenshot_copy_to_shelf,
             crate::screenshot::screenshot_save_png_to,
             crate::screenshot::screenshot_pin_image,
             crate::screenshot::screenshot_pin_close,
@@ -599,6 +603,19 @@ macro_rules! tauri_commands {
             crate::screenshot::screenshot_pin_reveal,
             crate::screenshot::screenshot_ocr,
             crate::screenshot::screenshot_ocr_lines,
+            crate::screenshot::screenshot_ocr_rich,
+            crate::screenshot::screenshot_pin_ocr_rich,
+            crate::screenshot::barcode::screenshot_decode_barcodes,
+            crate::screenshot::pin_store::screenshot_pin_meta,
+            crate::screenshot::pin_store::screenshot_pin_update,
+            crate::screenshot::pin_store::screenshot_pin_set_hidden,
+            crate::screenshot::pin_store::screenshot_pins_show_all,
+            crate::screenshot::pin_store::screenshot_pins_hide_all,
+            crate::screenshot::pin_store::screenshot_pins_close_all,
+            crate::screenshot::pin_store::screenshot_pin_replace_image,
+            crate::screenshot::pin_store::screenshot_pin_from_clipboard,
+            crate::screenshot::pin_store::screenshot_pin_count,
+            crate::screenshot::pin_store::set_screenshot_pin_hide_on_capture,
             crate::screenshot::screenshot_fonts,
             crate::screenshot::screenshot_trace,
             crate::screenshot::screenshot_open,
@@ -641,9 +658,8 @@ pub(crate) fn cleanup_pin(app: &tauri::AppHandle, label: &str) {
     use tauri::Manager;
     scroll_capture::destroyed(label);
     if !label.starts_with("pinned-image-") { return; }
-    if let Ok(mut entries) = app.state::<std::sync::Mutex<std::collections::HashMap<String, String>>>().lock() {
-        if let Some(path) = entries.remove(label) { let _ = std::fs::remove_file(path); }
-    }
+    pin_store::destroyed(app, label);
+    let _ = app.state::<std::sync::Mutex<std::collections::HashMap<String, String>>>().lock().map(|mut entries| entries.remove(label));
     let _ = app.state::<std::sync::Mutex<std::collections::HashMap<String, PinPlacement>>>().lock().map(|mut entries| entries.remove(label));
     if let Ok(mut menu) = app.state::<std::sync::Mutex<Option<(String, tauri::menu::Menu<tauri::Wry>)>>>().lock() {
         if menu.as_ref().is_some_and(|(target, _)| target == label) { *menu = None; }

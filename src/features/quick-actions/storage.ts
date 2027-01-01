@@ -4,7 +4,7 @@ export const QUICK_ACTIONS_KEY = "fly-island-quick-actions";
 export const MAX_QUICK_ACTIONS = 20;
 export const QUICK_ACTION_NAME_LIMIT = 20;
 
-export const QUICK_ACTION_KINDS = ["open-path", "open-page", "open-settings", "scenario"] as const;
+export const QUICK_ACTION_KINDS = ["open-path", "open-page", "open-settings", "scenario", "screenshot"] as const;
 export type QuickActionKind = (typeof QUICK_ACTION_KINDS)[number];
 
 export type QuickAction = {

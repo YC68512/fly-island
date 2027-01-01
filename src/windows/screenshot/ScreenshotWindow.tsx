@@ -8,7 +8,6 @@ import { cropPhysicalRect } from "../../features/screenshot/imageQuality";
 import { arrowEndpointCursor } from "../../features/screenshot/arrowGeometry";
 import { drawAnnotation, nodePoints, redraw, type Point } from "../../features/screenshot/annotations";
 import { lastRegionFor, rememberLastRegion } from "../../features/screenshot/lastRegion";
-
 import { useLocale, useTranslation } from "../../i18n";
 import { recordingText } from "../../i18n/sections/settings/recording";
 import { RecordingPanel } from "./RecordingPanel";
@@ -27,11 +26,11 @@ import { scrollOverlayPlacement } from "./scrollOverlayPlacement";
 import { useScrollCapture } from "./useScrollCapture";
 import { useToolbarDrag } from "./useToolbarDrag";
 import { ScreenshotSelectionBar } from "./ScreenshotSelectionBar";
+import { ScreenshotCodeMarks } from "./ScreenshotCodeMarks";
 import { ScreenshotNoteInput } from "./ScreenshotNoteInput";
 import { clampToViewport, monitorWorkArea } from "./toolbarPlacement";
 import "./ScreenshotWindow.css";
 import "./ScreenshotSelection.css";
-
 const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
 export function ScreenshotWindow() {
@@ -361,6 +360,7 @@ export function ScreenshotWindow() {
             : null}
 
           <ScreenshotTextEditor editor={editor} rect={rect} />
+          <ScreenshotCodeMarks rect={rect} scale={capture.scale} scaleY={capture.scaleY} cropPng={capture.cropRaw} />
 
           {/* 拖拽选区/控制点时隐藏工具栏，松手后再显示，避免挡住拖拽。 */}
           {!editor.dragging && !recording.armed ? (

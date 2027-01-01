@@ -58,17 +58,25 @@ export function QuickActionsSection({ takenBy }: {
     }[id],
   }));
   const scenarioOptions = scenarios.map((scenario) => ({ value: scenario.id, label: scenario.name }));
+  const screenshotOptions = [
+    { value: "capture", label: t.screenshotCapture },
+    { value: "clipboard-pin", label: t.screenshotClipboardPin },
+    { value: "recording", label: t.screenshotRecording },
+  ];
   const targetLabel = (action: Pick<QuickAction, "kind" | "target">) => {
     if (action.kind === "open-path") return action.target;
-    const options = action.kind === "open-page" ? pageOptions : action.kind === "open-settings" ? settingsOptions : scenarioOptions;
+    const options = action.kind === "open-page" ? pageOptions : action.kind === "open-settings" ? settingsOptions
+      : action.kind === "screenshot" ? screenshotOptions : scenarioOptions;
     const label = options.find((option) => option.value === action.target)?.label ?? action.target;
     const prefix = action.kind === "open-page" ? t.kindOpenPage
-      : action.kind === "open-settings" ? t.kindOpenSettings : t.kindScenario;
+      : action.kind === "open-settings" ? t.kindOpenSettings
+      : action.kind === "screenshot" ? t.kindScreenshot : t.kindScenario;
     return `${prefix}：${label}`;
   };
   const changeKind = (next: QuickActionKind) => {
     setKind(next);
-    setTarget(next === "open-page" ? "todo" : next === "open-settings" ? "general" : next === "scenario" ? (scenarios[0]?.id ?? "") : "");
+    setTarget(next === "open-page" ? "todo" : next === "open-settings" ? "general"
+      : next === "scenario" ? (scenarios[0]?.id ?? "") : next === "screenshot" ? "capture" : "");
   };
   const add = () => {
     const next = addQuickAction(actions, name, kind, target, crypto.randomUUID());
@@ -102,7 +110,8 @@ export function QuickActionsSection({ takenBy }: {
       ariaLabel={t.targetLabel}
       value={target}
       disabled={kind === "scenario" && scenarioOptions.length === 0}
-      options={kind === "open-page" ? pageOptions : kind === "open-settings" ? settingsOptions : scenarioOptions}
+      options={kind === "open-page" ? pageOptions : kind === "open-settings" ? settingsOptions
+        : kind === "screenshot" ? screenshotOptions : scenarioOptions}
       onChange={setTarget}
     />
   );
@@ -159,6 +168,7 @@ export function QuickActionsSection({ takenBy }: {
               { value: "open-page", label: t.kindOpenPage },
               { value: "open-settings", label: t.kindOpenSettings },
               { value: "scenario", label: t.kindScenario },
+              { value: "screenshot", label: t.kindScreenshot },
             ]}
             onChange={(value) => changeKind(value as QuickActionKind)}
           />
