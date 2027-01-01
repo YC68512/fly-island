@@ -13,6 +13,15 @@ export type ScreenshotPluginText = {
   pinsShowAll: string; pinsHideAll: string; pinsCloseAll: string;
   hidePinsOnCapture: string; hidePinsOnCaptureHint: string;
   shelfCopy: string; shelfCopyHint: string;
+  postProcess: string; postProcessHint: string; chooseImages: string;
+  stitchDirection: string; stitchVertical: string; stitchHorizontal: string;
+  stitchGap: string; stitchBorder: string; rotate: string;
+  rotate0: string; rotate90: string; rotate180: string; rotate270: string; mirror: string; fineAngle: string;
+  watermark: string; watermarkToggle: string; watermarkHint: string; watermarkKind: string;
+  watermarkTime: string; watermarkTextKind: string; watermarkImageKind: string;
+  watermarkModeLabel: string; watermarkCorner: string; watermarkTile: string;
+  watermarkTextLabel: string; watermarkTextPlaceholder: string;
+  watermarkImageChoose: string; watermarkImageReset: string; watermarkImageNone: string;
 };
 export const zhCN: ScreenshotPluginText = {
   actions: "截图内操作快捷键", actionsHint: "仅在截图界面生效，例如可将撤销改为 Alt+Z；不占用其他软件的全局快捷键。", actionsConflict: "这个组合已被其他截图操作使用，请换一个。",
@@ -47,6 +56,36 @@ export const zhCN: ScreenshotPluginText = {
   hidePinsOnCaptureHint: "截图前先隐藏桌面贴图，截完自动恢复，避免贴图遮挡要截的画面。",
   shelfCopy: "截图自动放入收纳盒",
   shelfCopyHint: "每次复制截图时，同时保存一份 PNG 到「文件中转」收纳盒，方便拖进其他窗口。",
+  postProcess: "图片后处理",
+  postProcessHint: "导入已有图片进行标注、裁剪、识别；多张时按横向或竖向拼接并自动等宽/等高对齐，可同时旋转 90°、水平镜像和微调角度。结果在长图编辑器中打开。",
+  chooseImages: "选择图片并编辑",
+  stitchDirection: "拼接方向",
+  stitchVertical: "竖向拼接（等宽对齐）",
+  stitchHorizontal: "横向拼接（等高对齐）",
+  stitchGap: "图片间距（像素）",
+  stitchBorder: "外边距（像素）",
+  rotate: "旋转",
+  rotate0: "不旋转",
+  rotate90: "顺时针 90°",
+  rotate180: "180°",
+  rotate270: "顺时针 270°",
+  mirror: "水平镜像",
+  fineAngle: "微调角度（度）",
+  watermark: "导出水印",
+  watermarkToggle: "启用导出水印",
+  watermarkHint: "水印只在导出图片（复制、保存、贴图、收纳盒）时合并；文字识别和识码始终使用原图，不加水印。",
+  watermarkKind: "水印内容",
+  watermarkTime: "时间",
+  watermarkTextKind: "自定义文字",
+  watermarkImageKind: "图片",
+  watermarkModeLabel: "水印样式",
+  watermarkCorner: "右下角标",
+  watermarkTile: "平铺",
+  watermarkTextLabel: "水印文字",
+  watermarkTextPlaceholder: "例如：内部资料",
+  watermarkImageChoose: "选择水印图片",
+  watermarkImageReset: "清除",
+  watermarkImageNone: "未选择水印图片",
 };
 export const en: ScreenshotPluginText = {
   actions: "In-capture shortcuts", actionsHint: "Active only while capturing. For example, use Alt+Z for Undo. These do not reserve system-wide keys.", actionsConflict: "These keys are already used by another capture action. Choose another combination.",
@@ -81,4 +120,34 @@ export const en: ScreenshotPluginText = {
   hidePinsOnCaptureHint: "Temporarily hides desktop pins before freezing the screen so they never cover the capture.",
   shelfCopy: "Auto add screenshots to shelf",
   shelfCopyHint: "Also saves a PNG copy to the file shelf whenever a screenshot is copied.",
+  postProcess: "Image post-processing",
+  postProcessHint: "Import existing images for annotation, cropping and OCR. Multiple images stitch horizontally or vertically with automatic equal-height/width alignment, optional 90° rotation, mirror and fine angle. The result opens in the document editor.",
+  chooseImages: "Choose images and edit",
+  stitchDirection: "Stitch direction",
+  stitchVertical: "Vertical (equal width)",
+  stitchHorizontal: "Horizontal (equal height)",
+  stitchGap: "Gap between images (px)",
+  stitchBorder: "Outer border (px)",
+  rotate: "Rotate",
+  rotate0: "None",
+  rotate90: "90° clockwise",
+  rotate180: "180°",
+  rotate270: "270° clockwise",
+  mirror: "Mirror horizontally",
+  fineAngle: "Fine angle (degrees)",
+  watermark: "Export watermark",
+  watermarkToggle: "Enable export watermark",
+  watermarkHint: "The watermark is merged only into exported images (copy, save, pin, shelf). OCR and barcode decoding always use the original pixels without the watermark.",
+  watermarkKind: "Watermark content",
+  watermarkTime: "Time",
+  watermarkTextKind: "Custom text",
+  watermarkImageKind: "Image",
+  watermarkModeLabel: "Watermark style",
+  watermarkCorner: "Bottom-right corner",
+  watermarkTile: "Tiled",
+  watermarkTextLabel: "Watermark text",
+  watermarkTextPlaceholder: "e.g. Internal use",
+  watermarkImageChoose: "Choose watermark image",
+  watermarkImageReset: "Clear",
+  watermarkImageNone: "No watermark image selected",
 };

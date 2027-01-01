@@ -145,6 +145,13 @@ await act(async () => {
 });
 check(loadScreenshotSettings().captureDelaySeconds === 3, "delayed capture option saves the chosen delay seconds");
 updateScreenshotSettings({ captureDelaySeconds: 0 });
+const postProcessButton = [...document.querySelectorAll<HTMLButtonElement>(".screenshot-plugin-settings button")]
+  .find((button) => button.textContent === p.chooseImages);
+check(Boolean(postProcessButton), "settings expose the image post-process editor action");
+await click(rowSwitch(p.watermarkToggle));
+check(loadScreenshotSettings().watermarkEnabled, "export watermark toggle saves the enabled state");
+await click(rowSwitch(p.watermarkToggle));
+check(!loadScreenshotSettings().watermarkEnabled, "export watermark stays off by default and can be disabled again");
 await click(rowSwitch(p.shortcutEnabled));
 check(enabled && shortcut === "", "turning off only the hotkey keeps the screenshot plugin enabled");
 await click(textButton(p.captureNow));

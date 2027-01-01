@@ -6,6 +6,7 @@
 mod capture;
 pub(crate) mod barcode;
 mod ocr_layout;
+pub(crate) mod postprocess;
 pub(crate) mod countdown;
 pub(crate) mod document_api;
 mod document_export;
@@ -616,6 +617,8 @@ macro_rules! tauri_commands {
             crate::screenshot::pin_store::screenshot_pin_from_clipboard,
             crate::screenshot::pin_store::screenshot_pin_count,
             crate::screenshot::pin_store::set_screenshot_pin_hide_on_capture,
+            crate::screenshot::postprocess::screenshot_edit_images,
+            crate::screenshot::postprocess::screenshot_watermark_image,
             crate::screenshot::screenshot_fonts,
             crate::screenshot::screenshot_trace,
             crate::screenshot::screenshot_open,

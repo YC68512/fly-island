@@ -26,6 +26,7 @@ import "../../features/clipboard/ClipboardSettingsSection.css";
 import "./ScreenshotPluginSettings.css";
 import { ScreenshotOcrResourcesRow } from "../../features/screenshot/ScreenshotOcrResourcesRow";
 import { ScreenshotActionShortcuts } from "./ScreenshotActionShortcuts";
+import { ScreenshotPostProcess } from "./ScreenshotPostProcess";
 
 export type ScreenshotShortcutIssue = { shortcut: string; reason: string };
 export function ScreenshotPluginSettings({ settings, onBack, issue: suppliedIssue, onIssueResolved = () => {} }: {
@@ -180,6 +181,7 @@ export function ScreenshotPluginSettings({ settings, onBack, issue: suppliedIssu
         </div>
       } />
     </SettingsGroup>
+    <ScreenshotPostProcess />
     <SettingsGroup title={t.extensions}>
       <SettingsToggleRow title={t.longCapture} description={all.screenshot.scroll.ready} checked={config.scrollEnabled}
         onChange={(scrollEnabled) => { try { save({ scrollEnabled }); setError(""); } catch (cause) { setError(String(cause)); } }} />

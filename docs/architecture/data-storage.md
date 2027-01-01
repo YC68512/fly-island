@@ -98,7 +98,9 @@ DSH（issue #51）：`agent_status/dsh_sessions.rs` 只读 `%APPDATA%/dsh-deskto
 
 WebView2 localStorage 的 `fly-island-native-plugins` 记录安装的内置插件 id，`fly-island-native-plugins-disabled` 记录已安装但手动关闭的 id。旧配置缺少关闭清单时，已安装的插件均启用。关闭仅暂停功能，保留插件的设置；卸载清除对应的关闭标记，重装时默认启用。
 
-截图使用上述清单的 `screenshot` id，默认未安装。`fly-island-screenshot-settings` 保存快捷键（默认 Alt+A）、快捷键开关、放大镜、自动识别窗口和控件（`windowSnapping`）、操作提示、十字辅助线（`showCrosshair`，默认 true）、延时秒数（`captureDelaySeconds`，0 / 3 / 5 / 10，默认 0）、截图前隐藏贴图（`hidePinsOnCapture`，默认 true）、复制时自动放入收纳盒（`screenshotCopyToShelf`，默认 false）与保存目录等，缺失和损坏字段回退安全默认值；「重复上次选区」与每个绘图工具的颜色/线宽记忆只在内存中保存，不落盘。
+截图使用上述清单的 `screenshot` id，默认未安装。`fly-island-screenshot-settings` 保存快捷键（默认 Alt+A）、快捷键开关、放大镜、自动识别窗口和控件（`windowSnapping`）、操作提示、十字辅助线（`showCrosshair`，默认 true）、延时秒数（`captureDelaySeconds`，0 / 3 / 5 / 10，默认 0）、截图前隐藏贴图（`hidePinsOnCapture`，默认 true）、复制时自动放入收纳盒（`screenshotCopyToShelf`，默认 false）、导出水印配置（`watermarkEnabled` 默认 false、`watermarkType` 默认 time、`watermarkMode` 默认 corner、`watermarkText` 默认 Fly Island、`watermarkImagePath` 默认 null）与保存目录等，缺失和损坏字段回退安全默认值；「重复上次选区」与每个绘图工具的颜色/线宽记忆只在内存中保存，不落盘。
+
+图片后处理（导入图片/拼接/旋转镜像/微调角度）生成的静态文档复用长截图缓存目录 `app_cache_dir()/screenshot-documents/<随机会话 ID>/`，文档窗口关闭即清理，不新增持久数据。录屏暂存与缓存新增 `clip.apng`（APNG 动图导出，与 GIF 相同保留策略）；水印仅合并到导出后的图片，不修改原始截图、贴图缓存或识别输入。
 
 贴图（截图钉到桌面）从临时文件升级为持久数据：PNG 位于应用数据目录 `pinned-images/pin-*.png`，索引 `pinned-images/pins-index.json` 记录每张贴图的 label、图片路径、位置与物理尺寸、透明度、置顶/阴影、隐藏状态以及纯文字卡片的原文（`text`）；最多 80 条，写入采用临时文件后改名。关闭贴图只隐藏并保留文件，销毁才删除记录与 PNG；应用启动、插件启用时按索引恢复仍存在文件的贴图，并删除索引未引用的 `pin-*.png` 孤儿文件。截图放入收纳盒产生的 PNG 保存在应用数据目录 `screenshots/FlyIsland-shot-*.png` 并作为普通文件条目加入 `file-shelf.json`。贴图内容、识码结果和 OCR 字符坐标都不写日志。关闭或卸载不删除偏好。不新增原生配置文件或密钥，主窗口按偏好同步原生运行状态，截图覆盖层在插件启用后预建并常驻（冻结帧像素只在一次截图内持有），识别资源仅在使用时创建。热键注册失败时在同一记录保存 `shortcutIssue: { shortcut, reason }`，修复成功清除；停用时仅为修复保留设置入口。长截图和录屏各有独立开关，同一设置记录也可保存录屏快捷键；旧有的录屏目录偏好只用作另存为的初始位置。
 

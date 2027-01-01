@@ -231,6 +231,24 @@ export async function copyScreenshotToShelf(pngBase64: string): Promise<string> 
   return invoke<string>("screenshot_copy_to_shelf", { pngBase64 });
 }
 
+export type PostProcessOptions = {
+  paths: string[];
+  direction: "vertical" | "horizontal";
+  gap: number;
+  border: number;
+  rotate: number;
+  mirror: boolean;
+  angle: number;
+};
+/** Import existing image(s), optionally stitch them and apply transforms, then opens the document editor. */
+export async function editImages(options: PostProcessOptions): Promise<string> {
+  return invoke<string>("screenshot_edit_images", { options });
+}
+/** Loads a local image for use as a watermark; returns bounded PNG base64. */
+export async function loadWatermarkImage(path: string): Promise<string> {
+  return invoke<string>("screenshot_watermark_image", { path });
+}
+
 /** 订阅「冻结帧就绪」事件，返回取消订阅函数。 */
 export async function onScreenshotArm(handler: (payload: ArmPayload) => void): Promise<() => void> {
   return listen<ArmPayload>(ARM_EVENT, (event) => handler(event.payload));

@@ -31,6 +31,8 @@ import { drawAnnotation, measureHeight, measureText, type Point } from "../../fe
 import type { Editing } from "./useScreenshotEditor";
 import { useInlineTranslation } from "./useInlineTranslation";
 import { loadScreenshotSettings } from "../../features/screenshot/storage";
+import { drawWatermark } from "../../features/screenshot/watermark";
+import { preloadWatermarkImage, watermarkImageSync } from "../../features/screenshot/watermarkImage";
 
 /** 系统字体列表取不到时的兜底。 */
 export const FALLBACK_FONTS = ["Microsoft YaHei", "SimSun", "SimHei", "KaiTi", "Segoe UI", "Consolas"];
@@ -144,7 +146,11 @@ export function useScreenshotCapture({
           width: (right - left) / ratio, height: (bottom - top) / ratioY,
         })));
       }
-      windowRects.current = loadScreenshotSettings().windowSnapping ? topRects.current : [fullscreen];
+      const captureSettings = loadScreenshotSettings();
+      if (captureSettings.watermarkEnabled && captureSettings.watermarkType === "image") {
+        void preloadWatermarkImage(captureSettings.watermarkImagePath);
+      }
+      windowRects.current = captureSettings.windowSnapping ? topRects.current : [fullscreen];
       // 隐藏的 WebView 可能暂停动画帧：同步提交，不等 requestAnimationFrame 再显示原生窗口。
       flushSync(() => {
         setScale(ratio);
@@ -227,6 +233,10 @@ export function useScreenshotCapture({
         w: measureText(text, editing.size, editing.font, editing.bold, editing.italic),
         h: measureHeight(text, editing.size) }, scale);
       context.restore();
+    }
+    const settings = loadScreenshotSettings();
+    if (settings.watermarkEnabled) {
+      drawWatermark(context, output.width, output.height, settings, { image: watermarkImageSync(settings) });
     }
     return output.toDataURL("image/png").split(",")[1] ?? null;
   }, [backdropRef, canvasRef, translationCanvasRef, translation.active, rect, editing, scale, scaleY]);
