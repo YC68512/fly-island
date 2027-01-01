@@ -1125,6 +1125,7 @@ const ko: Translations = {
       saving: "저장 위치", saveFolder: "기본 저장 위치",
       saveFolderHint: "스크린샷, 스크롤 스크린샷, 고정 이미지, 녹화가 기본으로 여기에 저장됩니다. 저장 대화 상자에서 폴더를 선택해도 이 위치가 바뀝니다.",
       saveFolderDefault: "다운로드 폴더(시스템 기본)", saveFolderChoose: "폴더 선택", saveFolderReset: "기본값 사용",
+      crosshair: "십자 가이드선 표시", captureDelay: "지연 캡처", captureDelayHint: "전역 단축키와 「지금 캡처」에서 카운트다운 후 화면을 고정합니다. 오른쪽 클릭 메뉴와 드롭다운을 연 채로 찍을 수 있습니다. Esc 또는 카드를 클릭해 취소하세요.", delayOff: "즉시", delaySeconds: (s) => `${s}초`, toolShortcuts: "도구 키(캡처 중)",
     },
     plainLinesHint: "한 줄씩 자동 줄 바꿈 기능 사용",
     copyBilingual: "이중 언어 텍스트 복사",
@@ -1254,6 +1255,8 @@ const ko: Translations = {
     pinMenuAlwaysOnTop: "항상 상위에 위치",
     pinMenuClose: "닫기",
     pinMenuDestroy: "파괴하다",
+    toolLine: "직선", toolPolyline: "폴리라인", solidCover: "단색", solidColorLabel: "가리기 색상", pickCoverColor: "배경색 추출", solidPickHint: "이미지를 클릭해 가리기 색상을 추출 · Esc 취소", numberLabel: "설명", numberLabelPlaceholder: "짧은 설명 추가", ratioFree: "자유", repeatLast: "마지막 반복", polylineHint: "클릭하여 점 추가 · 더블클릭 또는 Enter로 완료 · Esc 취소",
+    delayCountdown: "{n}초 후 캡처 · Esc 또는 클릭하여 취소",
   },
   settings: {
     configTransfer: {

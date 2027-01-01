@@ -7,6 +7,8 @@ export type ScreenshotPluginText = {
   captureNow: string; captureHint: string; tools: string; magnifier: string; snapping: string; hints: string;
   extensions: string; longCapture: string; recording: string; developing: string; performance: string; saveFailed: string;
   saving: string; saveFolder: string; saveFolderHint: string; saveFolderDefault: string; saveFolderChoose: string; saveFolderReset: string;
+  crosshair: string; captureDelay: string; captureDelayHint: string; delayOff: string; delaySeconds: (seconds: number) => string;
+  toolShortcuts: string;
 };
 export const zhCN: ScreenshotPluginText = {
   actions: "截图内操作快捷键", actionsHint: "仅在截图界面生效，例如可将撤销改为 Alt+Z；不占用其他软件的全局快捷键。", actionsConflict: "这个组合已被其他截图操作使用，请换一个。",
@@ -18,13 +20,19 @@ export const zhCN: ScreenshotPluginText = {
   changeShortcut: "更换快捷键", useWithoutShortcut: "不用全局快捷键，启用截图",
   title: "截图设置", back: "返回插件", enabled: "启用截图插件", disabledHint: "停用后释放截图和贴图窗口，保留设置。",
   shortcut: "截图快捷键", shortcutEnabled: "启用全局快捷键", captureNow: "立即截图", captureHint: "默认 Alt+A，可录入其他组合；冲突时保留原快捷键。",
-  tools: "截图辅助", magnifier: "显示像素放大镜", snapping: "自动选择鼠标下的窗口", hints: "显示操作提示",
+  tools: "截图辅助", magnifier: "显示像素放大镜", snapping: "自动识别窗口和控件", hints: "显示操作提示",
   extensions: "扩展功能", longCapture: "长截图", recording: "录屏", developing: "开发中",
   performance: "使用时才创建截图窗口；连续截图短暂复用，空闲 30 秒后释放。文字识别模型按需加载，空闲 60 秒后释放。",
   saveFailed: "未能保存截图设置，请重试。",
   saving: "保存位置", saveFolder: "默认保存位置",
   saveFolderHint: "截图、长截图、贴图和录屏另存为都默认落在这里。保存弹窗里点「选择文件夹」也会改到这里。",
   saveFolderDefault: "下载文件夹（系统默认）", saveFolderChoose: "选择文件夹", saveFolderReset: "恢复默认",
+  crosshair: "显示十字辅助线",
+  captureDelay: "延时截图",
+  captureDelayHint: "全局快捷键与「立即截图」倒计时结束后才冻结画面，适合截右键菜单、下拉框等需要提前展开的内容。倒计时中可按 Esc 或点击提示取消。",
+  delayOff: "立即",
+  delaySeconds: (seconds) => `${seconds} 秒`,
+  toolShortcuts: "截图工具按键（截图时生效）",
 };
 export const en: ScreenshotPluginText = {
   actions: "In-capture shortcuts", actionsHint: "Active only while capturing. For example, use Alt+Z for Undo. These do not reserve system-wide keys.", actionsConflict: "These keys are already used by another capture action. Choose another combination.",
@@ -36,11 +44,17 @@ export const en: ScreenshotPluginText = {
   changeShortcut: "Change shortcut", useWithoutShortcut: "Enable without global shortcut",
   title: "Screenshot settings", back: "Back to plugins", enabled: "Enable screenshot plugin", disabledHint: "Disabling closes capture and pinned windows and keeps preferences.",
   shortcut: "Screenshot shortcut", shortcutEnabled: "Enable global shortcut", captureNow: "Capture now", captureHint: "Alt+A by default. Record another combination; conflicts keep the previous shortcut.",
-  tools: "Capture assistance", magnifier: "Show pixel magnifier", snapping: "Select the window under the pointer", hints: "Show operation hints",
+  tools: "Capture assistance", magnifier: "Show pixel magnifier", snapping: "Auto-detect windows and controls", hints: "Show operation hints",
   extensions: "Extensions", longCapture: "Scrolling screenshot", recording: "Screen recording", developing: "In development",
   performance: "Capture windows are created on demand, reused briefly, and released after 30 idle seconds. OCR models load on demand and are released after 60 idle seconds.",
   saveFailed: "Could not save screenshot preferences. Please try again.",
   saving: "Save location", saveFolder: "Default save location",
   saveFolderHint: "Screenshots, scrolling screenshots, pinned images and recordings all save here by default. Picking a folder in the save dialog changes it too.",
   saveFolderDefault: "Downloads folder (system default)", saveFolderChoose: "Choose folder", saveFolderReset: "Use default",
+  crosshair: "Show crosshair guides",
+  captureDelay: "Delayed capture",
+  captureDelayHint: "Counts down before freezing the screen for the global shortcut and Capture now, so right-click menus and drop-downs stay open. Press Esc or click the card to cancel.",
+  delayOff: "Immediate",
+  delaySeconds: (seconds) => `${seconds} s`,
+  toolShortcuts: "Tool keys (while capturing)",
 };

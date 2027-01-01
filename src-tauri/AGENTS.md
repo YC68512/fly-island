@@ -37,7 +37,7 @@ src-tauri/src/
 ├── weather/                 # 时间与天气：Open-Meteo 城市搜索与当前天气异步命令，不自动定位、不写原生数据文件
 ├── translation/             # 快捷翻译：窗口、全局快捷键、凭据与共享 HTTP 客户端（mod.rs）；截图批量协议（batch.rs）
 ├── search/                  # 搜索窗口与命令：显示/隐藏与定位（mod.rs，?window=search）；可选全局快捷键（hotkey.rs）；开始菜单 .lnk 枚举与启动校验（apps.rs）
-├── screenshot/              # runtime.rs：可选插件门控与扩展能力；frame.rs：快捷键线程上的 GDI 冻结帧；空闲 OCR 缓存、保存、快捷键（截图期间接管 Esc）、常驻覆盖层与贴图/文字识别窗口生命周期
+├── screenshot/              # runtime.rs：可选插件门控与扩展能力；frame.rs：快捷键线程上的 GDI 冻结帧（含顶层窗口与子控件矩形）；countdown.rs：延时倒计时状态与原生命令；空闲 OCR 缓存、保存、快捷键（截图期间接管 Esc）、常驻覆盖层与贴图/文字识别窗口生命周期
 │                            # scroll_capture / scroll_match / scroll_samples / scroll_static：长截图采集、双向配准与固定栏处理；document_*：分块缓存、条带 OCR、PNG/JPEG 保存
 │                            # recording/：录制会话、私有缓存与另存为、PCM 连续拼接、回放和片段导出；原生 API 放在 win32/recording/
 ├── settings_window/         # 设置窗口：按需创建与显示（mod.rs）；sizing.rs 按屏幕缩放窗口尺寸，剪贴板窗口共用
@@ -49,7 +49,7 @@ src-tauri/src/
 ├── messenger_activation.rs
 ├── notification_diagnostics.rs
 └── win32/                   # Win32 / COM 的安全封装，crate 中唯一允许 unsafe 的地方：window（窗口查询、枚举、前台切换）、
-                             # screenshot_region（长截图覆盖层挖洞与还原）、scroll_input（滚轮观察与洞内右键取消）、
+                             # screenshot_region（长截图覆盖层挖洞与还原）、scroll_input（滚轮观察与洞内右键取消）、countdown_window（延时倒计时非激活置顶卡片）、window_rects（窗口与子控件矩形）、
                              # message_window（隐藏消息窗口与安全的窗口过程）、hotkey、clipboard、shell_hook、input、
                              # com（COM / WinRT 初始化守卫）、audio、fonts（DirectWrite 字体列表）、ole（文件拖出）、process / process_times、process_job（插件进程树退出清理）、registry、
                              # notification_state（前台是否有全屏程序）、shell_open（不弹系统错误框地打开协议）、

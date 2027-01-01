@@ -18,6 +18,7 @@ import { useLocale, useTranslation } from "../../i18n";
 import { recordingText } from "../../i18n/sections/settings/recording";
 import { useSettingsShortcutOwners } from "./useSettingsShortcutOwners";
 import { findShortcutOwner } from "./shortcutConflicts";
+import { TOOL_SHORTCUTS } from "../../features/screenshot/toolShortcuts";
 
 /** Settings → Shortcuts: one table for the island's global shortcuts plus user-defined quick actions. */
 export function ShortcutsSettingsPage({ settings, onSettingsChange }: {
@@ -79,6 +80,15 @@ export function ShortcutsSettingsPage({ settings, onSettingsChange }: {
             <SettingsRow
               title={t.screenshot.plugin.shortcut}
               control={<span>{screenshot.shortcutEnabled ? screenshot.shortcut : unassigned}</span>}
+            />
+          )}
+          {nativePlugins.screenshot && (
+            <SettingsRow
+              title={t.screenshot.plugin.toolShortcuts}
+              description={Object.entries(TOOL_SHORTCUTS).filter(([, tool]) => tool !== "move").map(([key, tool]) => `${key.toUpperCase()} ${
+                { shape: t.screenshot.shapeRect, line: t.screenshot.toolLine, arrow: t.screenshot.toolArrow,
+                  polyline: t.screenshot.toolPolyline, pen: t.screenshot.toolPen, number: t.screenshot.toolNumber, text: t.screenshot.toolText, blur: t.screenshot.toolBlur }[tool as "shape" | "line" | "arrow" | "polyline" | "pen" | "number" | "text" | "blur"]
+              }`).join(" · ")}
             />
           )}
           {nativePlugins.screenshot && screenshot.recordingEnabled && (

@@ -1125,6 +1125,7 @@ const ja: Translations = {
       saving: "保存先", saveFolder: "既定の保存先",
       saveFolderHint: "スクリーンショット、スクロールスクリーンショット、貼り付け画像、録画の保存先は既定でここになります。保存ダイアログでフォルダーを選ぶと、ここも変わります。",
       saveFolderDefault: "ダウンロードフォルダー（システム既定）", saveFolderChoose: "フォルダーを選択してください", saveFolderReset: "既定に戻す",
+      crosshair: "十字ガイドラインを表示", captureDelay: "遅延キャプチャ", captureDelayHint: "グローバルショートカットと「今すぐキャプチャ」で、カウントダウン後に画面を固定します。右クリックメニューやドロップダウンを開いたまま撮れます。Esc またはカードをクリックでキャンセルします。", delayOff: "即時", delaySeconds: (s) => `${s} 秒`, toolShortcuts: "ツールキー（キャプチャ中）",
     },
     plainLinesHint: "行ごとに自動折り返し",
     copyBilingual: "バイリンガルテキストをコピーする",
@@ -1254,6 +1255,8 @@ const ja: Translations = {
     pinMenuAlwaysOnTop: "常にトップにある",
     pinMenuClose: "閉じる",
     pinMenuDestroy: "破壊する",
+    toolLine: "直線", toolPolyline: "ポリライン", solidCover: "単色", solidColorLabel: "隠す色", pickCoverColor: "背景色を取得", solidPickHint: "画像をクリックして隠す色を取得 · Esc でキャンセル", numberLabel: "説明", numberLabelPlaceholder: "短い説明を追加", ratioFree: "自由", repeatLast: "前回を繰り返す", polylineHint: "クリックで点を追加 · ダブルクリックまたは Enter で完了 · Esc でキャンセル",
+    delayCountdown: "{n} 秒後に撮影 · Esc またはクリックでキャンセル",
   },
   settings: {
     configTransfer: {

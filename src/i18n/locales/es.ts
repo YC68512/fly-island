@@ -1125,6 +1125,7 @@ const es: Translations = {
       saving: "Ubicación de guardado", saveFolder: "Ubicación de guardado predeterminada",
       saveFolderHint: "Las capturas, las capturas largas, las imágenes fijadas y las grabaciones se guardan aquí de forma predeterminada. Elegir una carpeta en el cuadro de guardado también la cambia.",
       saveFolderDefault: "Carpeta Descargas (predeterminada del sistema)", saveFolderChoose: "Elige carpeta", saveFolderReset: "Usar predeterminada",
+      crosshair: "Mostrar líneas guía de cruz", captureDelay: "Captura diferida", captureDelayHint: "Cuenta atrás antes de congelar la pantalla con el atajo global y «Capturar ahora», para que los menús contextuales y listas sigan abiertos. Pulsa Esc o haz clic en la tarjeta para cancelar.", delayOff: "Inmediata", delaySeconds: (s) => `${s} s`, toolShortcuts: "Teclas de herramientas (al capturar)",
     },
     plainLinesHint: "Línea por línea, con envoltura automática",
     copyBilingual: "Copiar texto bilingüe",
@@ -1254,6 +1255,8 @@ const es: Translations = {
     pinMenuAlwaysOnTop: "Siempre en la cima",
     pinMenuClose: "Cerrar",
     pinMenuDestroy: "destruir",
+    toolLine: "Línea", toolPolyline: "Polilínea", solidCover: "Sólido", solidColorLabel: "Color de cobertura", pickCoverColor: "Tomar color", solidPickHint: "Haz clic en la imagen para tomar el color de fondo · Esc cancela", numberLabel: "Nota", numberLabelPlaceholder: "Añadir una nota breve", ratioFree: "Libre", repeatLast: "Repetir última", polylineHint: "Haz clic para añadir puntos · Doble clic o Enter para terminar · Esc para cancelar",
+    delayCountdown: "Captura en {n} s · Esc o clic para cancelar",
   },
   settings: {
     configTransfer: {
