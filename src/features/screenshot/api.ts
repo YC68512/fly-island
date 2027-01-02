@@ -230,9 +230,9 @@ export async function setScreenshotWatermarkEnabled(value: boolean): Promise<voi
   await invoke("set_screenshot_watermark_enabled", { value });
 }
 
-/** Saves the composed PNG under app data and adds it to the file-shelf (收纳盒). */
-export async function copyScreenshotToShelf(pngBase64: string): Promise<string> {
-  return invoke<string>("screenshot_copy_to_shelf", { pngBase64 });
+/** Saves the PNG into the configured save folder (or Downloads) and adds it to the file shelf. */
+export async function copyScreenshotToShelf(pngBase64: string, folder?: string | null): Promise<string> {
+  return invoke<string>("screenshot_copy_to_shelf", { pngBase64, folder: folder ?? null });
 }
 
 export type PostProcessOptions = {

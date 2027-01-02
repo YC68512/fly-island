@@ -8,7 +8,7 @@ import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton
 import { ShortcutRecordButton } from "../../components/controls/ShortcutRecordButton";
 import { ShortcutResetButton } from "../../components/controls/ShortcutResetButton";
 import { useNativePluginStates, setNativePluginEnabled } from "../../features/plugins/native";
-import { configureScreenshotPlugin, pinCount, pinsCloseAll, pinsHideAll, pinsShowAll, screenshotCapabilities, startCaptureTask } from "../../features/screenshot/api";
+import { configureScreenshotPlugin, pinCount, pinFromClipboard, pinsCloseAll, pinsHideAll, pinsShowAll, screenshotCapabilities, startCaptureTask } from "../../features/screenshot/api";
 import { DEFAULT_SCREENSHOT_SETTINGS, CAPTURE_DELAYS, type CaptureDelay, type ScreenshotSettings } from "../../features/screenshot/storage";
 import { SettingsSelect } from "../../components/settings/SettingsSelect";
 import { useScreenshotSettings, updateScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
@@ -172,6 +172,9 @@ export function ScreenshotPluginSettings({ settings, onBack, issue: suppliedIssu
     <SettingsGroup title={t.pins}>
       <SettingsRow title={t.pins} description={t.pinsHint} control={
         <span className="screenshot-plugin-pins-count">{t.pinsCount(pinTotal)}</span>
+      } />
+      <SettingsRow title={t.pinFromClipboardAction} description={t.pinFromClipboardHint} control={
+        <SettingsLinkButton disabled={busy} onClick={() => void perform(async () => { await pinFromClipboard(); setPinTotal(await pinCount()); })}>{t.pinFromClipboardAction}</SettingsLinkButton>
       } />
       <SettingsRow title={t.pinsShowAll} control={
         <div className="screenshot-plugin-pins-actions">

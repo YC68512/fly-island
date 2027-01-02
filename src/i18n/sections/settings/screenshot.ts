@@ -21,7 +21,7 @@ export type ScreenshotPluginText = {
   watermarkTime: string; watermarkTextKind: string; watermarkImageKind: string;
   watermarkModeLabel: string; watermarkCorner: string; watermarkTile: string;
   watermarkTextLabel: string; watermarkTextPlaceholder: string;
-  watermarkImageChoose: string; watermarkImageReset: string; watermarkImageNone: string;
+  watermarkImageChoose: string; watermarkImageReset: string; watermarkImageNone: string; pinFromClipboardAction: string; pinFromClipboardHint: string;
 };
 export const zhCN: ScreenshotPluginText = {
   actions: "截图内操作快捷键", actionsHint: "仅在截图界面生效，例如可将撤销改为 Alt+Z；不占用其他软件的全局快捷键。", actionsConflict: "这个组合已被其他截图操作使用，请换一个。",
@@ -47,7 +47,7 @@ export const zhCN: ScreenshotPluginText = {
   delaySeconds: (seconds) => `${seconds} 秒`,
   toolShortcuts: "截图工具按键（截图时生效）",
   pins: "桌面贴图",
-  pinsHint: "贴图保存在应用数据目录，重启后自动恢复；「关闭」只隐藏贴图，「销毁」才删除文件。",
+  pinsHint: "贴图是把画面浮在桌面上对照看的图片卡片（截图工具栏的图钉按钮或 Ctrl+P）。重启后自动恢复；「关闭」只隐藏，「销毁」才删除文件。",
   pinsCount: (count) => `已保存 ${count} 张贴图`,
   pinsShowAll: "显示全部",
   pinsHideAll: "隐藏全部",
@@ -84,7 +84,7 @@ export const zhCN: ScreenshotPluginText = {
   watermarkTextLabel: "水印文字",
   watermarkTextPlaceholder: "例如：内部资料",
   watermarkImageChoose: "选择水印图片",
-  watermarkImageReset: "清除",
+  watermarkImageReset: "清除", pinFromClipboardAction: "把剪贴板贴到桌面", pinFromClipboardHint: "直接读取剪贴板里的图片、图片文件路径或文字并贴到桌面，不需要先截图。",
   watermarkImageNone: "未选择水印图片",
 };
 export const en: ScreenshotPluginText = {
@@ -111,7 +111,7 @@ export const en: ScreenshotPluginText = {
   delaySeconds: (seconds) => `${seconds} s`,
   toolShortcuts: "Tool keys (while capturing)",
   pins: "Desktop pins",
-  pinsHint: "Pins are stored in app data and restored on next launch. Close only hides a pin; Destroy deletes its file.",
+  pinsHint: "A pin keeps an image floating above your desktop for reference (the pin icon in the screenshot toolbar or Ctrl+P). Close only hides it; Destroy deletes its file.",
   pinsCount: (count) => `${count} saved pin(s)`,
   pinsShowAll: "Show all",
   pinsHideAll: "Hide all",
@@ -148,6 +148,6 @@ export const en: ScreenshotPluginText = {
   watermarkTextLabel: "Watermark text",
   watermarkTextPlaceholder: "e.g. Internal use",
   watermarkImageChoose: "Choose watermark image",
-  watermarkImageReset: "Clear",
+  watermarkImageReset: "Clear", pinFromClipboardAction: "Pin clipboard to desktop", pinFromClipboardHint: "Pins the image, image file path or text currently on the clipboard straight to your desktop.",
   watermarkImageNone: "No watermark image selected",
 };

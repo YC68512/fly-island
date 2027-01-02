@@ -249,8 +249,9 @@ export function useScreenshotCapture({
     busy.current = id;
     try {
       await copyScreenshotPng(png);
-      if (loadScreenshotSettings().screenshotCopyToShelf) {
-        await copyScreenshotToShelf(png).catch(() => undefined);
+      const shelfSettings = loadScreenshotSettings();
+      if (shelfSettings.screenshotCopyToShelf) {
+        await copyScreenshotToShelf(png, shelfSettings.saveFolder).catch(() => undefined);
       }
       if (rect) rememberLastRegion(rect, { width: window.innerWidth, height: window.innerHeight });
       onClose(id);
@@ -295,7 +296,7 @@ export function useScreenshotCapture({
     busy.current = id;
     setFailure(null);
     try {
-      await copyScreenshotToShelf(png);
+      await copyScreenshotToShelf(png, loadScreenshotSettings().saveFolder);
       if (rect) rememberLastRegion(rect, { width: window.innerWidth, height: window.innerHeight });
       onClose(id);
     } catch (error) {

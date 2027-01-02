@@ -124,19 +124,30 @@ pub async fn screenshot_copy_png(png_base64: String) -> Result<(), String> {
         .map_err(|error| format!("复制任务失败：{error}"))?
 }
 
-/// 把截图 PNG 写入应用数据目录下的 screenshots 并加入文件中转收纳盒。
+/// 把截图 PNG 直接存进用户的默认保存目录（未设置时为系统下载目录，如 D:\下载），再登记进文件中转列表。
 #[tauri::command]
-pub async fn screenshot_copy_to_shelf(app: tauri::AppHandle, png_base64: String) -> Result<String, String> {
+pub async fn screenshot_copy_to_shelf(app: tauri::AppHandle, png_base64: String, folder: Option<String>) -> Result<String, String> {
     use base64::Engine as _;
-    use tauri::Manager;
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(png_base64.as_bytes())
         .map_err(|error| format!("图片数据无法解码：{error}"))?;
-    let dir = app.path().app_data_dir().map_err(|error| format!("找不到应用数据目录：{error}"))?.join("screenshots");
+    let custom = folder.map(|value| value.trim().to_string()).filter(|value| {
+        let path = std::path::Path::new(value.as_str());
+        path.is_absolute() && !path.components().any(|part| matches!(part, std::path::Component::ParentDir))
+    });
     let path = tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        let dir = match custom {
+            Some(value) => std::path::PathBuf::from(value),
+            None => crate::win32::known_folder::downloads().ok_or("找不到下载目录")?,
+        };
         std::fs::create_dir_all(&dir).map_err(|error| format!("无法创建截图目录：{error}"))?;
-        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|v| v.as_nanos()).unwrap_or(0);
-        let path = dir.join(format!("FlyIsland-shot-{stamp}.png"));
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|v| v.as_millis()).unwrap_or(0);
+        let mut path = dir.join(format!("shot-{stamp}.png"));
+        let mut suffix = 0u32;
+        while path.exists() {
+            suffix += 1;
+            path = dir.join(format!("shot-{stamp}-{suffix}.png"));
+        }
         std::fs::write(&path, &bytes).map_err(|error| format!("无法写入截图：{error}"))?;
         Ok(path.to_string_lossy().into_owned())
     }).await.map_err(|error| format!("保存任务失败：{error}"))??;
