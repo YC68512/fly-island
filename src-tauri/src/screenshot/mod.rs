@@ -140,7 +140,7 @@ pub async fn screenshot_copy_to_shelf(app: tauri::AppHandle, png_base64: String)
         std::fs::write(&path, &bytes).map_err(|error| format!("无法写入截图：{error}"))?;
         Ok(path.to_string_lossy().into_owned())
     }).await.map_err(|error| format!("保存任务失败：{error}"))??;
-    crate::file_shelf::add_file_shelf_paths(vec![path.clone()]).await?;
+    crate::file_shelf::add_paths_and_notify(&app, vec![path.clone()])?;
     Ok(path)
 }
 
